@@ -10,6 +10,8 @@ const VALID_CRAFTS = new Set(CRAFT_CATALOG.map(c => c.id));
 const VALID_DIFFS = new Set<DifficultyTier>(['normal', 'hard', 'expert']);
 
 export class SaveRepository {
+  private pendingSave: Promise<boolean> = Promise.resolve(true);
+
   constructor(private readonly adapter: PortalAdapter) {}
 
   async load(): Promise<SaveData> {
@@ -63,12 +65,12 @@ export class SaveRepository {
     }
   }
 
-  async save(data: SaveData): Promise<boolean> {
-    try {
-      return await this.adapter.saveData(SAVE_KEY, JSON.stringify(data));
-    } catch {
-      return false;
-    }
+  save(data: SaveData): Promise<boolean> {
+    // Snapshot synchronously, then serialize portal writes so a slow purchase
+    // save cannot overwrite the following equip or finish.
+    const payload = JSON.stringify(data);
+    this.pendingSave = this.pendingSave.then(() => this.adapter.saveData(SAVE_KEY, payload)).catch(() => false);
+    return this.pendingSave;
   }
 }
 

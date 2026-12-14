@@ -92,6 +92,19 @@ describe('Portal storage, Playgama hardened rewarded gate & audio DSP structure'
     expect(completed.rewardToken.startsWith('pg_repair_')).toBe(true);
   });
 
+  it('keeps a legacy Spectre purchase and maps old records to Feisar', async () => {
+    const adapter = new LocalPortalAdapter();
+    adapter.loadSave = async () => JSON.stringify({
+      credits: 172, selectedCraftId: 'spectre-r3', unlockedCrafts: ['spectre-r3', 'feisar'],
+      leaderboard: [{ callsign: 'A', timeSec: 42, craftId: 'spectre-r3', trackId: 'orbital-ring', difficulty: 'hard' }],
+    });
+    const save = await new SaveRepository(adapter).load();
+    expect(save.credits).toBe(172);
+    expect(save.unlockedCrafts).toEqual(['hex-mk1f', 'feisar']);
+    expect(save.selectedCraftId).toBe('feisar');
+    expect(save.leaderboard?.[0]?.craftId).toBe('feisar');
+  });
+
   it('recovers cleanly from corrupted saved JSON and persists extended SaveData fields', async () => {
     const brokenAdapter = new LocalPortalAdapter();
     brokenAdapter.loadSave = async () => '{corrupt json';
