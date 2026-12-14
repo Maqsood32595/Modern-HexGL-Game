@@ -1,0 +1,20 @@
+{
+  "id": "grand-gantry-gate-cell",
+  "level": "grandchild",
+  "parentCell": "track-props-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "gantryArchesAndGates"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.trackProps.arches"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

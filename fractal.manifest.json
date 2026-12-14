@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "application": {
+    "id": "hexgl-fractal",
+    "name": "HexGL Fractal",
+    "version": "1.0.0",
+    "entry": "src/main.ts"
+  },
+  "kernel": {
+    "mode": "manifest-driven",
+    "strictContracts": true,
+    "fixedStepHz": 120,
+    "maxSubSteps": 8,
+    "maxFrameDeltaMs": 100,
+    "interpolation": true,
+    "typedEvents": true,
+    "resourceScopes": true,
+    "dependencyValidation": true
+  },
+  "services": [
+    "clock",
+    "events",
+    "commands",
+    "session",
+    "snapshots",
+    "resources",
+    "diagnostics",
+    "pause",
+    "config"
+  ],
+  "cells": [
+    {
+      "id": "track-physics-cell",
+      "manifest": "src/cells/track-physics-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "ship-controller-cell",
+      "manifest": "src/cells/ship-controller-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "renderer-vfx-cell",
+      "manifest": "src/cells/renderer-vfx-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "audio-synth-cell",
+      "manifest": "src/cells/audio-synth-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "hud-flow-cell",
+      "manifest": "src/cells/hud-flow-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "portal-sdk-cell",
+      "manifest": "src/cells/portal-sdk-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ],
+  "pipelines": {
+    "simulation": [
+      { "stage": "input", "cell": "ship-controller-cell" },
+      { "stage": "trackSample", "cell": "track-physics-cell" },
+      { "stage": "predictMotion", "cell": "ship-controller-cell" },
+      { "stage": "resolveMotion", "cell": "track-physics-cell" },
+      { "stage": "commitMotion", "cell": "ship-controller-cell" },
+      { "stage": "progress", "cell": "track-physics-cell" }
+    ],
+    "presentation": [
+      { "stage": "render", "cell": "renderer-vfx-cell" },
+      { "stage": "hud", "cell": "hud-flow-cell" },
+      { "stage": "audioParameters", "cell": "audio-synth-cell" }
+    ]
+  },
+  "performance": {
+    "preferredFps": 60,
+    "minimumFps": 30,
+    "preferredInitialTransferBytes": 2000000,
+    "maximumInitialTransferBytes": 5000000,
+    "maxDesktopPixelRatio": 1.5,
+    "maxMobilePixelRatio": 1.25,
+    "adaptiveQuality": true,
+    "reuseGpuResources": true
+  }
+}

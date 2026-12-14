@@ -1,0 +1,22 @@
+{
+  "id": "grand-mountains-cell",
+  "level": "grandchild",
+  "parentCell": "horizon-environment-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "skylineAndMountains",
+    "hexSpires",
+    "horizonFloor"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.horizon.skyline"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

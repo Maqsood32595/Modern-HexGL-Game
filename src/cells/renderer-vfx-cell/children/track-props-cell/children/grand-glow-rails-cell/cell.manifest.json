@@ -1,0 +1,20 @@
+{
+  "id": "grand-glow-rails-cell",
+  "level": "grandchild",
+  "parentCell": "track-props-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "neonBarrierRails"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.trackProps.rails"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

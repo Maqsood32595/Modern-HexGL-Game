@@ -1,0 +1,62 @@
+import { DEFAULT_AUDIO_SETTINGS } from '../config/gameConfig';
+import type { SessionService, TypedEventBus } from '../contracts/kernel';
+import type { AudioSettings, SaveData } from '../contracts/simulation';
+
+export function createDefaultSaveData(): SaveData {
+  return {
+    schemaVersion: 2,
+    selectedTrackId: 'cityscape-reborn',
+    selectedCraftId: 'hex-mk1f',
+    selectedDifficulty: 'normal',
+    unlockedCrafts: ['hex-mk1f'],
+    callsign: 'ACE-01',
+    leaderboard: [],
+    bestLapSec: null,
+    bestRaceSec: null,
+    credits: 0,
+    pendingFullBoost: false,
+    settings: { ...DEFAULT_AUDIO_SETTINGS },
+  };
+}
+
+export class SessionStore implements SessionService {
+  private state: SaveData = createDefaultSaveData();
+
+  constructor(private readonly events: TypedEventBus) {}
+
+  getSaveData(): Readonly<SaveData> {
+    return this.state;
+  }
+
+  replaceSaveData(next: SaveData): void {
+    const defaults = createDefaultSaveData();
+    const unlocked = Array.isArray(next.unlockedCrafts) && next.unlockedCrafts.length > 0
+      ? Array.from(new Set(['hex-mk1f' as const, ...next.unlockedCrafts]))
+      : defaults.unlockedCrafts;
+    this.state = {
+      ...defaults,
+      ...next,
+      schemaVersion: 2,
+      unlockedCrafts: unlocked,
+      leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 24) : [],
+      settings: {
+        ...DEFAULT_AUDIO_SETTINGS,
+        ...(next.settings || {}),
+      },
+    };
+  }
+
+  updateSaveData(mutator: (draft: SaveData) => void): SaveData {
+    mutator(this.state);
+    return this.state;
+  }
+
+  updateSettings(patch: Partial<AudioSettings>): AudioSettings {
+    this.state.settings = {
+      ...this.state.settings,
+      ...patch,
+    };
+    this.events.emit('audio.settingsChanged', { ...this.state.settings });
+    return this.state.settings;
+  }
+}

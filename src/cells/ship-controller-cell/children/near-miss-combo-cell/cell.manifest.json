@@ -1,0 +1,28 @@
+{
+  "id": "near-miss-combo-cell",
+  "level": "child",
+  "parentCell": "ship-controller-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "nearMiss",
+    "combo"
+  ],
+  "requires": [
+    "events",
+    "snapshots",
+    "config"
+  ],
+  "stages": [],
+  "provides": [
+    "ship.nearMissEvaluate"
+  ],
+  "publishes": [
+    "ship.nearMiss",
+    "combo.changed"
+  ],
+  "subscribes": [
+    "race.reset"
+  ]
+}

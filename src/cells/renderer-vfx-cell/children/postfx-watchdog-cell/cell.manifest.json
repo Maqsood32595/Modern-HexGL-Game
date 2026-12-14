@@ -1,0 +1,27 @@
+{
+  "id": "postfx-watchdog-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "postProcessing",
+    "frameTimeWatchdog"
+  ],
+  "requires": [
+    "renderer",
+    "camera",
+    "events"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.postfx.render"
+  ],
+  "publishes": [
+    "renderer.bloomAutoDisabled"
+  ],
+  "subscribes": [
+    "race.reset"
+  ]
+}

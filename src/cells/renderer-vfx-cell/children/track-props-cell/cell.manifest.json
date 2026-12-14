@@ -1,0 +1,37 @@
+{
+  "id": "track-props-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "trackSurfaceAndProps"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.trackProps.build"
+  ],
+  "publishes": [],
+  "subscribes": [],
+  "children": [
+    {
+      "id": "grand-gantry-gate-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/track-props-cell/children/grand-gantry-gate-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "grand-glow-rails-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/track-props-cell/children/grand-glow-rails-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "grand-pad-textures-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/track-props-cell/children/grand-pad-textures-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "difficulty-rivals-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "difficultyScaling",
+    "aiRivalSimulation"
+  ],
+  "requires": [
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "track.rivals.step"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "difficulty.selected"
+  ]
+}

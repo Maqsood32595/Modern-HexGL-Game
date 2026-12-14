@@ -1,0 +1,39 @@
+{
+  "id": "trigger-pads-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "padTriggersCoordinator"
+  ],
+  "requires": [
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "track.pads.handle"
+  ],
+  "publishes": [
+    "track.boostPad",
+    "track.repairPad",
+    "shield.changed"
+  ],
+  "subscribes": [
+    "race.reset"
+  ],
+  "children": [
+    {
+      "id": "boost-chain-cell",
+      "manifest": "src/cells/track-physics-cell/children/trigger-pads-cell/children/boost-chain-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "repair-pad-cell",
+      "manifest": "src/cells/track-physics-cell/children/trigger-pads-cell/children/repair-pad-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

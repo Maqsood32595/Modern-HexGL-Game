@@ -1,0 +1,20 @@
+{
+  "id": "grand-rival-fleet-cell",
+  "level": "grandchild",
+  "parentCell": "craft-fleet-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "rivalFleetVisuals"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.fleet.rivals"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

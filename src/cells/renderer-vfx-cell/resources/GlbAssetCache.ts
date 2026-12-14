@@ -1,0 +1,84 @@
+import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/**
+ * Explicit registry of GLB paths verified to exist inside public/assets/.
+ * Attempting to fetch unbuilt optional GLBs avoids HTTP 404 console errors in PIET.
+ */
+const VERIFIED_PACKAGED_GLBS = new Set<string>([
+  './assets/ships/hexmk1f.glb',
+  './assets/ships/phantom_x1.glb',
+  './assets/ships/vortex_s2.glb',
+]);
+
+export function registerPackagedGlb(url: string): void {
+  VERIFIED_PACKAGED_GLBS.add(url);
+}
+
+export function hasPackagedGlb(url: string): boolean {
+  return VERIFIED_PACKAGED_GLBS.has(url);
+}
+
+let sharedLoader: GLTFLoader | null = null;
+const cachedTemplates = new Map<string, Promise<THREE.Object3D | null>>();
+
+function getLoader(): GLTFLoader {
+  if (!sharedLoader) {
+    sharedLoader = new GLTFLoader();
+    sharedLoader.setMeshoptDecoder(MeshoptDecoder);
+  }
+  return sharedLoader;
+}
+
+export async function loadNormalizedGlbClone(
+  url: string,
+  targetMaxDim = 6.4,
+): Promise<THREE.Object3D | null> {
+  if (!hasPackagedGlb(url)) return null;
+
+  let pending = cachedTemplates.get(url);
+  if (!pending) {
+    pending = getLoader()
+      .loadAsync(url)
+      .then((gltf) => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = targetMaxDim / maxDim;
+        model.scale.setScalar(scale);
+        model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+
+        model.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            const mat = child.material;
+            if (mat instanceof THREE.MeshStandardMaterial) {
+              if (!mat.map && child.geometry.attributes.color) {
+                mat.vertexColors = true;
+                mat.metalness = 0.62;
+                mat.roughness = 0.28;
+              }
+              mat.envMapIntensity = 1.42;
+              mat.needsUpdate = true;
+            }
+          }
+        });
+        return model;
+      })
+      .catch(() => null);
+    cachedTemplates.set(url, pending);
+  }
+
+  const template = await pending;
+  if (!template) return null;
+
+  // Clone hierarchy while sharing loaded textures/geometries safely across player & rivals
+  const wrapper = new THREE.Group();
+  wrapper.add(template.clone(true));
+  return wrapper;
+}

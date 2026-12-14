@@ -1,0 +1,60 @@
+{
+  "id": "audio-synth-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "activation": "userGesture",
+  "owns": [
+    "audioContext",
+    "audioMixer"
+  ],
+  "requires": [
+    "clock",
+    "events",
+    "snapshots",
+    "resources",
+    "session",
+    "config"
+  ],
+  "stages": [
+    "audioParameters"
+  ],
+  "provides": [
+    "audio.unlock",
+    "audio.settings"
+  ],
+  "publishes": [
+    "audio.unlocked",
+    "audio.stateChanged",
+    "audio.unavailable"
+  ],
+  "subscribes": [
+    "audio.settingsChanged",
+    "pause.changed",
+    "countdown.tick",
+    "race.started",
+    "race.reset",
+    "race.finished",
+    "race.crashed",
+    "boost.started",
+    "boost.ended",
+    "track.repairPad",
+    "collision.started",
+    "collision.ended",
+    "lap.completed",
+    "ship.nearMiss"
+  ],
+  "children": [
+    {
+      "id": "music-director-cell",
+      "manifest": "src/cells/audio-synth-cell/children/music-director-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "dynamic-sfx-cell",
+      "manifest": "src/cells/audio-synth-cell/children/dynamic-sfx-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

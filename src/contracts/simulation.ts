@@ -1,0 +1,195 @@
+export type TrackId =
+  | 'cityscape-reborn'
+  | 'fractal-warp-canyon'
+  | 'orbital-ring'
+  | 'edge-overdrive';
+
+export type TrackTheme = 'dawn' | 'warp' | 'orbital' | 'edge';
+
+export type CraftId = 'hex-mk1f' | 'phantom-x1' | 'vortex-s2' | 'spectre-r3';
+
+export type DifficultyTier = 'normal' | 'hard' | 'expert';
+
+export interface CraftSpec {
+  readonly id: CraftId;
+  readonly name: string;
+  readonly className: string;
+  readonly glbUrl: string;
+  readonly primaryHex: number;
+  readonly accentHex: number;
+  readonly unlockCost: number;
+  readonly statBars: { readonly speed: number; readonly handling: number; readonly shield: number };
+  readonly speedMult: number;
+  readonly accelMult: number;
+  readonly steerMult: number;
+  readonly shieldCapacity: number;
+  readonly description: string;
+}
+
+export interface LeaderboardEntry {
+  readonly callsign: string;
+  readonly trackId: TrackId;
+  readonly craftId: CraftId;
+  readonly difficulty: DifficultyTier;
+  readonly timeSec: number;
+  readonly bestLapSec: number | null;
+  readonly score: number;
+  readonly dateMs: number;
+}
+
+export interface RivalSnapshot {
+  id: number;
+  craftId: CraftId;
+  distance: number;
+  lateralOffset: number;
+  speed: number;
+  bank: number;
+  colorHex: number;
+}
+
+export type GamePhase =
+  | 'BOOT'
+  | 'LOADING'
+  | 'MENU'
+  | 'COUNTDOWN'
+  | 'RACING'
+  | 'PAUSED'
+  | 'CRASHED'
+  | 'FINISHED'
+  | 'RESULTS'
+  | 'RESTART';
+
+export type PauseReason =
+  | 'USER'
+  | 'DOCUMENT_HIDDEN'
+  | 'WINDOW_BLUR'
+  | 'PORTAL'
+  | 'ADVERTISEMENT'
+  | 'WEBGL_CONTEXT_LOST';
+
+export type QualityTier = 'low' | 'medium' | 'high';
+
+export interface QualityProfile {
+  readonly tier: QualityTier;
+  readonly maxDesktopPixelRatio: number;
+  readonly maxMobilePixelRatio: number;
+  readonly visibleParticles: number;
+  readonly bloomEnabled: boolean;
+  readonly buildingInstances: number;
+  readonly thrusterRibbons: number;
+  readonly dynamicShadows: boolean;
+  readonly speedLines: boolean;
+}
+
+export interface InputFrame {
+  steer: number;
+  throttle: number;
+  brake: number;
+  boost: boolean;
+}
+
+export interface ShipState {
+  distance: number;
+  lateralOffset: number;
+  speed: number;
+  lateralVelocity: number;
+  bank: number;
+  boost: number;
+  boosting: boolean;
+  hoverOffset: number;
+  shield: number;
+  nearMissActive: boolean;
+  combo: number;
+}
+
+export interface Vec3Like {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface TrackSample {
+  distance: number;
+  position: Vec3Like;
+  tangent: Vec3Like;
+  normal: Vec3Like;
+  binormal: Vec3Like;
+  curvature: number;
+  halfWidth: number;
+  bankAngle: number;
+}
+
+export interface MotionProposal {
+  previousDistance: number;
+  nextDistance: number;
+  previousOffset: number;
+  nextOffset: number;
+  speed: number;
+  lateralVelocity: number;
+  dt: number;
+}
+
+export interface CollisionResult {
+  resolvedOffset: number;
+  resolvedSpeed: number;
+  resolvedLateralVelocity: number;
+  impulse: number;
+  side: -1 | 0 | 1;
+  contact: boolean;
+  wallDistance: number;
+}
+
+export interface AudioSettings {
+  muted: boolean;
+  portalMuted: boolean;
+  musicVolume: number;
+  sfxVolume: number;
+  reducedMotion: boolean;
+  cameraShake: boolean;
+  qualityTier: QualityTier;
+}
+
+export interface SaveData {
+  schemaVersion: number;
+  selectedTrackId?: TrackId;
+  selectedCraftId?: CraftId;
+  selectedDifficulty?: DifficultyTier;
+  unlockedCrafts?: CraftId[];
+  callsign?: string;
+  leaderboard?: LeaderboardEntry[];
+  bestLapSec: number | null;
+  bestRaceSec: number | null;
+  credits: number;
+  pendingFullBoost: boolean;
+  settings: AudioSettings;
+}
+
+export interface RaceSnapshot {
+  phase: GamePhase;
+  trackId: TrackId;
+  craftId: CraftId;
+  difficulty: DifficultyTier;
+  position: number;
+  previousShip: ShipState;
+  ship: ShipState;
+  rivals: RivalSnapshot[];
+  track: TrackSample;
+  trackLength: number;
+  lap: number;
+  totalLaps: number;
+  currentLapTimeSec: number;
+  elapsedTimeSec: number;
+  countdownValue: number;
+  lastLapTimeSec: number | null;
+  bestLapSec: number | null;
+  bestRaceSec: number | null;
+  creditsEarned: number;
+  score: number;
+  nearMissCount: number;
+  boostChain: number;
+  repairUsedThisRace: boolean;
+  collisionImpulse: number;
+  wallContact: boolean;
+  crashReason: string | null;
+  pausedReasons: readonly PauseReason[];
+}

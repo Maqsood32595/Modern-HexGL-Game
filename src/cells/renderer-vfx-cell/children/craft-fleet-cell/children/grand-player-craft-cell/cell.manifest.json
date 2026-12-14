@@ -1,0 +1,22 @@
+{
+  "id": "grand-player-craft-cell",
+  "level": "grandchild",
+  "parentCell": "craft-fleet-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "playerCraftVisual"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.fleet.player"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "craft.selected"
+  ]
+}

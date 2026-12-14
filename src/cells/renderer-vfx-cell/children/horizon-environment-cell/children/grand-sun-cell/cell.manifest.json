@@ -1,0 +1,21 @@
+{
+  "id": "grand-sun-cell",
+  "level": "grandchild",
+  "parentCell": "horizon-environment-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "synthwaveSunDome",
+    "starfieldPoints"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.horizon.sun"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

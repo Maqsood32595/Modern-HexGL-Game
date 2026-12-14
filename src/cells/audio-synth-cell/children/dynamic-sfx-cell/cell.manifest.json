@@ -1,0 +1,20 @@
+{
+  "id": "dynamic-sfx-cell",
+  "level": "child",
+  "parentCell": "audio-synth-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "proceduralSfx"
+  ],
+  "requires": [
+    "audioMixer"
+  ],
+  "stages": [],
+  "provides": [
+    "audio.sfx.bank"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

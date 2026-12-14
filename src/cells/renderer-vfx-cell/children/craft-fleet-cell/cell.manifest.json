@@ -1,0 +1,41 @@
+{
+  "id": "craft-fleet-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "fleetRenderingRoot"
+  ],
+  "requires": [
+    "scene",
+    "snapshots",
+    "events"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.fleet.update"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "craft.selected"
+  ],
+  "children": [
+    {
+      "id": "grand-player-craft-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/craft-fleet-cell/children/grand-player-craft-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "grand-rival-fleet-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/craft-fleet-cell/children/grand-rival-fleet-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "grand-thruster-vfx-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/craft-fleet-cell/children/grand-thruster-vfx-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

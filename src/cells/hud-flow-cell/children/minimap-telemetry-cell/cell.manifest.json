@@ -1,0 +1,21 @@
+{
+  "id": "minimap-telemetry-cell",
+  "level": "child",
+  "parentCell": "hud-flow-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "trackMinimapSvg",
+    "finishSubtitleSync"
+  ],
+  "requires": [
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "hud.minimap.sync"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

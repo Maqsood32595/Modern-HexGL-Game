@@ -1,0 +1,64 @@
+{
+  "id": "track-physics-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "trackGeometryData",
+    "collisionRules",
+    "shield",
+    "checkpointProgress",
+    "lapTiming"
+  ],
+  "requires": [
+    "clock",
+    "events",
+    "snapshots",
+    "session",
+    "resources",
+    "config"
+  ],
+  "stages": [
+    "trackSample",
+    "resolveMotion",
+    "progress"
+  ],
+  "provides": [
+    "track.sample",
+    "track.resolve",
+    "race.progress"
+  ],
+  "publishes": [
+    "track.ready",
+    "track.selected",
+    "track.checkpoint",
+    "track.boostPad",
+    "track.repairPad",
+    "collision.started",
+    "collision.ended",
+    "shield.changed",
+    "lap.completed",
+    "race.finished",
+    "race.crashed"
+  ],
+  "subscribes": [
+    "race.reset",
+    "race.started",
+    "reward.repairGranted",
+    "storage.loaded",
+    "difficulty.selected"
+  ],
+  "children": [
+    {
+      "id": "trigger-pads-cell",
+      "manifest": "src/cells/track-physics-cell/children/trigger-pads-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "difficulty-rivals-cell",
+      "manifest": "src/cells/track-physics-cell/children/difficulty-rivals-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

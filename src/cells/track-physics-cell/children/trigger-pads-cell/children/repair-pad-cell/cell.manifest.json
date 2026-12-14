@@ -1,0 +1,26 @@
+{
+  "id": "repair-pad-cell",
+  "level": "grandchild",
+  "parentCell": "trigger-pads-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "repairPadTriggers"
+  ],
+  "requires": [
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "track.pads.repair"
+  ],
+  "publishes": [
+    "track.repairPad",
+    "shield.changed"
+  ],
+  "subscribes": [
+    "race.reset"
+  ]
+}

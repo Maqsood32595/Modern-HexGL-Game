@@ -1,0 +1,61 @@
+{
+  "id": "ship-controller-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "inputState",
+    "shipMotion",
+    "shipBanking",
+    "boostReservoir"
+  ],
+  "requires": [
+    "clock",
+    "events",
+    "snapshots",
+    "session",
+    "resources",
+    "config"
+  ],
+  "stages": [
+    "input",
+    "predictMotion",
+    "commitMotion"
+  ],
+  "provides": [
+    "ship.motion",
+    "ship.input",
+    "ship.boost",
+    "ship.craftSelect"
+  ],
+  "publishes": [
+    "boost.started",
+    "boost.ended",
+    "boost.changed",
+    "ship.nearMiss",
+    "combo.changed",
+    "craft.selected",
+    "craft.unlocked"
+  ],
+  "subscribes": [
+    "race.reset",
+    "race.started",
+    "track.boostPad",
+    "reward.fullBoostGranted",
+    "pause.changed",
+    "storage.loaded"
+  ],
+  "children": [
+    {
+      "id": "craft-tuning-cell",
+      "manifest": "src/cells/ship-controller-cell/children/craft-tuning-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "near-miss-combo-cell",
+      "manifest": "src/cells/ship-controller-cell/children/near-miss-combo-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

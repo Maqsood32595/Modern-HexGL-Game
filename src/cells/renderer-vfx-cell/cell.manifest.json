@@ -1,0 +1,67 @@
+{
+  "id": "renderer-vfx-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "webglRenderer",
+    "scene",
+    "camera",
+    "gpuResources"
+  ],
+  "requires": [
+    "clock",
+    "events",
+    "snapshots",
+    "resources",
+    "config",
+    "diagnostics"
+  ],
+  "stages": [
+    "render"
+  ],
+  "provides": [
+    "renderer.viewport",
+    "renderer.quality"
+  ],
+  "publishes": [
+    "renderer.ready",
+    "renderer.qualityChanged",
+    "renderer.bloomAutoDisabled",
+    "renderer.contextLost",
+    "renderer.contextRestored"
+  ],
+  "subscribes": [
+    "track.ready",
+    "craft.selected",
+    "race.reset",
+    "boost.started",
+    "boost.ended",
+    "collision.started",
+    "collision.ended",
+    "race.crashed"
+  ],
+  "children": [
+    {
+      "id": "horizon-environment-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/horizon-environment-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "track-props-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/track-props-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "craft-fleet-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/craft-fleet-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "postfx-watchdog-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/postfx-watchdog-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "portal-sdk-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "saveRepository",
+    "adLifecycle",
+    "rewardLedger",
+    "platformLifecycle"
+  ],
+  "requires": [
+    "events",
+    "commands",
+    "session",
+    "resources",
+    "pause",
+    "config"
+  ],
+  "stages": [],
+  "provides": [
+    "portal.lifecycle",
+    "portal.storage",
+    "portal.ads"
+  ],
+  "publishes": [
+    "portal.ready",
+    "storage.loaded",
+    "storage.saved",
+    "ad.started",
+    "ad.completed",
+    "ad.failed",
+    "reward.repairGranted",
+    "reward.fullBoostGranted"
+  ],
+  "subscribes": [
+    "application.ready",
+    "race.started",
+    "race.finished",
+    "race.crashed",
+    "lap.completed",
+    "reward.requested",
+    "audio.settingsChanged",
+    "craft.unlocked",
+    "craft.selected",
+    "difficulty.selected"
+  ],
+  "children": [
+    {
+      "id": "playgama-hardened-cell",
+      "manifest": "src/cells/portal-sdk-cell/children/playgama-hardened-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

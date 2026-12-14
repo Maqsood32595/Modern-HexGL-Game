@@ -1,0 +1,26 @@
+{
+  "id": "boost-chain-cell",
+  "level": "grandchild",
+  "parentCell": "trigger-pads-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "boostPadTriggers",
+    "boostChainStreak"
+  ],
+  "requires": [
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "track.pads.boostChain"
+  ],
+  "publishes": [
+    "track.boostPad"
+  ],
+  "subscribes": [
+    "race.reset"
+  ]
+}

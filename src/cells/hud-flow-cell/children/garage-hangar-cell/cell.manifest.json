@@ -1,0 +1,24 @@
+{
+  "id": "garage-hangar-cell",
+  "level": "child",
+  "parentCell": "hud-flow-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "craftSelectorUi",
+    "difficultySelectorUi"
+  ],
+  "requires": [
+    "commands",
+    "session",
+    "snapshots",
+    "config"
+  ],
+  "stages": [],
+  "provides": [
+    "hud.garage.render"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

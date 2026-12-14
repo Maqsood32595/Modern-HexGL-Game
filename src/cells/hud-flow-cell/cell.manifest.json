@@ -1,0 +1,71 @@
+{
+  "id": "hud-flow-cell",
+  "level": "parent",
+  "version": "1.1.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "screenFlow",
+    "hudElements",
+    "presentationState",
+    "countdown",
+    "touchControlLayout"
+  ],
+  "requires": [
+    "clock",
+    "events",
+    "commands",
+    "session",
+    "snapshots",
+    "resources",
+    "config"
+  ],
+  "stages": [
+    "hud"
+  ],
+  "provides": [
+    "hud.flow",
+    "hud.notifications"
+  ],
+  "publishes": [
+    "countdown.tick",
+    "race.reset",
+    "race.started",
+    "audio.settingsChanged",
+    "reward.requested",
+    "leaderboard.updated"
+  ],
+  "subscribes": [
+    "application.ready",
+    "pause.changed",
+    "race.finished",
+    "race.crashed",
+    "lap.completed",
+    "ship.nearMiss",
+    "track.boostPad",
+    "track.repairPad",
+    "reward.repairGranted",
+    "reward.fullBoostGranted",
+    "storage.loaded",
+    "craft.selected",
+    "craft.unlocked",
+    "difficulty.selected"
+  ],
+  "children": [
+    {
+      "id": "garage-hangar-cell",
+      "manifest": "src/cells/hud-flow-cell/children/garage-hangar-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "minimap-telemetry-cell",
+      "manifest": "src/cells/hud-flow-cell/children/minimap-telemetry-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "leaderboard-retention-cell",
+      "manifest": "src/cells/hud-flow-cell/children/leaderboard-retention-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

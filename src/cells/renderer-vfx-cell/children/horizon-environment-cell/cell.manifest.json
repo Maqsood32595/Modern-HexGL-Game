@@ -1,0 +1,32 @@
+{
+  "id": "horizon-environment-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "horizonAtmosphere"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.horizon.build"
+  ],
+  "publishes": [],
+  "subscribes": [],
+  "children": [
+    {
+      "id": "grand-sun-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/horizon-environment-cell/children/grand-sun-cell/cell.manifest.json",
+      "enabled": true
+    },
+    {
+      "id": "grand-mountains-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/horizon-environment-cell/children/grand-mountains-cell/cell.manifest.json",
+      "enabled": true
+    }
+  ]
+}

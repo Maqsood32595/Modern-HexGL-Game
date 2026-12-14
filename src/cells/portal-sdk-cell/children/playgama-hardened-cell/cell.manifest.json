@@ -1,0 +1,22 @@
+{
+  "id": "playgama-hardened-cell",
+  "level": "child",
+  "parentCell": "portal-sdk-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "platformAdapter",
+    "playgamaRewardedGate"
+  ],
+  "requires": [
+    "events",
+    "pause"
+  ],
+  "stages": [],
+  "provides": [
+    "portal.playgama.adapter"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

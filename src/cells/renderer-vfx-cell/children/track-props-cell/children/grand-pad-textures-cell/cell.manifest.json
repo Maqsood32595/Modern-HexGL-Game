@@ -1,0 +1,21 @@
+{
+  "id": "grand-pad-textures-cell",
+  "level": "grandchild",
+  "parentCell": "track-props-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "trackDeckRibbon",
+    "boostAndRepairPadsVisuals"
+  ],
+  "requires": [
+    "scene"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.trackProps.deckAndPads"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

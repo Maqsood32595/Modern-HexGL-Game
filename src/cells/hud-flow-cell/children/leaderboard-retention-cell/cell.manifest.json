@@ -1,0 +1,28 @@
+{
+  "id": "leaderboard-retention-cell",
+  "level": "child",
+  "parentCell": "hud-flow-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "callsignAndLeaderboard",
+    "retentionToasts"
+  ],
+  "requires": [
+    "commands",
+    "events",
+    "session",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "hud.leaderboard.record"
+  ],
+  "publishes": [
+    "leaderboard.updated"
+  ],
+  "subscribes": [
+    "race.finished"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "grand-thruster-vfx-cell",
+  "level": "grandchild",
+  "parentCell": "craft-fleet-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "visualEffects",
+    "thrusterRibbonsAndParticles",
+    "speedStreaks"
+  ],
+  "requires": [
+    "scene",
+    "camera"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.fleet.vfx"
+  ],
+  "publishes": [],
+  "subscribes": []
+}

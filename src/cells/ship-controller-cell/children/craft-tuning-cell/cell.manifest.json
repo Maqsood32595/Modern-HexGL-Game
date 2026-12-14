@@ -1,0 +1,30 @@
+{
+  "id": "craft-tuning-cell",
+  "level": "child",
+  "parentCell": "ship-controller-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "craftPhysicsProfile",
+    "craftHangarSelection"
+  ],
+  "requires": [
+    "commands",
+    "events",
+    "session",
+    "snapshots",
+    "config"
+  ],
+  "stages": [],
+  "provides": [
+    "ship.craftTuning"
+  ],
+  "publishes": [
+    "craft.selected",
+    "craft.unlocked"
+  ],
+  "subscribes": [
+    "storage.loaded"
+  ]
+}
