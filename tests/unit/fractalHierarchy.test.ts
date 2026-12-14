@@ -47,7 +47,7 @@ function makeDomMocks() {
 }
 
 describe('Maqsood32595 Child-Grandchild Fractal Hierarchy Verification', () => {
-  it('mounts all 6 parents, 15 children, and 10 grandchildren with clean isolation and disposal', async () => {
+  it('mounts all 6 parents, 16 children, and 10 grandchildren with clean isolation and disposal', async () => {
     const { rootEl, canvasEl } = makeDomMocks();
     const kernel = new FractalKernel(
       {
@@ -93,7 +93,7 @@ describe('Maqsood32595 Child-Grandchild Fractal Hierarchy Verification', () => {
     }
 
     expect(parents.length).toBe(6);
-    expect(totalChildren).toBe(15);
+    expect(totalChildren).toBe(16);
     expect(totalGrandchildren).toBe(10);
 
     kernel.resetRun('restart');

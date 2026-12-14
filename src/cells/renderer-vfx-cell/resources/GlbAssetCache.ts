@@ -1,16 +1,10 @@
 import * as THREE from 'three';
+import { CRAFT_CATALOG } from '../../../config/gameConfig';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-/**
- * Explicit registry of GLB paths verified to exist inside public/assets/.
- * Attempting to fetch unbuilt optional GLBs avoids HTTP 404 console errors in PIET.
- */
-const VERIFIED_PACKAGED_GLBS = new Set<string>([
-  './assets/ships/hexmk1f.glb',
-  './assets/ships/phantom_x1.glb',
-  './assets/ships/vortex_s2.glb',
-]);
+// Optional props can be registered when packaged. Ships come from one catalog.
+const VERIFIED_PACKAGED_GLBS = new Set(CRAFT_CATALOG.map(c => c.glbUrl));
 
 export function registerPackagedGlb(url: string): void {
   VERIFIED_PACKAGED_GLBS.add(url);

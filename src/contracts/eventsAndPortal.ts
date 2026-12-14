@@ -14,6 +14,10 @@ export type PortalName = 'local' | 'playgama' | 'crazygames' | 'itch';
 export type RewardType = 'repair' | 'fullBoost';
 
 export interface GameEvents {
+  'garage.preview': { craftId: CraftId | null };
+  'garage.viewport': { left: number; top: number; width: number; height: number };
+  'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
+  'garage.model': { craftId: CraftId; ready: boolean };
   'application.ready': { timestamp: number };
   'track.ready': { trackId: TrackId; length: number; checkpoints: number; boostPads: number; repairPads: number };
   'track.selected': { trackId: TrackId };

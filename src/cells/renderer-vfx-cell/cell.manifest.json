@@ -62,6 +62,11 @@
       "id": "postfx-watchdog-cell",
       "manifest": "src/cells/renderer-vfx-cell/children/postfx-watchdog-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "showroom-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/showroom-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }

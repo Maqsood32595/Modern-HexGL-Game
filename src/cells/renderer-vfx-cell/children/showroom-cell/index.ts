@@ -1,0 +1,179 @@
+import * as T from 'three';
+import type { WebGPURenderer } from 'three/webgpu';
+import { CRAFT_CATALOG, getCraftSpec } from '../../../../config/gameConfig';
+import type { CellContext, SubCell } from '../../../../contracts/kernel';
+import type { CraftId } from '../../../../contracts/simulation';
+import { loadNormalizedGlbClone } from '../../resources/GlbAssetCache';
+import manifest from './cell.manifest.json';
+import { buildStage } from './Stage';
+
+export class ShowroomCell implements SubCell {
+  readonly manifest = manifest;
+  private ctx!: CellContext;
+  private readonly scene = new T.Scene();
+  private readonly camera = new T.PerspectiveCamera(36, 1, .1, 82);
+  private readonly turntable = new T.Group();
+  private readonly parked = [new T.Group(), new T.Group()];
+  private readonly cleanup: (() => void)[] = [];
+  private stage?: ReturnType<typeof buildStage>;
+  private id: CraftId | null = null;
+  private generation = 0;
+  private yaw = -1.04;
+  private pitch = .305;
+  private zoom = 1;
+  private idle = true;
+  private time = 0;
+  private viewport = {left: 0, top: 0, width: 0, height: 0};
+  private gpu?: WebGPURenderer;
+  private disposed = false;
+
+  get active(): boolean { return this.id !== null; }
+
+  init(ctx: CellContext): void {
+    this.ctx = ctx;
+    this.cleanup.push(
+      ctx.events.on('garage.preview', ({craftId}) => this.select(craftId)),
+      ctx.events.on('garage.viewport', rect => { this.viewport = rect; }),
+      ctx.events.on('garage.orbit', input => {
+        if (!this.active) return;
+        if (input.reset) {
+          this.resetView();
+          return;
+        }
+        this.idle = false;
+        this.yaw += input.yaw ?? 0;
+        this.pitch = T.MathUtils.clamp(this.pitch + (input.pitch ?? 0), .04, 1.28);
+        this.zoom = T.MathUtils.clamp(this.zoom * (input.zoom ?? 1), .72, 1.82);
+      }),
+      ctx.events.on('phase.changed', ({to}) => {
+        if (to !== 'MENU' && this.active) this.select(null);
+      }),
+    );
+  }
+
+  private resetView(): void {
+    this.yaw = -1.04;
+    this.pitch = .305;
+    this.zoom = 1;
+    this.idle = true;
+    this.time = 0;
+  }
+
+  private select(id: CraftId | null): void {
+    const token = ++this.generation;
+    this.id = id;
+    this.turntable.clear();
+    if (this.gpu) this.gpu.domElement.hidden = !id;
+    if (!id) {
+      delete this.ctx.rootElement.dataset.garageModel;
+      delete this.ctx.rootElement.dataset.garageRenderer;
+      return;
+    }
+    if (!this.stage) {
+      this.stage = buildStage();
+      this.scene.background = new T.Color(0x071126);
+      this.scene.fog = new T.FogExp2(0x06142c,.054);
+      this.scene.add(this.stage.group,this.turntable,...this.parked);
+      if (new URLSearchParams(location.search).get('hangar') === 'webgpu') void this.tryWebGpu();
+    }
+    this.resetView();
+    const index = CRAFT_CATALOG.findIndex(c => c.id === id);
+    const ds = this.ctx.rootElement.dataset;
+    ds.garageModel = 'loading';
+    void loadNormalizedGlbClone(getCraftSpec(id).glbUrl).then(model => {
+      if (token !== this.generation) return;
+      if (model) this.turntable.add(model);
+      ds.garageModel = model ? id : 'error';
+      this.ctx.events.emit('garage.model', { craftId: id, ready: Boolean(model) });
+    });
+    this.parked.forEach((slot,i) => {
+      slot.clear();
+      const side = i ? 1 : -1;
+      slot.position.set(6.3*side,-.19,-6.7);
+      slot.rotation.y = -side*.5;
+      const other = CRAFT_CATALOG[(index + side + CRAFT_CATALOG.length) % CRAFT_CATALOG.length]!;
+      void loadNormalizedGlbClone(other.glbUrl,4.7).then(model => {
+        if (token === this.generation && model) slot.add(model);
+      });
+    });
+  }
+
+  // Opt-in only. The WebGL race canvas remains intact even if WebGPU is
+  // unavailable, the adapter fails to initialize or the device is lost.
+  private async tryWebGpu(): Promise<void> {
+    if (!navigator.gpu) return;
+    let candidate: WebGPURenderer | undefined;
+    try {
+      const { WebGPURenderer } = await import('three/webgpu');
+      if (this.disposed) return;
+      const gpu = candidate = new WebGPURenderer({antialias:true});
+      gpu.toneMapping = T.ACESFilmicToneMapping;
+      gpu.toneMappingExposure = 1.08;
+      await gpu.init();
+      if (this.disposed || !(gpu.backend as {isWebGPUBackend?: boolean}).isWebGPUBackend) {
+        gpu.dispose();
+        return;
+      }
+      gpu.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      gpu.domElement.hidden = !this.active;
+      this.ctx.canvasElement.after(gpu.domElement);
+      this.gpu = gpu;
+      gpu.onDeviceLost = () => this.releaseGpu();
+    } catch {
+      candidate?.dispose();
+    }
+  }
+
+  private releaseGpu(): void {
+    const gpu = this.gpu;
+    this.gpu = undefined;
+    gpu?.domElement.remove();
+    gpu?.dispose();
+  }
+
+  render(renderer:T.WebGLRenderer, env:T.Texture|null, panorama:T.Texture|null, dt:number): void {
+    const {width:w, height:h} = renderer.domElement.getBoundingClientRect();
+    const v = this.viewport;
+    if (!this.stage || !w || !h || !v.width || !v.height) return;
+    const distance = 14;
+    const pixelsPerUnit = Math.min(v.width/8.45, v.height/5.8) * this.zoom;
+    const camera = this.camera;
+    camera.fov = T.MathUtils.radToDeg(2*Math.atan(h/(2*pixelsPerUnit*distance)));
+    camera.setViewOffset(w,h,w/2-v.left-v.width/2,h/2-v.top-v.height*.47,w,h);
+    camera.position.set(0,distance*Math.sin(this.pitch),distance*Math.cos(this.pitch));
+    camera.lookAt(0,0,0);
+    const reduced = this.ctx.session.getSaveData().settings.reducedMotion;
+    if (!reduced) this.time += dt;
+    if (!reduced && this.idle) this.yaw += dt*.115;
+    this.stage.shadow.rotation.y = this.turntable.rotation.y = this.yaw;
+    this.turntable.position.y = Math.sin(this.time*1.8)*.063;
+    if (this.gpu) {
+      try {
+        const gpu = this.gpu;
+        if (gpu.domElement.width !== renderer.domElement.width || gpu.domElement.height !== renderer.domElement.height) {
+          gpu.setSize(renderer.domElement.width, renderer.domElement.height, false);
+        }
+        this.scene.environment = panorama;
+        gpu.render(this.scene,camera);
+        this.ctx.rootElement.dataset.garageRenderer = 'webgpu';
+        return;
+      } catch {
+        this.releaseGpu();
+      }
+    }
+    this.scene.environment = env;
+    this.ctx.rootElement.dataset.garageRenderer = 'webgl2';
+    renderer.info.reset();
+    renderer.render(this.scene,camera);
+    this.ctx.rootElement.dataset.drawCalls = String(renderer.info.render.calls);
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.generation++;
+    for (const off of this.cleanup) off();
+    this.releaseGpu();
+    this.stage?.dispose();
+    this.scene.clear();
+  }
+}

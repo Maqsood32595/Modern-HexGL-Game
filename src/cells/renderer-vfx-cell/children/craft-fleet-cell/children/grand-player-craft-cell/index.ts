@@ -67,7 +67,14 @@ export class GrandPlayerCraftCell implements SubCell {
   selectCraft(craftId: CraftId): void {
     if (this.activeCraftId === craftId) return;
     this.activeCraftId = craftId;
-    this.exhaust.position.z = craftId === 'hex-mk1f' ? 0 : 0.45;
+    const single = craftId === 'feisar' || craftId === 'halo-gt';
+    this.exhaust.position.z = single ? 0.04 : craftId === 'hex-mk1f' ? 0 : 0.45;
+    this.flames.forEach((flame, i) => {
+      const flare = this.flares[i]!;
+      flame.visible = flare.visible = !single || i === 0;
+      flame.position.x = flare.position.x = single ? 0 : (i === 0 ? -0.62 : 0.62);
+      flame.position.y = flare.position.y = craftId === 'halo-gt' ? -0.07 : -0.15;
+    });
     const gen = ++this.loadGeneration;
 
     this.clearCurrentHull();
