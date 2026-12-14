@@ -59,6 +59,11 @@
       "id": "difficulty-rivals-cell",
       "manifest": "src/cells/track-physics-cell/children/difficulty-rivals-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "race-director-cell",
+      "manifest": "src/cells/track-physics-cell/children/race-director-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }

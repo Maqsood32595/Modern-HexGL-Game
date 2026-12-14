@@ -4,6 +4,7 @@ import type { CollisionResult, DifficultyTier, MotionProposal, TrackId } from '.
 import { ChildKernel } from '../../kernel/ChildKernel';
 import manifest from './cell.manifest.json';
 import { DifficultyRivalsChildCell } from './children/difficulty-rivals-cell';
+import { RaceDirectorCell } from './children/race-director-cell';
 import { TriggerPadsChildCell } from './children/trigger-pads-cell';
 import { CollisionResolver } from './collision/CollisionResolver';
 import { RaceProgression } from './progression/RaceProgression';
@@ -23,12 +24,14 @@ export class TrackPhysicsCell implements Cell {
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
   private readonly triggerPadsChild = new TriggerPadsChildCell();
+  private readonly director = new RaceDirectorCell();
   private readonly rivalsChild = new DifficultyRivalsChildCell();
 
   create(): void {
     this.collision = new CollisionResolver();
     this.childKernel.register(this.triggerPadsChild);
     this.childKernel.register(this.rivalsChild);
+    this.childKernel.register(this.director);
     this.childKernel.createAll();
     this.loadTrackGeometry('cityscape-reborn', false);
   }
@@ -131,6 +134,7 @@ export class TrackPhysicsCell implements Cell {
         snap.ship.bank = 0;
         snap.ship.speed = Math.max(35, snap.ship.speed);
         this.collision.reset();
+        this.director.resumeAfterRepair();
         this.ctx.events.emit('shield.changed', { shield: snap.ship.shield, delta: snap.ship.shield });
       }),
     );
@@ -159,11 +163,15 @@ export class TrackPhysicsCell implements Cell {
       return;
     }
 
-    if (stage !== 'progress' || snap.phase !== 'RACING') return;
+    if (stage !== 'progress') return;
+    if (snap.phase !== 'RACING') {
+      this.director.tick();
+      return;
+    }
 
     snap.elapsedTimeSec += dt;
     snap.currentLapTimeSec += dt;
-    snap.position = this.rivalsChild.stepRivals(snap, this.spline.halfWidth, dt);
+    snap.position = this.rivalsChild.stepRivals(snap, this.ctx.snapshots.getTrackSampler()!, dt);
 
     const prevDist = snap.previousShip.distance;
     const nextDist = snap.ship.distance;

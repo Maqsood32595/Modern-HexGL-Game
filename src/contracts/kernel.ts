@@ -48,6 +48,7 @@ export interface TypedCommandBus {
 }
 
 export interface SnapshotService {
+  resetRaceState(): void;
   readonly current: RaceSnapshot;
   getReadOnly(): Readonly<RaceSnapshot>;
   getTrackSampler(): ((distance: number, out?: TrackSample) => TrackSample) | null;

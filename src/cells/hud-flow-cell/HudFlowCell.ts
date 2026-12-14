@@ -1,4 +1,4 @@
-import { GAMEPLAY_CONFIG, PHYSICS_CONFIG } from '../../config/gameConfig';
+import { getCraftSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { CraftId, GamePhase, QualityTier } from '../../contracts/simulation';
@@ -41,9 +41,6 @@ export class HudFlowCell implements Cell {
   private btnMuteEl!: HTMLButtonElement;
 
   private portalSupportsAds = false;
-  private countdownRemaining = 0;
-  private countdownLastMs: number | null = null;
-  private lastTickShown = -1;
   private toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private lastRenderedSpeed = -1;
   private lastRenderedShield = -1;
@@ -392,32 +389,18 @@ export class HudFlowCell implements Cell {
 
   private bindEvents(): void {
     this.unsubs.push(
-      this.ctx.commands.handle('app.startRace', () => this.beginRaceCountdown(false)),
-      this.ctx.commands.handle('app.restartRace', () => this.beginRaceCountdown(true)),
-      this.ctx.commands.handle('app.returnToMenu', () => {
-        this.ctx.commands.dispatch('app.setPauseReason', { reason: 'USER', active: false });
-        this.ctx.resources.clearRaceScope();
-        if ('resetRaceState' in this.ctx.snapshots) {
-          (this.ctx.snapshots as { resetRaceState: () => void }).resetRaceState();
-        }
+      this.ctx.events.on('phase.changed', ({ to }) => {
+        this.syncVisibility(to);
+        if (to === 'MENU') this.syncMenuStats();
+        if (to === 'COUNTDOWN') this.syncTelemetryDom();
+      }),
+      this.ctx.events.on('race.reset', () => {
         this.resetRun();
-        this.transitionPhase('MENU');
-        this.ctx.events.emit('race.reset', { reason: 'menu' });
-        this.syncMenuStats();
+        this.toastEl.classList.add('hidden');
+        if (this.ctx.snapshots.current.phase === 'MENU') this.syncMenuStats();
       }),
-      this.ctx.commands.handle('app.forcePhaseForTest', ({ phase, shield, elapsedTimeSec, lap }) => {
-        const snap = this.ctx.snapshots.current;
-        if (shield !== undefined) snap.ship.shield = shield;
-        if (elapsedTimeSec !== undefined) snap.elapsedTimeSec = elapsedTimeSec;
-        if (lap !== undefined) snap.lap = lap;
-        this.transitionPhase(phase);
-        if (phase === 'CRASHED') {
-          snap.crashReason = 'SHIELD_DEPLETED';
-          this.ctx.events.emit('race.crashed', { reason: snap.crashReason, elapsedTimeSec: snap.elapsedTimeSec });
-        } else if (phase === 'FINISHED') {
-          this.ctx.events.emit('race.finished', { elapsedTimeSec: snap.elapsedTimeSec, bestLapSec: snap.bestLapSec, creditsEarned: snap.creditsEarned });
-        }
-      }),
+      this.ctx.events.on('countdown.tick', ({ label }) => { this.countdownEl.textContent = label; }),
+      this.ctx.events.on('race.started', ({ fullBoostGranted }) => this.showToast(fullBoostGranted ? 'GO! FULL BOOST ACTIVE' : 'GO!')),
       this.ctx.events.on('portal.ready', ({ supportsAds }) => {
         this.portalSupportsAds = supportsAds;
         this.root.querySelector('[data-testid="btn-menu-full-boost"]')?.classList.toggle('hidden', !supportsAds);
@@ -457,14 +440,9 @@ export class HudFlowCell implements Cell {
         this.syncMenuStats();
       }),
       this.ctx.events.on('pause.changed', ({ paused, reasons }) => {
-        const curPhase = this.ctx.snapshots.current.phase;
-        if (paused && (curPhase === 'RACING' || curPhase === 'COUNTDOWN')) {
-          this.transitionPhase('PAUSED');
-          const el = this.root.querySelector('[data-testid="pause-reason-text"]');
-          if (el) el.textContent = `PAUSED (${reasons.join(', ')})`;
-        } else if (!paused && curPhase === 'PAUSED') {
-          this.transitionPhase(this.countdownRemaining > 0 ? 'COUNTDOWN' : 'RACING');
-        }
+        if (!paused) return;
+        const el = this.root.querySelector('[data-testid="pause-reason-text"]');
+        if (el) el.textContent = reasons.join(' · ').replaceAll('_', ' ');
       }),
       this.ctx.events.on('race.finished', ({ elapsedTimeSec, bestLapSec, creditsEarned }) => {
         const snap = this.ctx.snapshots.current;
@@ -474,17 +452,14 @@ export class HudFlowCell implements Cell {
         this.root.querySelector('[data-testid="res-best-lap"]')!.textContent = bestLapSec ? formatRaceTime(bestLapSec) : '—';
         this.root.querySelector('[data-testid="res-score"]')!.textContent = String(snap.score);
         this.root.querySelector('[data-testid="res-credits"]')!.textContent = `+${creditsEarned}`;
-        this.transitionPhase('RESULTS');
       }),
       this.ctx.events.on('race.crashed', ({ reason }) => {
         const snap = this.ctx.snapshots.current;
         this.root.querySelector('[data-testid="crash-reason-text"]')!.textContent = reason;
         const canRepair = this.portalSupportsAds && !snap.repairUsedThisRace;
         this.root.querySelector('[data-testid="btn-crash-repair"]')?.classList.toggle('hidden', !canRepair);
-        this.transitionPhase('CRASHED');
       }),
       this.ctx.events.on('reward.repairGranted', () => {
-        this.transitionPhase('RACING');
         this.showToast('SHIELD REPAIRED — BACK IN RACE');
       }),
       this.ctx.events.on('lap.completed', ({ lap, lapTimeSec, cleanLap }) => {
@@ -500,30 +475,6 @@ export class HudFlowCell implements Cell {
         this.showToast(shieldGain > 0 ? `SHIELD REPAIRED +${Math.round(shieldGain)}` : 'SHIELD FULL');
       }),
     );
-  }
-
-  private beginRaceCountdown(isRestart: boolean): void {
-    this.ctx.pause.clearReason('USER');
-    this.ctx.resources.clearRaceScope();
-    if ('resetRaceState' in this.ctx.snapshots) {
-      (this.ctx.snapshots as { resetRaceState: () => void }).resetRaceState();
-    }
-    this.ctx.events.emit('race.reset', { reason: isRestart ? 'restart' : 'menu' });
-    this.countdownRemaining = GAMEPLAY_CONFIG.countdownSeconds;
-    this.countdownLastMs = null;
-    this.lastTickShown = -1;
-    this.transitionPhase('COUNTDOWN');
-    this.syncTelemetryDom();
-    this.countdownEl.classList.remove('hidden');
-  }
-
-  private transitionPhase(next: GamePhase): void {
-    const prev = this.ctx.snapshots.current.phase;
-    if (prev !== next) {
-      this.ctx.snapshots.current.phase = next;
-      this.ctx.events.emit('phase.changed', { from: prev, to: next });
-    }
-    this.syncVisibility(next);
   }
 
   private syncVisibility(phase: GamePhase): void {
@@ -566,39 +517,9 @@ export class HudFlowCell implements Cell {
     }, 1800);
   }
 
-  runStage(stage: string, dt: number): void {
+  runStage(stage: string): void {
     if (stage !== 'hud') return;
     const snap = this.ctx.snapshots.current;
-
-    if (snap.phase === 'COUNTDOWN' && !this.ctx.pause.isPaused()) {
-      const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
-      const wallDt =
-        this.countdownLastMs === null ? Math.min(0.25, dt) : Math.min(0.5, (nowMs - this.countdownLastMs) / 1000);
-      this.countdownLastMs = nowMs;
-      this.countdownRemaining = Math.max(0, this.countdownRemaining - wallDt);
-      const ceilSec = Math.ceil(this.countdownRemaining);
-      if (ceilSec !== this.lastTickShown) {
-        this.lastTickShown = ceilSec;
-        const label = ceilSec > 0 ? String(ceilSec) : 'GO!';
-        this.countdownEl.textContent = label;
-        this.ctx.events.emit('countdown.tick', { remaining: ceilSec, label });
-      }
-      if (this.countdownRemaining <= 0) {
-        this.countdownLastMs = null;
-        const hadFullBoost = this.ctx.session.getSaveData().pendingFullBoost;
-        if (hadFullBoost) {
-          this.ctx.session.updateSaveData((d) => {
-            d.pendingFullBoost = false;
-          });
-        }
-        this.transitionPhase('RACING');
-        this.ctx.events.emit('race.started', { fullBoostGranted: hadFullBoost });
-        this.showToast(hadFullBoost ? 'GO! FULL BOOST ACTIVE' : 'GO!');
-      }
-    } else if (snap.phase === 'PAUSED') {
-      this.countdownLastMs = null;
-    }
-
     if (snap.phase === 'RACING' || snap.phase === 'COUNTDOWN') {
       this.syncTelemetryDom();
       this.minimapChild.syncRaceDots();
@@ -620,11 +541,11 @@ export class HudFlowCell implements Cell {
       this.root.querySelector('[data-testid="boost-pct"]')!.textContent = `${boostPct}%`;
     }
 
-    const shieldPct = Math.round(Math.min(100, snap.ship.shield));
+    const shieldPct = Math.round(100 * snap.ship.shield / getCraftSpec(snap.craftId).shieldCapacity);
     if (shieldPct !== this.lastRenderedShield) {
       this.lastRenderedShield = shieldPct;
       this.shieldBarEl.style.width = `${shieldPct}%`;
-      this.root.querySelector('[data-testid="shield-pct"]')!.textContent = `${Math.round(snap.ship.shield)}%`;
+      this.root.querySelector('[data-testid="shield-pct"]')!.textContent = `${shieldPct}%`;
     }
 
     const lapStr = `LAP ${snap.lap}/${snap.totalLaps}`;
