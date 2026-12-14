@@ -1,4 +1,4 @@
-import { DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, getCraftSpec } from '../../config/gameConfig';
+import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, getCraftSpec } from '../../config/gameConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { CollisionResult, DifficultyTier, MotionProposal, TrackId } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -120,7 +120,15 @@ export class TrackPhysicsCell implements Cell {
           context.snapshots.current.difficulty = loaded.selectedDifficulty as DifficultyTier;
         }
       }),
-      context.events.on('race.reset', () => this.resetRun()),
+      context.events.on('race.reset', () => {
+        this.resetRun();
+        const snap = context.snapshots.current;
+        const rookie = context.session.getSaveData().bestRaceSec === null;
+        const opponents = CRAFT_CATALOG.filter(spec => spec.id !== snap.craftId);
+        snap.rivals.forEach((rival, i) => {
+          rival.craftId = rookie ? 'hex-mk1f' : opponents[i % opponents.length]!.id;
+        });
+      }),
       context.events.on('race.started', () => this.resetRun()),
       context.events.on('reward.repairGranted', ({ amount }) => {
         const snap = this.ctx.snapshots.current;
