@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "application": {
-    "id": "hexgl-fractal",
-    "name": "HexGL Fractal",
+    "id": "hexgl-evolution",
+    "name": "HexGL Evolution",
     "version": "1.0.0",
     "entry": "src/main.ts"
   },

@@ -1,24 +1,23 @@
-# HexGL Fractal — Architecture & Phase 0/1 Migration Plan
+# Evolution architecture
 
-## 1. Phase 0 Verified Legacy Audit Summary (`D:\Games\HexGL-Fractal`)
+## Starting point
 
-From static audit output (`D:\Games\HexGL-AI-Audit\AUDIT_REPORT.md`):
-- **Total legacy files:** 207 files (78 source files, 99 textures, 5 OGG audio files, 3 models, 35.78 MB total).
-- **Package manager:** None (`package.json` absent); script tags loaded in `index.html`.
-- **Legacy Three.js APIs detected:** `THREE.` global (`4,588` matches across legacy Three `r50dev`/`r53` + scripts), `THREE.Geometry` (93), `THREE.Face3` (81), `THREE.Face4` (71), `THREE.ParticleSystem` (29), `MeshFaceMaterial` (21), `gammaInput` (22), `THREE.JSONLoader` (17).
-- **Monolith candidates:** `bkcore/hexgl/HexGL.js` (446 lines), `bkcore/hexgl/ShipControls.js` (806 lines), `bkcore/hexgl/tracks/Cityscape.js` (521 lines), `bkcore/threejs/Shaders.js` (950 lines).
+The supplied HexGL-Fractal-Kernel directory was a TypeScript source snapshot without Git metadata. Its imported baseline is `aad9da0`. The separate [original HexGL checkout](https://github.com/BKcore/HexGL/tree/6addc95) had 58 commits through `6addc95`, including the audio conversion and licensing updates. Its older camera and controls informed the handling review. The panorama is from the supplied checkout's local assets folder. The three packaged GLBs come from the supplied modern snapshot. Spectre R3 uses a procedural hull.
 
-## 2. Target Architecture: Fractal Kernel Cells
+The game uses the manifest and feature isolation approach of [Maqsood32595/fractal-kernel](https://github.com/Maqsood32595/fractal-kernel/tree/a2fd32e). The browser implementation has a typed bootstrap and an explicit pipeline. The separate Node/Express server is not a runtime dependency.
 
-Strictly decoupled TypeScript ES modules built with Vite + Three.js (`r172+`), deterministic **120 Hz** spline-relative physics, procedural **138 BPM F#m** synthwave Web Audio engine, HTML/CSS HUD, and portal adapters (`Local`, `Playgama`, `CrazyGames`, `itch.io`):
+## Feature boundaries
 
-1. `track-physics-cell` — Closed `TrackSpline`, arc-length lookup, parallel-transport track frames, wall collision + shield depletion, ordered checkpoints, 3-lap timer, boost pad triggers.
-2. `ship-controller-cell` — Keyboard + Pointer capture mobile controls, 120 Hz integrator, progressive steering, banking roll, hover spring, boost reservoir, near-miss + combo tracker.
-3. `renderer-vfx-cell` — Three.js `WebGLRenderer`, ACES Filmic + sRGB, adaptive pixel ratio/quality, procedural Cityscape Reborn track + instanced fractal towers + start/finish arch, GLB `HexMKI-F` ship visual + golden dawn skybox (`dawnclouds_equirect.jpg`), selective half-res bloom, dynamic FOV, boost speed lines shader, GPU particle pools, chase camera + micro-shake.
-4. `audio-synth-cell` — Unlocked Web Audio `AudioContext`, 138 BPM lookahead sequencer (kick, snare, hats, bass, sub, arpeggio, pads, lead, stereo delay, reverb), adaptive intensity states, turbine/boost/scrape/impact/chimes procedural SFX.
-5. `hud-flow-cell` — State machine (`BOOT -> LOADING -> MENU -> COUNTDOWN -> RACING -> PAUSED / CRASHED / FINISHED -> RESULTS -> RESTART`), instant zero-reload restart, responsive desktop + mobile pointer-capture touch layout.
-6. `portal-sdk-cell` — Capability-detected adapters (`LocalAdapter`, `PlaygamaAdapter`, `CrazyGamesAdapter`, `ItchAdapter`), versioned storage, interstitial/rewarded ad lifecycle + single-grant reward ledger, independent pause reason coordinator.
+[fractal.manifest.json](../fractal.manifest.json) describes six parents. Each cell has a manifest and a public entry. ChildKernel registers 15 children and 10 grandchildren. The build checks ownership, parent links and imports. Cross-cell work uses typed events, commands, shared contracts and snapshots.
 
-## 3. Dependency Rule Enforced at Build Time
+1. The kernel advances the simulation at 120 Hz. It limits catch-up to 30 steps after a stalled frame.
+2. The controller samples input. The track cell samples the spline and provides the collision resolver. The controller predicts motion, resolves it through that service during commit and writes the constrained result.
+3. The track cell advances rivals, pads, lap times and progression. Its race director owns the countdown and transitions on pause, crash, repair and finish. It runs without a HUD.
+4. The renderer interpolates between ship snapshots. The HUD renders telemetry and submits commands. The mixer updates engine, wind and music parameters.
+5. The portal cell loads and saves progression. The leaderboard child records circuit finishes. PIET's headless race twin omits the portal, HUD, renderer and audio, so tests exercise the real simulation without browser saves.
 
-Cells never import across cell implementations (`tools/validateDependencies.mjs`). All inter-cell coordination flows through `FractalKernel` services (`EventBus`, `CommandBus`, `SnapshotBuffer`, `SessionStore`, `PauseCoordinator`, `ResourceScope`).
+## PIET
+
+[The replay matrix](../tests/integration/piet.test.ts) runs 4 circuits × 4 craft × 3 difficulty tiers twice. A feedback controller steers against measured curvature. Tests compare sampled distance, shields, boost and position, plus the finish tick, score, credits and time. They also exercise repeated interrupted countdowns. This verifies repeatability under the same inputs. Human playtesting is still needed to judge difficulty.
+
+[The browser twin](../tools/pietMemory.mjs) asks Vite to build with writes disabled. An ephemeral loopback HTTP server serves only the generated bundle and packaged assets from a map. Each Chrome check uses a fresh browser context. Test runners and Chrome may still create temporary files. The separate Playwright end-to-end suite uses the production build on disk and writes ignored screenshots.

@@ -5,3 +5,5 @@
 - **HexMKI-F Ship Asset (`public/assets/ships/hexmk1f.glb`)** — Synthesized via Tencent Hunyuan3D-2.1 from project concept artwork; note that `tencent/Hunyuan3D-2.1` outputs are subject to the Tencent Hunyuan Community License Agreement if distributed externally.
 - **Dawnclouds Equirectangular Environment (`public/assets/textures/dawnclouds_equirect.jpg`)** — Generated specifically for this modernized prototype.
 - **Procedural Music & SFX** — 100% Web Audio API synthesized in `src/cells/audio-synth-cell/` with zero external audio files.
+- **Barlow and Barlow Condensed** by the Barlow Project Authors, bundled through Fontsource under SIL Open Font License 1.1. See public/BARLOW-LICENSE.txt and public/BARLOW-CONDENSED-LICENSE.txt.
+- **Phantom X1 and Vortex S2** are supplied GLBs from the local HexGL-Fractal-Kernel project. Spectre R3 is generated procedurally.

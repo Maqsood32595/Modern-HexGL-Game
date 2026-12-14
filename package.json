@@ -1,5 +1,5 @@
 {
-  "name": "hexgl-fractal",
+  "name": "hexgl-evolution",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,8 @@
     "test:piet": "npm run test:piet:ram && node tools/piet_hexgl.mjs",
     "budget": "node tools/measureBundle.mjs",
     "test:piet:ram": "vitest run --no-cache tests/integration",
-    "benchmark": "node tools/benchmark.mjs"
+    "benchmark": "node tools/benchmark.mjs",
+    "play": "vite --host 127.0.0.1 --open"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
