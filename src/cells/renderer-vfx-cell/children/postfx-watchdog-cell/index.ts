@@ -15,7 +15,7 @@ export class PostFxWatchdogChildCell implements SubCell {
   private bloomPass: UnrealBloomPass | null = null;
   private speedLinesPass: ShaderPass | null = null;
 
-  private slowFrames = 0;
+  private sampledFrames = 0;
   private frameMsSum = 0;
   private autoDisabled = false;
 
@@ -48,7 +48,7 @@ export class PostFxWatchdogChildCell implements SubCell {
     }
     if (this.bloomPass) {
       this.bloomPass.setSize(Math.ceil(width * dpr * 0.5), Math.ceil(height * dpr * 0.5));
-      this.bloomPass.enabled = bloomDesired && !this.autoDisabled;
+      this.bloomPass.enabled = bloomDesired;
     }
   }
 
@@ -68,32 +68,35 @@ export class PostFxWatchdogChildCell implements SubCell {
       if (this.speedLinesPass.uniforms['uTime']) this.speedLinesPass.uniforms['uTime'].value = elapsedVisual;
     }
 
-    // Automatic Frame-Time Watchdog: if hardware GPU struggles while racing, step down bloom to preserve 60 FPS handling
-    if (useComposer && this.bloomPass?.enabled && isRacing && !this.autoDisabled) {
-      const ms = dtSec * 1000;
-      if (ms > 38 && ms < 250) {
-        this.slowFrames++;
-        this.frameMsSum += ms;
-        if (this.slowFrames >= 45) {
-          const avg = Math.round(this.frameMsSum / this.slowFrames);
+    // Sample all frames, including fast ones. A single stall during shader
+    // compilation should not disable effects for the rest of the session.
+    if (useComposer && isRacing && !this.autoDisabled) {
+      this.frameMsSum += Math.min(60, dtSec * 1000);
+      if (++this.sampledFrames === 48) {
+        const avg = this.frameMsSum / this.sampledFrames;
+        this.resetRun();
+        if (avg > 21) {
           this.autoDisabled = true;
-          this.bloomPass.enabled = false;
-          events.emit('renderer.bloomAutoDisabled', { avgFrameMs: avg });
+          events.emit('renderer.bloomAutoDisabled', { avgFrameMs: Math.round(avg) });
         }
-      } else {
-        this.slowFrames = Math.max(0, this.slowFrames - 1);
       }
     }
 
-    if (useComposer && this.composer) {
+    if (this.speedLinesPass) this.speedLinesPass.enabled = speedLinesWeight > 0.001;
+    if (useComposer && this.composer && !(isRacing && this.autoDisabled)) {
       this.composer.render();
     } else {
       renderer.render(scene, camera);
     }
   }
 
+  retryQuality(): void {
+    this.autoDisabled = false;
+    this.resetRun();
+  }
+
   resetRun(): void {
-    this.slowFrames = 0;
+    this.sampledFrames = 0;
     this.frameMsSum = 0;
   }
 

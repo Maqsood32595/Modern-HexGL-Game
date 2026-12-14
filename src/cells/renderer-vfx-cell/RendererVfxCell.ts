@@ -152,6 +152,7 @@ export class RendererVfxCell implements Cell {
     this.unsubs.push(
       context.commands.handle('app.setQualityTier', ({ tier }) => {
         this.qualityTier = tier;
+        this.postFxChild.retryQuality();
         context.session.updateSettings({ qualityTier: tier });
         const w = typeof window !== 'undefined' ? Math.max(320, window.innerWidth) : 1280;
         const h = typeof window !== 'undefined' ? Math.max(240, window.innerHeight) : 720;
@@ -365,7 +366,7 @@ export class RendererVfxCell implements Cell {
       !this.adaptiveBypassPost &&
       QUALITY_PROFILES[this.qualityTier].bloomEnabled;
 
-    if (this.renderer) {
+    if (this.renderer && this.webglAvailable) {
       this.renderer.info.reset();
       this.postFxChild.render(
         this.renderer,
