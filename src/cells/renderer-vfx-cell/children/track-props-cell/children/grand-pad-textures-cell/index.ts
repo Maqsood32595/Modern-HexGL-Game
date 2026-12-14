@@ -67,9 +67,9 @@ export class GrandPadTexturesCell implements SubCell {
       normalMap: trackPbr.normalMap,
       normalScale: new THREE.Vector2(0.45, 0.45),
       roughnessMap: trackPbr.roughnessMap,
-      roughness: 0.85,
-      metalness: 0.72,
-      envMapIntensity: 1.4,
+      roughness: 1,
+      metalness: 0.52,
+      envMapIntensity: 0.95,
       side: THREE.DoubleSide,
     });
     group.add(new THREE.Mesh(deckGeo, deckMat));
@@ -112,6 +112,7 @@ export class GrandPadTexturesCell implements SubCell {
       });
       padsInst.instanceMatrix.needsUpdate = true;
       group.add(padsInst);
+      disposables.push(() => padsInst.dispose());
     }
 
     // 3. Shield Repair Pads (Emerald green healing zone along the circuit)
@@ -131,6 +132,7 @@ export class GrandPadTexturesCell implements SubCell {
       });
       repairInst.instanceMatrix.needsUpdate = true;
       group.add(repairInst);
+      disposables.push(() => repairInst.dispose());
     }
 
     return {

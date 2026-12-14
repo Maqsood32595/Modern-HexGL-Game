@@ -49,7 +49,7 @@ export class GrandMountainsCell implements SubCell {
       const z = -660 + rng() * 1340;
       const tier = i % 3;
       const width = 16 + rng() * 24;
-      const minClearance = 38 + width * 0.8;
+      const minClearance = 48 + width * 0.8;
 
       let tooClose = false;
       for (let k = 0; k < samples.length; k += 3) {
@@ -61,7 +61,10 @@ export class GrandMountainsCell implements SubCell {
       }
       if (tooClose) continue;
 
-      const h = tier === 0 ? 95 + rng() * 165 : tier === 1 ? 52 + rng() * 92 : 28 + rng() * 55;
+      // Keep an open vista across the starting straight. Leave the skyline
+      // tallest on either side of the sunset.
+      const horizon = z > 0 && Math.abs(x + z * 0.42) < z * 0.25;
+      const h = horizon ? 48 + rng() * 34 : tier === 0 ? 86 + rng() * 95 : tier === 1 ? 52 + rng() * 76 : 38 + rng() * 44;
       const baseCol =
         trackCfg.theme === 'warp'
           ? new THREE.Color(0x09101d)
@@ -70,8 +73,12 @@ export class GrandMountainsCell implements SubCell {
             : new THREE.Color(0x13223b);
 
       placements.push({ x, y: -38 + h * 0.5, z, sx: width, sy: h, sz: width, col: baseCol });
-      if (tier === 0 && placements.length < buildingBudget) {
+      if (!horizon && tier === 0 && placements.length < buildingBudget) {
         const topH = h * 0.34;
+        if (placements.length + 2 < buildingBudget) {
+          placements.push({ x, y: -38 + h + topH, z, sx: width * 0.11, sy: topH * 0.6, sz: width * 0.11, col: baseCol });
+          placements.push({ x, y: -38 + h * 0.9, z, sx: width * 1.13, sy: 3, sz: width * 1.13, col: baseCol });
+        }
         placements.push({
           x,
           y: -38 + h + topH * 0.5,
@@ -113,8 +120,8 @@ export class GrandMountainsCell implements SubCell {
     for (let i = 0; i < mtnCount; i++) {
       const ang = (i / mtnCount) * Math.PI * 2;
       const radius = 820 + rng() * 140;
-      const h = 110 + rng() * 180;
-      const w = 130 + rng() * 140;
+      const h = 30 + rng() * 55;
+      const w = 160 + rng() * 240;
       dummy.position.set(140 + Math.cos(ang) * radius, -34 + h * 0.42, Math.sin(ang) * radius);
       dummy.rotation.set(0, rng() * Math.PI, 0);
       dummy.scale.set(w, h, w);
@@ -123,6 +130,7 @@ export class GrandMountainsCell implements SubCell {
     }
     mtnInst.instanceMatrix.needsUpdate = true;
     group.add(mtnInst);
+    disposables.push(() => cityInst.dispose(), () => mtnInst.dispose());
 
     // 3. Trackside 6-Sided Obsidian Light Spires + Thin Hex Collars
     const spireGeo = new THREE.CylinderGeometry(0.15, 1.3, 22, 6);
@@ -161,6 +169,7 @@ export class GrandMountainsCell implements SubCell {
     spireInst.instanceMatrix.needsUpdate = true;
     collarInst.instanceMatrix.needsUpdate = true;
     group.add(spireInst, collarInst);
+    disposables.push(() => spireInst.dispose(), () => collarInst.dispose());
 
     // 4. Floor Plane (Cloud Sea or Obsidian Cyber Grid)
     const seaGeo = new THREE.PlaneGeometry(2400, 2400, 1, 1);

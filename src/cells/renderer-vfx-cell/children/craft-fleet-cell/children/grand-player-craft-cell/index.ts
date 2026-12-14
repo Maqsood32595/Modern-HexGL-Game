@@ -11,31 +11,63 @@ export class GrandPlayerCraftCell implements SubCell {
   readonly root = new THREE.Group();
 
   private readonly hullSlot = new THREE.Group();
-  private readonly thrusterGlowLeft: THREE.Mesh;
-  private readonly thrusterGlowRight: THREE.Mesh;
+  private readonly exhaust = new THREE.Group();
+  private readonly plumeGeo = new THREE.CylinderGeometry(0.06, 0.3, 1, 16, 1, true);
+  private readonly plumeMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      varying float life;
+      void main() {
+        life = uv.y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying float life;
+      void main(){
+        float heat = 1. - life;
+        gl_FragColor = vec4(mix(vec3(.01,.4,1.),vec3(.68,.96,1.),heat*heat),heat);
+      }`,
+  });
+  private readonly flares: THREE.Sprite[] = [];
+  private readonly flames: THREE.Mesh[] = [];
+  private readonly glow = new THREE.SpriteMaterial({
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  });
   private activeCraftId: CraftId | null = null;
   private proceduralCleanup: (() => void)[] = [];
   private disposed = false;
   private loadGeneration = 0;
 
   constructor() {
-    const plumeGeo = new THREE.ConeGeometry(0.28, 1.4, 12);
-    plumeGeo.rotateX(-Math.PI / 2);
-    const plumeMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.85,
-    });
-    this.thrusterGlowLeft = new THREE.Mesh(plumeGeo, plumeMat);
-    this.thrusterGlowLeft.position.set(-0.52, 0.06, -2.75);
-    this.thrusterGlowRight = new THREE.Mesh(plumeGeo, plumeMat);
-    this.thrusterGlowRight.position.set(0.52, 0.06, -2.75);
-    this.root.add(this.hullSlot, this.thrusterGlowLeft, this.thrusterGlowRight);
+    // Move the nozzle to the local origin so that thrust extends aft only.
+    this.plumeGeo.translate(0, 0.5, 0);
+    this.plumeGeo.rotateX(-Math.PI / 2);
+    const pixels = new Uint8Array(64 * 64 * 4);
+    for (let i = 0; i < 4096; i++) {
+      const r = Math.hypot(i % 64 - 31.5, Math.floor(i / 64) - 31.5) / 32;
+      const core = Math.exp(-r * r * 45);
+      pixels.set([255 * core, 132 + 123 * core, 255, 255 * Math.exp(-r * r * 5)], i * 4);
+    }
+    this.glow.map = new THREE.DataTexture(pixels, 64, 64);
+    this.glow.map.magFilter = THREE.LinearFilter;
+    this.glow.map.needsUpdate = true;
+    for (const sign of [-1, 1]) {
+      const flame = new THREE.Mesh(this.plumeGeo, this.plumeMat);
+      const flare = new THREE.Sprite(this.glow);
+      flame.position.set(sign * 0.62, -0.15, -3.16);
+      flare.position.copy(flame.position);
+      flare.position.z -= 0.12;
+      this.flares.push(flare);
+      this.flames.push(flame);
+      this.exhaust.add(flame, flare);
+    }
+    this.root.add(this.hullSlot, this.exhaust);
   }
 
   selectCraft(craftId: CraftId): void {
     if (this.activeCraftId === craftId) return;
     this.activeCraftId = craftId;
+    this.exhaust.position.z = craftId === 'hex-mk1f' ? 0 : 0.45;
     const gen = ++this.loadGeneration;
 
     this.clearCurrentHull();
@@ -57,16 +89,17 @@ export class GrandPlayerCraftCell implements SubCell {
   }
 
   updateEffects(speed: number, boosting: boolean): void {
-    const scaleZ = 0.65 + (speed / 120) * 0.9 + (boosting ? 0.95 : 0);
-    const jitter = 0.92 + Math.random() * 0.16;
-    this.thrusterGlowLeft.scale.set(boosting ? 1.3 : 1, boosting ? 1.3 : 1, scaleZ * jitter);
-    this.thrusterGlowRight.scale.set(boosting ? 1.3 : 1, boosting ? 1.3 : 1, scaleZ * jitter);
+    const length = (0.94 + speed / 85 + (boosting ? 1.7 : 0)) * (0.96 + Math.random() * 0.08);
+    for (const flare of this.flares) flare.scale.setScalar(boosting ? 3 : 2.05);
+    for (const flame of this.flames) flame.scale.z = length;
   }
 
   dispose(): void {
     this.disposed = true;
     this.clearCurrentHull();
-    this.thrusterGlowLeft.geometry.dispose();
-    (this.thrusterGlowLeft.material as THREE.Material).dispose();
+    this.plumeGeo.dispose();
+    this.plumeMat.dispose();
+    this.glow.map?.dispose();
+    this.glow.dispose();
   }
 }

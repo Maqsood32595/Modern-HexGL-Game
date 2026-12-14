@@ -50,7 +50,8 @@ export async function loadNormalizedGlbClone(
         box.getCenter(center);
 
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = targetMaxDim / maxDim;
+        // Normalize the shared template to one unit. Each instance sets its own length.
+        const scale = 1 / maxDim;
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
@@ -79,6 +80,7 @@ export async function loadNormalizedGlbClone(
 
   // Clone hierarchy while sharing loaded textures/geometries safely across player & rivals
   const wrapper = new THREE.Group();
+  wrapper.scale.setScalar(targetMaxDim);
   wrapper.add(template.clone(true));
   return wrapper;
 }

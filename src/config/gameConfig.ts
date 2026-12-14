@@ -15,8 +15,8 @@ export const GAMEPLAY_CONFIG = {
 
 export const PHYSICS_CONFIG = {
   fixedStepHz: 120,
-  maxSubSteps: 8,
-  maxFrameDeltaMs: 100,
+  maxSubSteps: 30,
+  maxFrameDeltaMs: 250,
   normalMaxSpeed: 100,
   boostMaxSpeed: 145,
   displayedSpeedFactor: 3.6,
@@ -128,7 +128,7 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     maxMobilePixelRatio: 1.0,
     visibleParticles: 80,
     bloomEnabled: false,
-    buildingInstances: 100,
+    buildingInstances: 235,
     thrusterRibbons: 1,
     dynamicShadows: false,
     speedLines: true,
@@ -158,13 +158,13 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
 };
 
 export const CAMERA_CONFIG = {
-  normalFov: 72,
-  maxSpeedFov: 79,
-  boostFov: 88,
+  normalFov: 62,
+  maxSpeedFov: 71,
+  boostFov: 81,
   boostEnterRate: 1 / 0.12,
   boostExitRate: 1 / 0.28,
   followDistance: 8.6,
-  followHeight: 3.1,
+  followHeight: 3.65,
   lookAheadDistance: 16,
   impactShakeMaxMs: 180,
 } as const;

@@ -42,6 +42,21 @@ export class RendererVfxCell implements Cell {
   private elapsedVisual = 0;
   private unsubs: (() => void)[] = [];
   private cleanupWindowListeners: (() => void)[] = [];
+  private readonly hoverShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.6, 9.4).rotateX(-Math.PI / 2),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: `varying vec2 tex;
+        void main() { tex = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+      fragmentShader: `varying vec2 tex;
+        void main() {
+          vec2 xy = tex * 2. - 1.;
+          float shade = 1. - smoothstep(.16,1.,length(xy));
+          float glow = exp(-8.*dot(xy-vec2(0.,.64),xy-vec2(0.,.64)));
+          gl_FragColor = vec4(vec3(.01,.025,.082)+vec3(.02,.52,.95)*glow,shade*.78);
+        }`,
+    }),
+  );
   private readonly tmpBasis = new THREE.Matrix4();
   private readonly tmpRight = new THREE.Vector3();
   private readonly tmpUp = new THREE.Vector3();
@@ -73,14 +88,16 @@ export class RendererVfxCell implements Cell {
     const width = Math.max(320, context.canvasElement.clientWidth || winW);
     const height = Math.max(240, context.canvasElement.clientHeight || winH);
     this.chaseCam = new ChaseCamera(width / height);
-    this.scene.add(this.chaseCam.camera);
+    this.scene.add(this.chaseCam.camera, this.hoverShadow);
 
     try {
+      if (typeof context.canvasElement.getContext !== 'function') throw new Error('Headless canvas');
       this.renderer = new THREE.WebGLRenderer({
         canvas: context.canvasElement,
         antialias: true,
         powerPreference: 'high-performance',
       });
+      this.renderer.info.autoReset = false;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.08;
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,6 +156,15 @@ export class RendererVfxCell implements Cell {
         const w = typeof window !== 'undefined' ? Math.max(320, window.innerWidth) : 1280;
         const h = typeof window !== 'undefined' ? Math.max(240, window.innerHeight) : 720;
         this.applyViewportAndQuality(w, h);
+        this.rebuildWorldForTrack(this.ctx.snapshots.current.trackId);
+      }),
+      context.events.on('storage.loaded', ({ settings }) => {
+        if (this.qualityTier !== settings.qualityTier) {
+          this.qualityTier = settings.qualityTier;
+          onResize();
+          this.rebuildWorldForTrack(this.ctx.snapshots.current.trackId);
+        }
+        this.craftFleetChild.selectPlayerCraft(this.ctx.snapshots.current.craftId);
       }),
       context.events.on('track.ready', ({ trackId }) => {
         if (this.builtTrackId !== trackId) {
@@ -207,12 +233,8 @@ export class RendererVfxCell implements Cell {
     this.builtTrackId = trackId;
     this.scene.add(root);
 
-    this.scene.fog = new THREE.FogExp2(cfg.fogHex, cfg.theme === 'warp' ? 0.0022 : 0.0014);
-    if (cfg.theme === 'warp' || !this.dawnSkyTex) {
-      this.scene.background = new THREE.Color(cfg.fogHex);
-    } else {
-      this.scene.background = this.dawnSkyTex;
-    }
+    const haze = { dawn: 0xb89dbb, orbital: 0x9988de, edge: 0xeb686b, warp: 0x14567d };
+    this.scene.fog = new THREE.FogExp2(haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245);
     this.renderPausedOnce = false;
   }
 
@@ -230,9 +252,9 @@ export class RendererVfxCell implements Cell {
 
   private setupLightingAndEnv(): void {
     const hemi = new THREE.HemisphereLight(0xaad4ff, 0x1a263d, 0.95);
-    const sun = new THREE.DirectionalLight(0xffcf8b, 2.2);
+    const sun = new THREE.DirectionalLight(0xffdcc2, 3.25);
     sun.position.set(140, 180, -240);
-    const rim = new THREE.DirectionalLight(0x00d9ff, 0.95);
+    const rim = new THREE.DirectionalLight(0x58dbff, 1.65);
     rim.position.set(-120, 80, 180);
     this.scene.add(hemi, sun, rim);
 
@@ -246,10 +268,6 @@ export class RendererVfxCell implements Cell {
       tex.mapping = THREE.EquirectangularReflectionMapping;
       tex.colorSpace = THREE.SRGBColorSpace;
       this.dawnSkyTex = tex;
-      const cfg = getTrackConfig(this.ctx.snapshots.current.trackId);
-      if (cfg.theme !== 'warp') {
-        this.scene.background = tex;
-      }
       if (this.renderer) {
         const pmrem = new THREE.PMREMGenerator(this.renderer);
         const envRT = pmrem.fromEquirectangular(tex);
@@ -264,7 +282,8 @@ export class RendererVfxCell implements Cell {
     const effectiveTier: QualityTier = this.adaptiveBypassPost ? 'low' : this.qualityTier;
     const profile = QUALITY_PROFILES[effectiveTier];
     const isMobile = width <= 820;
-    const dprCap = this.adaptiveBypassPost ? 0.75 : isMobile ? profile.maxMobilePixelRatio : profile.maxDesktopPixelRatio;
+    const pixelBudget = this.adaptiveBypassPost ? 360_000 : effectiveTier === 'low' ? 800_000 : effectiveTier === 'medium' ? 1_250_000 : 2_100_000;
+    const dprCap = Math.min(Math.sqrt(pixelBudget / (width * height)), isMobile ? profile.maxMobilePixelRatio : profile.maxDesktopPixelRatio);
     const rawDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     const dpr = Math.min(rawDpr, dprCap);
 
@@ -307,6 +326,7 @@ export class RendererVfxCell implements Cell {
 
     const playerRoot = this.craftFleetChild.playerCraft.root;
     playerRoot.quaternion.setFromRotationMatrix(this.tmpBasis);
+    playerRoot.rotateY(-bank * (cShip.drifting ? 0.82 : 0.3));
     playerRoot.rotateZ(bank);
     playerRoot.position.set(
       s.position.x + s.binormal.x * lat + s.normal.x * hover,
@@ -314,6 +334,11 @@ export class RendererVfxCell implements Cell {
       s.position.z + s.binormal.z * lat + s.normal.z * hover,
     );
 
+    this.hoverShadow.position.copy(playerRoot.position).addScaledVector(this.tmpUp, 0.09 - hover);
+    this.hoverShadow.quaternion.setFromRotationMatrix(this.tmpBasis);
+    this.hoverShadow.rotateY(-bank * (cShip.drifting ? 0.82 : 0.3));
+    this.tmpFwd.set(0, 0, 1).applyQuaternion(playerRoot.quaternion);
+    this.tmpRight.set(1, 0, 0).applyQuaternion(playerRoot.quaternion);
     const settings = this.ctx.session.getSaveData().settings;
     this.craftFleetChild.updateFrame(
       snap.rivals,
@@ -341,6 +366,7 @@ export class RendererVfxCell implements Cell {
       QUALITY_PROFILES[this.qualityTier].bloomEnabled;
 
     if (this.renderer) {
+      this.renderer.info.reset();
       this.postFxChild.render(
         this.renderer,
         this.scene,
@@ -387,6 +413,8 @@ export class RendererVfxCell implements Cell {
     this.childKernel.disposeAll();
     this.dawnSkyTex?.dispose();
     this.envTex?.dispose();
+    this.hoverShadow.geometry.dispose();
+    this.hoverShadow.material.dispose();
     this.renderer?.dispose();
   }
 }

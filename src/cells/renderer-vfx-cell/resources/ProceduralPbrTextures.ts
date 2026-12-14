@@ -62,14 +62,36 @@ export function createTrackPbrMaps(barrierHex: number, trackLength: number): Tra
     actx.stroke();
   }
 
-  // Metallic bronze-gold shoulder curbs
-  actx.fillStyle = '#996434';
+  // Wear along the racing line and flush fasteners in the panel corners.
+  for (let i = 0; i < 1850; i++) {
+    actx.fillStyle = i % 2 ? '#d5e5ff10' : '#000a1826';
+    actx.fillRect((i * 167.6) % size, (i * i * 2.27) % size, 0.75, 1 + i % 27);
+  }
+  for (const x of [52, 123, 133, 250, 262, 379, 389, 460]) {
+    for (let y = 0; y < size; y += 128) {
+      actx.fillStyle = '#0c1424';
+      actx.fillRect(x, y + 4, 2, 4);
+      actx.fillRect(x, y + 120, 2, 4);
+    }
+  }
+
+  // Painted shoulder curbs
+  actx.fillStyle = '#324775';
   actx.fillRect(10, 0, 26, size);
   actx.fillRect(size - 36, 0, 26, size);
-  actx.fillStyle = '#5e3d20';
+  actx.fillStyle = '#97a2bf';
   for (let y = 0; y < size; y += 64) {
     actx.fillRect(10, y, 26, 3);
     actx.fillRect(size - 36, y, 26, 3);
+  }
+
+  for (let y = -24; y < size; y += 32) {
+    for (const x of [10, size - 36]) {
+      actx.beginPath();
+      actx.moveTo(x, y); actx.lineTo(x + 26, y + 14);
+      actx.lineTo(x + 26, y + 26); actx.lineTo(x, y + 12);
+      actx.fill();
+    }
   }
 
   // Neon barrier inner edge trim
@@ -100,7 +122,7 @@ export function createTrackPbrMaps(barrierHex: number, trackLength: number): Tra
   const grad = rctx.createLinearGradient(0, 0, size, 0);
   grad.addColorStop(0, '#858585');
   grad.addColorStop(0.15, '#525252');
-  grad.addColorStop(0.5, '#2c2c2c');
+  grad.addColorStop(0.5, '#636363');
   grad.addColorStop(0.85, '#525252');
   grad.addColorStop(1, '#858585');
   rctx.fillStyle = grad;

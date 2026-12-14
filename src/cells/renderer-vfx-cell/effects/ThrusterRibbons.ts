@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 class SingleRibbon {
   readonly mesh: THREE.Mesh;
-  private readonly maxSegs = 28;
+  private readonly maxSegs = 12;
   private readonly positions: Float32Array;
   private readonly posAttr: THREE.BufferAttribute;
   private readonly geo: THREE.BufferGeometry;
@@ -42,6 +42,14 @@ class SingleRibbon {
       side: THREE.DoubleSide,
     });
 
+    this.mat.forceSinglePass = true;
+    this.mat.onBeforeCompile = shader => {
+      shader.vertexShader = 'varying vec2 ribbonUv;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\n ribbonUv = uv;');
+      shader.fragmentShader = 'varying vec2 ribbonUv;\n' + shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'diffuseColor.a *= pow(1. - ribbonUv.y, 2.) * (1. - abs(2. * ribbonUv.x - 1.));\n#include <opaque_fragment>');
+    };
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
   }
@@ -71,6 +79,8 @@ class SingleRibbon {
     this.positions[5] = cz + rz * halfWidth;
     this.posAttr.needsUpdate = true;
   }
+
+  hide(): void { this.initialized = false; }
 
   setBoosting(boosting: boolean): void {
     this.mat.opacity = boosting ? 0.68 : 0.28;
@@ -105,23 +115,27 @@ export class ThrusterRibbons {
     visible: boolean,
   ): void {
     this.group.visible = visible;
-    if (!visible) return;
+    if (!visible) {
+      this.left.hide();
+      this.right.hide();
+      return;
+    }
     this.left.setBoosting(boosting);
     this.right.setBoosting(boosting);
-    const width = boosting ? 0.24 : 0.14;
+    const width = boosting ? 0.33 : 0.17;
     this.left.pushPoint(
-      shipPos.x - rightVec.x * 1.95 - fwdVec.x * 1.9,
-      shipPos.y - rightVec.y * 1.95 - fwdVec.y * 1.9,
-      shipPos.z - rightVec.z * 1.95 - fwdVec.z * 1.9,
+      shipPos.x - rightVec.x * 0.62 - fwdVec.x * 3.23,
+      shipPos.y - rightVec.y * 0.62 - fwdVec.y * 3.23,
+      shipPos.z - rightVec.z * 0.62 - fwdVec.z * 3.23,
       rightVec.x,
       rightVec.y,
       rightVec.z,
       width,
     );
     this.right.pushPoint(
-      shipPos.x + rightVec.x * 1.95 - fwdVec.x * 1.9,
-      shipPos.y + rightVec.y * 1.95 - fwdVec.y * 1.9,
-      shipPos.z + rightVec.z * 1.95 - fwdVec.z * 1.9,
+      shipPos.x + rightVec.x * 0.62 - fwdVec.x * 3.23,
+      shipPos.y + rightVec.y * 0.62 - fwdVec.y * 3.23,
+      shipPos.z + rightVec.z * 0.62 - fwdVec.z * 3.23,
       rightVec.x,
       rightVec.y,
       rightVec.z,

@@ -47,6 +47,7 @@ export class PostFxWatchdogChildCell implements SubCell {
       this.composer.setSize(width, height);
     }
     if (this.bloomPass) {
+      this.bloomPass.setSize(Math.ceil(width * dpr * 0.5), Math.ceil(height * dpr * 0.5));
       this.bloomPass.enabled = bloomDesired && !this.autoDisabled;
     }
   }
@@ -97,6 +98,7 @@ export class PostFxWatchdogChildCell implements SubCell {
   }
 
   dispose(): void {
+    for (const pass of this.composer?.passes ?? []) pass.dispose();
     this.composer?.dispose();
     this.composer = null;
     this.bloomPass = null;
