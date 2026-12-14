@@ -40,17 +40,19 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
       dateMs: Date.now(),
     };
     const nextSave = this.ctx.session.updateSaveData((d) => {
-      const merged = [...(d.leaderboard ?? []), entry]
+      const old = d.leaderboard ?? [];
+      const circuit = [...old.filter(e => e.trackId === entry.trackId), entry]
         .sort((a, b) => a.timeSec - b.timeSec)
-        .slice(0, 16);
-      d.leaderboard = merged;
+        .slice(0, 8);
+      d.leaderboard = [...circuit, ...old.filter(e => e.trackId !== entry.trackId)];
     });
     this.ctx.events.emit('leaderboard.updated', { count: nextSave.leaderboard?.length ?? 0 });
   }
 
   renderLeaderboard(listEl: HTMLElement): void {
     const save = this.ctx.session.getSaveData();
-    const entries = (save.leaderboard ?? []).slice(0, 8);
+    const { trackId } = this.ctx.snapshots.current;
+    const entries = (save.leaderboard ?? []).filter(e => e.trackId === trackId).slice(0, 8);
     if (entries.length === 0) {
       listEl.innerHTML = `<div class="lb-empty">NO COMPLETED RACES YET — FINISH 3 LAPS TO CLAIM #1</div>`;
       return;
@@ -62,8 +64,8 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
         return `
           <div class="lb-row">
             <span class="lb-rank">#${idx + 1}</span>
-            <span class="lb-pilot">${e.callsign}</span>
-            <span class="lb-meta">${track.name.split(' ')[0]} · ${craft.name}</span>
+            <span class="lb-pilot">${e.callsign.replace(/[^A-Z0-9 _-]/gi, '')}</span>
+            <span class="lb-meta">${track.name} · ${craft.name} · ${e.difficulty.toUpperCase()}</span>
             <span class="lb-time">${formatRaceTime(e.timeSec)}</span>
           </div>
         `;
