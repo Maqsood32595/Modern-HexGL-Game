@@ -83,7 +83,14 @@ export function createFractalWorldMaterials(
         vec2 cellUv = fract(winGrid * vec2(0.24, 0.34));
         float isWin = step(0.26, cellUv.x) * step(cellUv.x, 0.74) * step(0.34, cellUv.y) * step(cellUv.y, 0.68);
         float litSeed = hash21(cell);
-        float lit = step(0.72, litSeed) * isWin * wallMask;
+        float lit = step(0.69, litSeed) * isWin * wallMask;
+        float level = fract(vWorldPosCustom.y * .085);
+        float facade = step(.18,level) * step(level,.96);
+        float bevel = smoothstep(.34,.48,max(abs(vLocalPosCustom.x * vLocalNormCustom.z),
+                                                 abs(vLocalPosCustom.z * vLocalNormCustom.x)));
+        float bands = step(.85, fract(winGrid.x * .225));
+        totalEmissiveRadiance += wallMask * vec3(.06,.1,.19) *
+          (0.24*facade + .4*bevel + .22*bands + .36*step(.92, level));
 
         // Vertical corner light fins ONLY where BOTH X and Z approach 0.5 (min, not max!)
         float ax = abs(vLocalPosCustom.x);
@@ -96,7 +103,7 @@ export function createFractalWorldMaterials(
         float pulse = 0.86 + 0.14 * sin(uTime * 1.8 + vWorldPosCustom.x * 0.025);
 
         totalEmissiveRadiance += winCol * lit * 0.62;
-        totalEmissiveRadiance += uAccent * (trueCorner * 0.75 + crownLine * 0.95) * pulse;
+        totalEmissiveRadiance += uAccent * (trueCorner * 0.65 + crownLine * 1.95) * pulse;
         `,
       );
   };

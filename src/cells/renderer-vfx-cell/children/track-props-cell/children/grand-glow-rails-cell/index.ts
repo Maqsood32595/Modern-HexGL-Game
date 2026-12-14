@@ -91,6 +91,7 @@ export class GrandGlowRailsCell implements SubCell {
         }
       `,
     });
+    barrierMat.forceSinglePass = true;
     group.add(new THREE.Mesh(barrierGeo, barrierMat));
 
     // Sleek neon TubeGeometry top rails along both barriers (left cyan/accent, right theme highlight)

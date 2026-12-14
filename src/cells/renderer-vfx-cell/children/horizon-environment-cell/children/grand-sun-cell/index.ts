@@ -18,67 +18,75 @@ export class GrandSunCell implements SubCell {
     const disposables: (() => void)[] = [];
     const timeUniform = { value: 0 };
 
-    const sunTop =
-      trackCfg.theme === 'warp'
-        ? 0x00f0ff
-        : trackCfg.theme === 'orbital'
-          ? 0xc084fc
-          : trackCfg.theme === 'edge'
-            ? 0xff3b5c
-            : 0xffd166;
-    const sunBot =
-      trackCfg.theme === 'warp'
-        ? 0xff7a00
-        : trackCfg.theme === 'orbital'
-          ? 0x00f0ff
-          : trackCfg.theme === 'edge'
-            ? 0xff8a00
-            : 0xff5e36;
-
-    // Classic Synthwave Horizon Sun with scanline stripes
-    const sunGeo = new THREE.PlaneGeometry(340, 340);
-    const sunMat = new THREE.ShaderMaterial({
-      transparent: true,
+    // Camera-centred sky keeps the apparent distance to the sun infinite.
+    const palettes = {
+      dawn: [0xffae83, 0x81589a, 0x162859, 0xfff8d9],
+      warp: [0x1be3f4, 0x124370, 0x040c26, 0xb9ffff],
+      orbital: [0xff9bed, 0x6651bb, 0x120c38, 0xefffff],
+      edge: [0xff623b, 0xa42d5d, 0x2a153f, 0xffde92],
+    } as const;
+    const [haze, dusk, zenith, disc] = palettes[trackCfg.theme];
+    const sky = new THREE.SphereGeometry(1, 32, 16);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
       depthWrite: false,
-      fog: false,
       uniforms: {
-        uTop: { value: new THREE.Color(sunTop) },
-        uBot: { value: new THREE.Color(sunBot) },
-        uTime: timeUniform,
+        haze: { value: new THREE.Color(haze) },
+        dusk: { value: new THREE.Color(dusk) },
+        zenith: { value: new THREE.Color(zenith) },
+        disc: { value: new THREE.Color(disc) },
+        time: timeUniform,
+        orbital: { value: trackCfg.theme === 'orbital' ? 1 : 0 },
       },
-      vertexShader: /* glsl */ `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vertexShader: `
+        varying vec3 ray;
+        void main(){
+          ray = position;
+          vec4 projected = projectionMatrix * vec4(mat3(viewMatrix) * ray, 1.);
+          gl_Position = projected.xyww;
+        }`,
+      fragmentShader: `
+        varying vec3 ray;
+        uniform float time, orbital;
+        uniform vec3 haze, dusk, zenith, disc;
+        float hash(vec2 p) {
+          p = fract(p * vec2(.1031, .1733));
+          p += dot(p,p.yx + 33.33);
+          return fract(p.x*p.y);
         }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uTop;
-        uniform vec3 uBot;
-        uniform float uTime;
-        varying vec2 vUv;
-        void main() {
-          vec2 p = vUv - 0.5;
-          float d = length(p);
-          if (d > 0.44) discard;
-          float stripe = step(0.22, fract(vUv.y * 22.0 - uTime * 0.12));
-          float bands = mix(1.0, stripe, 1.0 - smoothstep(0.14, 0.50, vUv.y));
-          if (bands < 0.5) discard;
-          vec3 col = mix(uBot, uTop, smoothstep(0.12, 0.85, vUv.y));
-          float halo = smoothstep(0.44, 0.37, d);
-          gl_FragColor = vec4(col * 0.92, halo * 0.92);
+        float noise(vec2 p) {
+          vec2 i=floor(p), f=fract(p);
+          f=f*f*(3.-2.*f);
+          return mix(mix(hash(i), hash(i+vec2(1,0)), f.x),
+                     mix(hash(i+vec2(0,1)), hash(i+1.), f.x), f.y);
         }
-      `,
+        void main(){
+          vec3 dir = normalize(ray);
+          vec3 sun = normalize(vec3(-.42,.135,1.));
+          float d = distance(dir, sun);
+          float alt = max(0., dir.y);
+          vec3 col = mix(haze, dusk, smoothstep(.01,.28,alt));
+          col = mix(col, zenith, smoothstep(.2,.49,alt));
+          col += haze * (.36*exp(-4.*d) + .36*exp(-9.*alt));
+          vec2 q=dir.xz / (alt+.07) * vec2(3.,5.) + time*.014;
+          float clouds = noise(q)*.55 + noise(q*2.2)*.27 + noise(q*5.9)*.13 + noise(q*14.)*.05;
+          float wisps = smoothstep(.47,.83,clouds)*smoothstep(.04,.16,alt);
+          col = mix(col, mix(dusk, haze, .7), wisps*.58);
+          float corona = exp(-max(0.,d-.067)*16.);
+          col += disc * (corona*.58 + .07*exp(-abs(dir.y-sun.y)*150.)*exp(-d*3.));
+          col += disc * (1.-smoothstep(.071,.073,d)) * 3.4;
+          float ring = abs(length(vec2(dir.x-sun.x, (dir.y-sun.y + (dir.x-sun.x)*.28)*3.5))-.18);
+          col += orbital * disc * (1.-smoothstep(.002,.009,ring));
+          gl_FragColor = vec4(col,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
     });
-    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
-    sunMesh.position.set(140, 145, -760);
-    sunMesh.lookAt(140, 35, 0);
-    group.add(sunMesh);
-    disposables.push(() => {
-      sunGeo.dispose();
-      sunMat.dispose();
-    });
+    const dome = new THREE.Mesh(sky, skyMat);
+    dome.frustumCulled = false;
+    dome.renderOrder = 10;
+    group.add(dome);
+    disposables.push(() => { sky.dispose(); skyMat.dispose(); });
 
     // Crisp Starfield Points in the upper sky dome
     const starCount = 450;

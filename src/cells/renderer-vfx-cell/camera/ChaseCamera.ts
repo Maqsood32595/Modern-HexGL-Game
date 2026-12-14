@@ -62,34 +62,39 @@ export class ChaseCamera {
     const lat = prev.lateralOffset + (cur.lateralOffset - prev.lateralOffset) * alpha;
     const bank = prev.bank + (cur.bank - prev.bank) * alpha;
 
-    // Hero track-frame rear-left 3/4 view framing skyline, arches & ship clear of right menu card
+    // Shift the frustum instead of pointing the lens away from the hull.
+    // This leaves space for the track picker without distorting the craft.
     if (snap.phase === 'MENU') {
       const s = sampler(0, this.sampleOut);
-      const t = performance.now() * 0.00045;
-      const yaw = 0.46 + Math.sin(t) * 0.22;
-      const distBack = Math.cos(yaw) * 8.6;
-      const distLeft = Math.sin(yaw) * 8.6;
+      const aspect = this.camera.aspect;
+      const portrait = aspect < 1;
+      const yaw = 0.76 + (reducedMotion ? 0 : Math.sin(performance.now() * 0.00024) * 0.064);
+      const radius = portrait ? 10.4 : Math.max(10, 16 / aspect);
+      const rear = Math.cos(yaw) * radius;
+      const side = Math.sin(yaw) * radius;
       this.tmpPos.set(
-        s.position.x - s.tangent.x * distBack - s.binormal.x * distLeft + s.normal.x * 3.1,
-        s.position.y - s.tangent.y * distBack - s.binormal.y * distLeft + s.normal.y * 3.1,
-        s.position.z - s.tangent.z * distBack - s.binormal.z * distLeft + s.normal.z * 3.1,
+        s.position.x - s.tangent.x * rear - s.binormal.x * side,
+        s.position.y + 1.15 + radius * 0.155,
+        s.position.z - s.tangent.z * rear - s.binormal.z * side,
       );
-      this.tmpLook.set(
-        s.position.x + s.tangent.x * 8.0 + s.binormal.x * 1.9 + s.normal.x * 1.4,
-        s.position.y + s.tangent.y * 8.0 + s.binormal.y * 1.9 + s.normal.y * 1.4,
-        s.position.z + s.tangent.z * 8.0 + s.binormal.z * 1.9 + s.normal.z * 1.4,
-      );
+      this.tmpLook.set(s.position.x, s.position.y + 1.15, s.position.z);
       this.camera.position.copy(this.tmpPos);
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(this.tmpLook);
+      this.camera.fov = portrait ? 2 * Math.atan(0.41 / aspect) * 180 / Math.PI : 42;
+      this.camera.setViewOffset(aspect, 1, portrait ? 0 : -0.17 * aspect, portrait ? 0.16 : -0.076, aspect, 1);
       return;
+    }
+    if (this.camera.view?.enabled) {
+      this.camera.fov = this.currentFov;
+      this.camera.clearViewOffset();
     }
 
     const s = sampler(dist, this.sampleOut);
     const lookSample = sampler(dist + CAMERA_CONFIG.lookAheadDistance);
 
     // Dynamic FOV (smooth boost attack/decay + speed curve)
-    const targetBoost = cur.boosting ? 1 : 0;
+    const targetBoost = !reducedMotion && cur.boosting ? 1 : 0;
     const rate = targetBoost > this.boostFactor ? CAMERA_CONFIG.boostEnterRate : CAMERA_CONFIG.boostExitRate;
     this.boostFactor = damp(this.boostFactor, targetBoost, rate * 3.5, dt);
 
@@ -105,7 +110,7 @@ export class ChaseCamera {
       this.camera.updateProjectionMatrix();
     }
 
-    const followDist = CAMERA_CONFIG.followDistance + this.boostFactor * 1.1;
+    const followDist = CAMERA_CONFIG.followDistance + this.boostFactor * 0.65 + Math.max(0, 1 / this.camera.aspect - 1) * 3.5;
     const followHeight = CAMERA_CONFIG.followHeight - this.boostFactor * 0.25;
 
     this.tmpPos.set(
@@ -128,7 +133,7 @@ export class ChaseCamera {
       lookSample.position.z + lookSample.binormal.z * lat * 0.55 + lookSample.normal.z * 1.35,
     );
 
-    this.smoothedBank = damp(this.smoothedBank, bank * 0.28, 10, dt);
+    this.smoothedBank = damp(this.smoothedBank, reducedMotion ? 0 : bank * 0.24, 10, dt);
     this.tmpUp.set(
       s.normal.x + s.binormal.x * Math.sin(this.smoothedBank),
       s.normal.y + s.binormal.y * Math.sin(this.smoothedBank),

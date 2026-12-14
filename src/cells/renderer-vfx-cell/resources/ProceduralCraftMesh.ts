@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CraftSpec } from '../../../contracts/simulation';
 
 function extrudedWingPanel(
@@ -204,5 +205,23 @@ export function buildBeveledCraftHull(
     g.add(ring);
   }
 
+  // Bake static transforms once, batching by material (especially the Spectre).
+  const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  for (const child of g.children) {
+    if (!(child instanceof THREE.Mesh)) continue;
+    child.updateMatrix();
+    const geometry = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
+    geometry.applyMatrix4(child.matrix);
+    const batch = batches.get(child.material) ?? [];
+    batch.push(geometry);
+    batches.set(child.material, batch);
+  }
+  g.clear();
+  for (const [material, parts] of batches) {
+    const geometry = mergeGeometries(parts);
+    for (const part of parts) part.dispose();
+    disposables.push(() => geometry.dispose());
+    g.add(new THREE.Mesh(geometry, material));
+  }
   return g;
 }

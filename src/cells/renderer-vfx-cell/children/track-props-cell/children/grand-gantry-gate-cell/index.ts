@@ -86,8 +86,8 @@ export class GrandGantryGateCell implements SubCell {
     // Instanced 3-piece Overhead Speed Arches + Under-Track Viaduct Piers
     const archCount = trackCfg.theme === 'warp' ? 18 : 12;
     const strutGeo = new THREE.BoxGeometry(0.85, 11.2, 1.1);
-    const spanGeo = new THREE.BoxGeometry(27.0, 0.9, 1.1);
-    const spanTrimGeo = new THREE.BoxGeometry(26.4, 0.2, 0.2);
+    const spanGeo = new THREE.BoxGeometry(30.0, 0.9, 1.1);
+    const spanTrimGeo = new THREE.BoxGeometry(29.4, 0.2, 0.2);
     const bridgePylonGeo = new THREE.BoxGeometry(4.4, 62, 4.4);
     disposables.push(
       () => strutGeo.dispose(),
@@ -108,7 +108,7 @@ export class GrandGantryGateCell implements SubCell {
         const sign = sideIdx === 0 ? -1 : 1;
         const hw = s.halfWidth + 0.6;
         applySampleBasis(s);
-        dummy.rotateZ(sign * 0.22);
+        dummy.rotateZ(-sign * 0.16);
         dummy.position.set(
           s.position.x + s.binormal.x * sign * hw + s.normal.x * 5.2,
           s.position.y + s.binormal.y * sign * hw + s.normal.y * 5.2,
@@ -121,7 +121,7 @@ export class GrandGantryGateCell implements SubCell {
 
       applySampleBasis(s);
       dummy.position.set(s.position.x + s.normal.x * 10.6, s.position.y + s.normal.y * 10.6, s.position.z + s.normal.z * 10.6);
-      dummy.scale.set(1, 1, 1);
+      dummy.scale.set(s.halfWidth / 14, 1, 1);
       dummy.updateMatrix();
       archSpanInst.setMatrixAt(i, dummy.matrix);
 
@@ -149,6 +149,7 @@ export class GrandGantryGateCell implements SubCell {
       group,
       dispose: () => {
         alive = false;
+        for (const mesh of [archLegInst, archSpanInst, archGlowInst, viaductInst]) mesh.dispose();
         for (const fn of disposables) fn();
       },
     };
