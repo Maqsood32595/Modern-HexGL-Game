@@ -18,7 +18,9 @@ export class InputController {
     if (typeof window === 'undefined') return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat) return;
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.target instanceof HTMLElement && e.target.matches('input, select, textarea')) return;
+      if (e.code === 'Enter' && e.target instanceof HTMLButtonElement) return;
       const code = e.code;
       if (code === 'Escape' || code === 'KeyP') {
         onPauseKey();
@@ -89,10 +91,9 @@ export class InputController {
     out.steer = this.testSteerOverride !== null ? this.testSteerOverride : rawSteer;
 
     const brake = this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.touchBrake ? 1 : 0;
-    const manualGas = this.keys.has('KeyW') || this.keys.has('ArrowUp');
-    // Arcade auto-accelerate unless braking; manual W/Up reinforces throttle cleanly
+    // Arcade throttle is automatic.
     out.brake = brake;
-    out.throttle = brake > 0 ? 0 : manualGas ? 1 : 1;
+    out.throttle = brake > 0 ? 0 : 1;
     out.boost = this.keys.has('Space') || this.touchBoost;
     return out;
   }

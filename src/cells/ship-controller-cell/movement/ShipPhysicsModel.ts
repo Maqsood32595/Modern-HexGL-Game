@@ -68,7 +68,13 @@ export class ShipPhysicsModel {
       return outProposal;
     }
 
-    const wantsBoost = (input.boost && ship.boost > 1.5) || this.padBonusTimer > 0;
+    const steering = clamp(input.steer, -1, 1);
+    ship.drifting = input.brake > 0 && Math.abs(steering) > 0.2 && ship.speed > 45;
+    ship.drafting = ship.speed > 50 && snap.rivals.some(rival => {
+      const gap = rival.distance - ship.distance;
+      return gap > 5 && gap < 38 && Math.abs(rival.lateralOffset - ship.lateralOffset) < 3.4;
+    });
+    const wantsBoost = !input.brake && ((input.boost && ship.boost > 1.5) || this.padBonusTimer > 0);
     ship.boosting = wantsBoost;
 
     if (wantsBoost !== this.wasBoosting) {
@@ -81,21 +87,22 @@ export class ShipPhysicsModel {
     }
 
     const prevBoost = ship.boost;
-    if (input.boost && ship.boost > 0) {
+    if (input.boost && !input.brake && ship.boost > 0) {
       ship.boost = Math.max(0, ship.boost - PHYSICS_CONFIG.boostConsumptionPerSec * dt);
-    } else if (!input.boost) {
+    } else if (!input.boost || input.brake) {
+      const recovery = PHYSICS_CONFIG.boostPassiveRegenPerSec + (ship.drafting ? 13 : 0) + (ship.drifting ? 21 : 0);
       ship.boost = Math.min(
         PHYSICS_CONFIG.boostCapacity,
-        ship.boost + PHYSICS_CONFIG.boostPassiveRegenPerSec * dt,
+        ship.boost + recovery * dt,
       );
     }
     if (Math.abs(ship.boost - prevBoost) > 0.05) {
       events.emit('boost.changed', { boost: ship.boost });
     }
 
-    const targetMax = wantsBoost ? tuned.boostMaxSpeed : tuned.normalMaxSpeed;
+    const targetMax = wantsBoost ? tuned.boostMaxSpeed : tuned.normalMaxSpeed + (ship.drafting ? 12 : 0);
     if (input.brake > 0) {
-      ship.speed = Math.max(12, ship.speed - PHYSICS_CONFIG.brakingDeceleration * input.brake * dt);
+      ship.speed = Math.max(12, ship.speed - (ship.drifting ? 14 : PHYSICS_CONFIG.brakingDeceleration) * input.brake * dt);
     } else if (ship.speed < targetMax) {
       const accel = wantsBoost ? tuned.boostAcceleration : tuned.normalAcceleration;
       ship.speed = Math.min(targetMax, ship.speed + accel * input.throttle * dt);
@@ -103,8 +110,14 @@ export class ShipPhysicsModel {
       ship.speed = Math.max(targetMax, ship.speed - PHYSICS_CONFIG.coastDrag * dt);
     }
 
-    const targetLatVel = input.steer * tuned.maxLateralSpeed;
-    ship.lateralVelocity = damp(ship.lateralVelocity, targetLatVel, tuned.steeringResponse, dt);
+    // A bend pushes the hull outwards with speed squared. Normal class
+    // supplies gentle centering assistance when the pilot releases steer.
+    const assist = snap.difficulty === 'normal' ? 0.58 : snap.difficulty === 'hard' ? 0.34 : 0.16;
+    const slip = clamp(snap.track.curvature * ship.speed ** 2 * 0.043, -9, 9);
+    const center = assist * ship.lateralOffset * (1 - Math.abs(steering));
+    const targetLatVel = steering * tuned.maxLateralSpeed * (ship.drifting ? 1.35 : 1) - slip - center;
+    const response = tuned.steeringResponse * (ship.drifting ? 0.58 : 1);
+    ship.lateralVelocity = damp(ship.lateralVelocity, targetLatVel, response, dt);
 
     const targetBank = clamp(ship.lateralVelocity / tuned.maxLateralSpeed, -1, 1) * PHYSICS_CONFIG.maxBankRad;
     ship.bank = damp(ship.bank, targetBank, 11, dt);

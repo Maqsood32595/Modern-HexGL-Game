@@ -71,7 +71,7 @@ export class ShipControllerCell implements Cell {
       }),
       context.events.on('race.reset', () => this.resetRun()),
       context.events.on('race.started', ({ fullBoostGranted }) => {
-        this.resetRun();
+        // Keep controls held through the countdown live on the launch tick.
         if (fullBoostGranted) {
           context.snapshots.current.ship.boost = PHYSICS_CONFIG.boostCapacity;
           context.events.emit('boost.changed', { boost: PHYSICS_CONFIG.boostCapacity });

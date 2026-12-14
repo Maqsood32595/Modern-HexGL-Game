@@ -96,6 +96,8 @@ export interface ShipState {
   bank: number;
   boost: number;
   boosting: boolean;
+  drifting: boolean;
+  drafting: boolean;
   hoverOffset: number;
   shield: number;
   nearMissActive: boolean;
