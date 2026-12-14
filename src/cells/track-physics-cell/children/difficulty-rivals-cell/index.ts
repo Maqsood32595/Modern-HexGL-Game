@@ -45,6 +45,15 @@ export class DifficultyRivalsChildCell implements SubCell {
       r.lateralOffset += velocity * dt;
       r.bank += (velocity * 0.036 - r.bank) * Math.min(1, 9 * dt);
       r.distance += r.speed * dt;
+      // Protect the pilot's path even when they steer across a passing
+      // rival. Widen the exclusion zone gradually as the hulls approach.
+      const clearance = 4.65 * Math.max(0, Math.min(1, (14 - Math.abs(snap.ship.distance - r.distance)) / 9));
+      const offset = r.lateralOffset - snap.ship.lateralOffset;
+      if (Math.abs(offset) < clearance) {
+        let side = offset < 0 ? -1 : 1;
+        if (Math.abs(snap.ship.lateralOffset + side * clearance) > limit) side *= -1;
+        r.lateralOffset = snap.ship.lateralOffset + side * clearance;
+      }
       if (r.distance > snap.ship.distance) aheadCount++;
     }
 
