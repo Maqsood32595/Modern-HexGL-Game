@@ -19,6 +19,8 @@ function createInitialShip(): ShipState {
     bank: 0,
     boost: 45,
     boosting: false,
+    drifting: false,
+    drafting: false,
     hoverOffset: PHYSICS_CONFIG.hoverBaseHeight,
     shield: GAMEPLAY_CONFIG.shieldCapacity,
     nearMissActive: false,
@@ -114,6 +116,8 @@ export class SnapshotBuffer implements SnapshotService {
     p.bank = s.bank;
     p.boost = s.boost;
     p.boosting = s.boosting;
+    p.drifting = s.drifting;
+    p.drafting = s.drafting;
     p.hoverOffset = s.hoverOffset;
     p.shield = s.shield;
     p.nearMissActive = s.nearMissActive;

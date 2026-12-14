@@ -49,9 +49,11 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     kernel.commands.dispatch('app.startRace', {});
     for (let i = 0; i < 360; i++) kernel.stepSimulation();
     expect(kernel.snapshots.current.phase).toBe('RACING');
-    shipCell.setSimulatedInput(0, true); // Boost past the AI pack!
+    // Pilot steers against the signed curvature, saving boost for straights.
 
     for (let i = 0; i < 12_000 && finishEvents === 0; i++) {
+      const turn = kernel.snapshots.current.track.curvature;
+      shipCell.setSimulatedInput(turn * 35, Math.abs(turn) < 0.009);
       kernel.stepSimulation(1 / 120);
       expect(Number.isFinite(kernel.snapshots.current.ship.speed)).toBe(true);
       expect(Number.isFinite(kernel.snapshots.current.ship.distance)).toBe(true);
@@ -85,6 +87,25 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     kernel.commands.dispatch('app.restartRace', {});
     for (let i = 0; i < 360; i++) kernel.stepSimulation();
     expect(kernel.snapshots.current.ship.boost).toBe(45);
+    kernel.dispose();
+  });
+
+  it('recharges in a slipstream and converts braking into a steered drift', async () => {
+    const { kernel } = makeHeadlessKernel();
+    await kernel.boot();
+    kernel.commands.dispatch('app.startRace', {});
+    for (let i = 0; i < 360; i++) kernel.stepSimulation();
+    const { ship, rivals } = kernel.snapshots.current;
+    ship.speed = 95;
+    rivals[0]!.lateralOffset = 0;
+    kernel.stepSimulation();
+    expect(ship.drafting).toBe(true);
+    const before = ship.boost;
+    kernel.commands.dispatch('app.touchInput', { left: true, right: false, brake: true, boost: false });
+    for (let i = 0; i < 30; i++) kernel.stepSimulation();
+    expect(ship.drifting).toBe(true);
+    expect(ship.lateralOffset).toBeLessThan(-1);
+    expect(ship.boost - before).toBeGreaterThan(5);
     kernel.dispose();
   });
 
