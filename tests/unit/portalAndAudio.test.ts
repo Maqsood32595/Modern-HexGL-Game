@@ -112,14 +112,14 @@ describe('Portal storage, Playgama hardened rewarded gate & audio DSP structure'
     await repo2.save({
       ...loaded,
       selectedTrackId: 'edge-overdrive',
-      selectedCraftId: 'spectre-r3',
+      selectedCraftId: 'feisar',
       selectedDifficulty: 'hard',
-      unlockedCrafts: ['hex-mk1f', 'spectre-r3'],
+      unlockedCrafts: ['hex-mk1f', 'feisar'],
       callsign: 'VIPER',
     });
     const rt = await repo2.load();
     expect(rt.selectedTrackId).toBe('edge-overdrive');
-    expect(rt.selectedCraftId).toBe('spectre-r3');
+    expect(rt.selectedCraftId).toBe('feisar');
     expect(rt.selectedDifficulty).toBe('hard');
     expect(rt.callsign).toBe('VIPER');
   });

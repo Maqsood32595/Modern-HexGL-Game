@@ -146,6 +146,8 @@ describe('Track physics, multi-craft stats, difficulty, pads & swept progression
       d.credits = 600;
     });
     kernel.commands.dispatch('app.unlockCraft', { craftId: 'vortex-s2' });
+    expect(kernel.snapshots.current.craftId).toBe('hex-mk1f');
+    kernel.commands.dispatch('app.selectCraft', { craftId: 'vortex-s2' });
     expect(kernel.snapshots.current.craftId).toBe('vortex-s2');
     expect(kernel.session.getSaveData().credits).toBe(100);
     expect(kernel.session.getSaveData().unlockedCrafts).toContain('vortex-s2');

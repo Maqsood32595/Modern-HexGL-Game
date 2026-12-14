@@ -122,7 +122,7 @@ export function buildBeveledCraftHull(
     );
   } else {
     const noseZ = spec.id === 'phantom-x1' ? 3.1 : 2.7;
-    const wingSpan = spec.id === 'spectre-r3' ? 2.15 : 2.45;
+    const wingSpan = spec.id === 'feisar' ? 2.15 : 2.45;
     g.add(
       extrudedWingPanel(
         [
