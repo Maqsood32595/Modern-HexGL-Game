@@ -13,8 +13,10 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:memory": "playwright test tests/e2e/memory.spec.ts",
-    "test:piet": "node tools/piet_hexgl.mjs",
-    "budget": "node tools/measureBundle.mjs"
+    "test:piet": "npm run test:piet:ram && node tools/piet_hexgl.mjs",
+    "budget": "node tools/measureBundle.mjs",
+    "test:piet:ram": "vitest run --no-cache tests/integration",
+    "benchmark": "node tools/benchmark.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

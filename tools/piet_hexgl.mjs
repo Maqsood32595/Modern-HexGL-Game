@@ -1,5 +1,5 @@
 /**
- * PIET — Persistent In-RAM Ephemeral Twin for HexGL // Fractal
+ * PIET — Persistent In-RAM Ephemeral Twin for HexGL Evolution
  * Verifies:
  *   Gate 1: Falsification probes (closed port check)
  *   Gate 2: Child-Grandchild Fractal Kernel manifests & optimized GLB/IBL assets
@@ -9,12 +9,13 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { spawn } from 'node:child_process';
+import { memoryTwin } from './pietMemory.mjs';
 import { chromium } from '@playwright/test';
 
 const ROOT = resolve(process.cwd());
 const results = [];
 let currentGate = '';
+let browser;
 
 function gate(name) {
   currentGate = name;
@@ -26,25 +27,13 @@ async function t(name, fn) {
     results.push({ gate: currentGate, name, ok: true });
   } catch (err) {
     results.push({ gate: currentGate, name, ok: false, error: String(err?.message || err) });
+  } finally {
+    if (browser) await Promise.all(browser.contexts().map(ctx => ctx.close()));
   }
 }
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');
-}
-
-async function waitReady(url, timeoutMs = 15000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(600) });
-      if (r.ok) return;
-    } catch {
-      // Wait for preview startup
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`Preview did not start at ${url}`);
 }
 
 function assertManifestTree(relPath, expectedLevel) {
@@ -62,7 +51,7 @@ function assertManifestTree(relPath, expectedLevel) {
 }
 
 async function runPiet() {
-  console.log('\nPIET HexGL // Fractal — Chrome, Child-Grandchild & Multi-Track Verification Suite\n');
+  console.log('\nPIET HexGL Evolution — Chrome, Child-Grandchild & Multi-Track Verification Suite\n');
 
   gate('Gate 1: Falsification Probe');
   await t('Harness rejects unreachable closed port', async () => {
@@ -92,20 +81,16 @@ async function runPiet() {
     assert(existsSync(join(ROOT, 'public/assets/textures/dawnclouds_equirect.jpg')), 'Missing dawnclouds_equirect.jpg');
   });
 
-  const port = 4183;
-  const baseUrl = `http://127.0.0.1:${port}/`;
-  const viteJs = join(ROOT, 'node_modules/vite/bin/vite.js');
-  const preview = spawn('node', [viteJs, 'preview', '--host', '127.0.0.1', '--port', String(port)], {
-    cwd: ROOT,
-    stdio: 'ignore',
-  });
-
+  const twin = await memoryTwin();
+  const baseUrl = twin.url;
   try {
-    await waitReady(baseUrl);
-    const browser = await chromium.launch({
+    await t('Rejects absent assets in the RAM twin', async () => {
+      assert((await fetch(baseUrl + 'piet-missing.glb')).status === 404, 'unexpected asset fallback');
+    });
+    browser = await chromium.launch({
       channel: 'chrome',
       headless: true,
-      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
+      args: process.env.PIET_SOFTWARE === '1' ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] : [],
     });
 
     gate('Gate 3: Chrome Multi-Viewport Layout & WebGL Integrity');
@@ -135,6 +120,9 @@ async function runPiet() {
         await page.waitForSelector('[data-testid="screen-menu"]');
         await page.waitForTimeout(550);
 
+        for (const id of ['btn-prev-track', 'btn-next-track', 'btn-race-now', 'btn-open-garage', 'btn-open-leaderboard']) {
+          await page.getByTestId(id).click({ trial: true, timeout: 7000 });
+        }
         const m = await page.evaluate(() => ({
           sw: document.documentElement.scrollWidth,
           cw: document.documentElement.clientWidth,
@@ -170,15 +158,8 @@ async function runPiet() {
       await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('[data-testid="menu-track-name"]');
       await page.waitForTimeout(700);
-      await page.screenshot({ path: 'tests/e2e/piet_track_dawn.png' });
-
-      const expectedTracks = [
-        { name: 'FRACTAL WARP CANYON', shot: 'tests/e2e/piet_track_warp.png' },
-        { name: 'ORBITAL RING', shot: 'tests/e2e/piet_track_orbital.png' },
-        { name: 'EDGE OVERDRIVE', shot: 'tests/e2e/piet_track_edge.png' },
-        { name: 'CITYSCAPE REBORN', shot: null },
-      ];
-      for (const exp of expectedTracks) {
+      const expectedTracks = ['FRACTAL WARP CANYON', 'ORBITAL RING', 'EDGE OVERDRIVE', 'CITYSCAPE REBORN'];
+      for (const name of expectedTracks) {
         await page.click('[data-testid="btn-next-track"]');
         await page.waitForTimeout(450);
         const info = await page.evaluate(() => ({
@@ -186,12 +167,10 @@ async function runPiet() {
           drawCalls: Number(document.getElementById('hud-root')?.dataset.drawCalls || '0'),
           minimapD: document.querySelector('[data-testid="menu-minimap-path"]')?.getAttribute('d') || '',
         }));
-        assert(info.name === exp.name, `Expected track ${exp.name}, got ${info.name}`);
-        assert(info.minimapD.startsWith('M'), `Missing minimap SVG on ${exp.name}`);
-        assert(info.drawCalls > 0 && info.drawCalls <= 55, `Draw calls exceeded ceiling (${info.drawCalls}) on ${exp.name}`);
-        if (exp.shot) {
-          await page.screenshot({ path: exp.shot });
-        }
+        assert(info.name === name, `Expected track ${name}, got ${info.name}`);
+        assert(info.minimapD.startsWith('M'), `Missing minimap SVG on ${name}`);
+        assert(info.drawCalls > 0 && info.drawCalls <= 55, `Draw calls exceeded ceiling (${info.drawCalls}) on ${name}`);
+        console.log(name, info.drawCalls, 'draw calls');
       }
       assert(errs.length === 0, `WebGL/Console errors on track switching: ${errs.join('; ')}`);
       await ctx.close();
@@ -223,13 +202,17 @@ async function runPiet() {
       await page.waitForSelector('[data-testid="leaderboard-list"]');
       await page.click('[data-testid="btn-close-leaderboard"]');
 
+      await page.click('[data-testid="btn-open-settings"]');
+      await page.selectOption('[data-testid="opt-quality"]', 'medium');
+      await page.click('[data-testid="btn-close-settings"]');
+      assert(await page.textContent('[data-testid="menu-quality"]') === 'MEDIUM', 'quality did not change');
       assert(errs.length === 0, `UI errors: ${errs.join('; ')}`);
       await ctx.close();
     });
 
-    await browser.close();
   } finally {
-    preview.kill();
+    await browser?.close();
+    twin.dispose();
   }
 
   let passed = 0;

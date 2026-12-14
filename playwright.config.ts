@@ -11,12 +11,7 @@ export default defineConfig({
     channel: 'chrome',
     headless: true,
     launchOptions: {
-      args: [
-        '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-webgl',
-        '--ignore-gpu-blocklist',
-      ],
+      args: process.env.PIET_SOFTWARE === '1' ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] : [],
     },
   },
   webServer: {
