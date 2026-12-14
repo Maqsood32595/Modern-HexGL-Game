@@ -10,6 +10,7 @@ import manifest from './cell.manifest.json';
 import { CraftFleetChildCell } from './children/craft-fleet-cell';
 import { HorizonEnvironmentChildCell } from './children/horizon-environment-cell';
 import { PostFxWatchdogChildCell } from './children/postfx-watchdog-cell';
+import { ShowroomCell } from './children/showroom-cell';
 import { TrackPropsChildCell } from './children/track-props-cell';
 
 export class RendererVfxCell implements Cell {
@@ -20,6 +21,7 @@ export class RendererVfxCell implements Cell {
   private chaseCam!: ChaseCamera;
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
+  private readonly showroom = new ShowroomCell();
   private horizonChild!: HorizonEnvironmentChildCell;
   private trackPropsChild!: TrackPropsChildCell;
   private craftFleetChild!: CraftFleetChildCell;
@@ -76,6 +78,7 @@ export class RendererVfxCell implements Cell {
     this.childKernel.register(this.trackPropsChild);
     this.childKernel.register(this.craftFleetChild);
     this.childKernel.register(this.postFxChild);
+    this.childKernel.register(this.showroom);
     this.childKernel.createAll();
   }
 
@@ -305,6 +308,10 @@ export class RendererVfxCell implements Cell {
       this.renderPausedOnce = true;
     } else {
       this.renderPausedOnce = false;
+    }
+    if (this.showroom.active && this.renderer) {
+      this.showroom.render(this.renderer, this.scene.environment, this.dawnSkyTex, dt);
+      return;
     }
     const snap = this.ctx.snapshots.current;
     const sampler = this.ctx.snapshots.getTrackSampler();

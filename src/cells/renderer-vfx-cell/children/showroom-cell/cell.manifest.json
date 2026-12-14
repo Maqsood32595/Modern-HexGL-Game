@@ -1,0 +1,30 @@
+{
+  "id": "showroom-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "showroomScene",
+    "showroomCamera",
+    "turntable"
+  ],
+  "requires": [
+    "events",
+    "session"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.showroom"
+  ],
+  "publishes": [
+    "garage.model"
+  ],
+  "subscribes": [
+    "garage.preview",
+    "garage.viewport",
+    "garage.orbit",
+    "phase.changed"
+  ]
+}
