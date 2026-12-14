@@ -8,7 +8,9 @@ import manifest from './cell.manifest.json';
 import { GarageHangarChildCell } from './children/garage-hangar-cell';
 import { LeaderboardRetentionChildCell } from './children/leaderboard-retention-cell';
 import { MinimapTelemetryChildCell } from './children/minimap-telemetry-cell';
+import { launchGrid } from './LaunchGrid';
 import './styles/hud.css';
+import './styles/evolution.css';
 
 export class HudFlowCell implements Cell {
   readonly manifest = manifest;
@@ -111,47 +113,15 @@ export class HudFlowCell implements Cell {
         </div>
       </div>
 
+      <div class="drive-state" data-testid="drive-state"></div>
       <div class="touch-controls hidden" data-testid="touch-controls">
-        <button type="button" class="touch-btn touch-left" data-testid="touch-left">LEFT</button>
-        <button type="button" class="touch-btn touch-right" data-testid="touch-right">RIGHT</button>
+        <button type="button" class="touch-btn touch-left" data-testid="touch-left" aria-label="Steer left">‹</button>
+        <button type="button" class="touch-btn touch-right" data-testid="touch-right" aria-label="Steer right">›</button>
+        <button type="button" class="touch-btn touch-brake" data-testid="touch-brake">DRIFT</button>
         <button type="button" class="touch-btn touch-boost" data-testid="touch-boost">BOOST</button>
       </div>
 
-      <div class="overlay-screen" data-testid="screen-menu">
-        <div class="glass-panel">
-          <h1 class="brand-title">HEXGL // FRACTAL</h1>
-          <p class="brand-sub" data-testid="menu-craft-name">HEX MKI-F · BALANCED CLASS</p>
-          <div class="track-selector">
-            <button type="button" class="track-nav-btn" data-testid="btn-prev-track" aria-label="Previous track">&lt;</button>
-            <svg viewBox="0 0 72 56" class="menu-minimap-svg" aria-hidden="true">
-              <path d="" fill="none" stroke="rgba(0,240,255,0.65)" stroke-width="2.5" stroke-linejoin="round" data-testid="menu-minimap-path" />
-              <circle r="3" fill="#ff8a00" data-testid="menu-minimap-dot" cx="36" cy="28" />
-            </svg>
-            <div class="track-meta">
-              <div class="track-title" data-testid="menu-track-name">CITYSCAPE REBORN</div>
-              <div class="track-sub" data-testid="menu-track-sub">Golden Dawn Megacity</div>
-            </div>
-            <button type="button" class="track-nav-btn" data-testid="btn-next-track" aria-label="Next track">&gt;</button>
-          </div>
-          <div class="stat-grid">
-            <div class="stat-box"><div class="stat-label">BEST LAP</div><div class="stat-value" data-testid="menu-best-lap">—</div></div>
-            <div class="stat-box"><div class="stat-label">BEST RACE</div><div class="stat-value" data-testid="menu-best-race">—</div></div>
-            <div class="stat-box"><div class="stat-label">CREDITS</div><div class="stat-value" data-testid="menu-credits">0</div></div>
-            <div class="stat-box"><div class="stat-label">QUALITY</div><div class="stat-value" data-testid="menu-quality">HIGH</div></div>
-          </div>
-          <div class="btn-stack">
-            <button type="button" class="btn-primary" data-testid="btn-race-now">RACE NOW</button>
-            <button type="button" class="btn-secondary hidden" data-testid="btn-menu-full-boost">WATCH AD: START FULL BOOST</button>
-            <div class="menu-sub-row">
-              <button type="button" class="btn-secondary compact" data-testid="btn-open-garage">GARAGE</button>
-              <button type="button" class="btn-secondary compact" data-testid="btn-diff-cycle">CLASS: NORMAL</button>
-              <button type="button" class="btn-secondary compact" data-testid="btn-open-leaderboard">RANKS</button>
-            </div>
-            <button type="button" class="btn-secondary" data-testid="btn-open-settings">SETTINGS</button>
-          </div>
-          <p class="controls-hint">Steer: A/D or Left/Right · Brake: S/Down · Boost: Space · Pause: Esc/P · Mute: M</p>
-        </div>
-      </div>
+      ${launchGrid}
 
       <div class="overlay-screen centered hidden" data-testid="screen-garage">
         <div class="glass-panel modal-wide">
@@ -168,7 +138,7 @@ export class HudFlowCell implements Cell {
 
       <div class="overlay-screen centered hidden" data-testid="screen-leaderboard">
         <div class="glass-panel modal-wide">
-          <h2 class="brand-title">TOP PILOTS</h2>
+          <h2 class="brand-title">CIRCUIT RANKINGS</h2>
           <div class="setting-row" style="padding-top:2px;">
             <label for="opt-callsign">Pilot Callsign</label>
             <input id="opt-callsign" data-testid="opt-callsign" type="text" maxlength="10" value="ACE-01" class="callsign-input" />
@@ -250,7 +220,7 @@ export class HudFlowCell implements Cell {
             <input id="opt-reduced" data-testid="opt-reduced" type="checkbox" />
           </div>
           <div class="btn-stack" style="margin-top: 12px;">
-            <button type="button" class="btn-primary" data-testid="btn-close-settings">DONE</button>
+            <button type="button" class="btn-primary" data-testid="btn-close-settings" aria-label="Close settings">DONE</button>
           </div>
         </div>
       </div>
@@ -354,7 +324,7 @@ export class HudFlowCell implements Cell {
     optShake.addEventListener('change', () => this.ctx.commands.dispatch('app.updateSettings', { cameraShake: optShake.checked }));
     optReduced.addEventListener('change', () => this.ctx.commands.dispatch('app.updateSettings', { reducedMotion: optReduced.checked }));
 
-    const bindTouchBtn = (sel: string, key: 'left' | 'right' | 'boost') => {
+    const bindTouchBtn = (sel: string, key: keyof typeof this.touchState) => {
       const btn = q<HTMLButtonElement>(sel);
       const down = (e: PointerEvent) => {
         e.preventDefault();
@@ -385,6 +355,32 @@ export class HudFlowCell implements Cell {
     bindTouchBtn('[data-testid="touch-left"]', 'left');
     bindTouchBtn('[data-testid="touch-right"]', 'right');
     bindTouchBtn('[data-testid="touch-boost"]', 'boost');
+    bindTouchBtn('[data-testid="touch-brake"]', 'brake');
+    if (typeof window !== 'undefined') {
+      const onResize = () => this.syncVisibility(this.ctx.snapshots.current.phase);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+        const open = [this.settingsModal, this.garageModal, this.leaderboardModal].find(m => !m.classList.contains('hidden'));
+        if (open) {
+          if (e.code === 'Escape') {
+            e.preventDefault();
+            open.classList.add('hidden');
+          }
+          return;
+        }
+        if (this.ctx.snapshots.current.phase !== 'MENU') return;
+        if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+          e.preventDefault();
+          cycleTrack(e.code === 'ArrowLeft' ? -1 : 1);
+        }
+        if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+          this.ctx.commands.dispatch('app.startRace', {});
+        }
+      };
+      window.addEventListener('resize', onResize);
+      window.addEventListener('keydown', onKey, true);
+      this.domCleanup.push(() => window.removeEventListener('keydown', onKey, true), () => window.removeEventListener('resize', onResize));
+    }
   }
 
   private bindEvents(): void {
@@ -479,6 +475,11 @@ export class HudFlowCell implements Cell {
 
   private syncVisibility(phase: GamePhase): void {
     this.root.dataset.phase = phase;
+    if (phase !== 'RACING') {
+      this.touchState = { left: false, right: false, brake: false, boost: false };
+      this.touchLayer.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+    }
+    if (phase !== 'PAUSED' && phase !== 'MENU') this.settingsModal.classList.add('hidden');
     const inRace = phase === 'RACING' || phase === 'COUNTDOWN' || phase === 'PAUSED';
     const bottomWing = this.root.querySelector('[data-testid="race-hud-bottom"]');
     this.raceHud.classList.toggle('hidden', !inRace);
@@ -499,8 +500,11 @@ export class HudFlowCell implements Cell {
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
     this.root.querySelector('[data-testid="menu-track-name"]')!.textContent = trackCfg.name.toUpperCase();
     this.root.querySelector('[data-testid="menu-track-sub"]')!.textContent = trackCfg.subtitle;
-    this.root.querySelector('[data-testid="menu-best-lap"]')!.textContent = save.bestLapSec ? formatRaceTime(save.bestLapSec) : '—';
-    this.root.querySelector('[data-testid="menu-best-race"]')!.textContent = save.bestRaceSec ? formatRaceTime(save.bestRaceSec) : '—';
+    const index = TRACK_CATALOG.indexOf(trackCfg) + 1;
+    this.root.querySelector('[data-testid="menu-index"]')!.textContent = String(index).padStart(2, '0');
+    this.root.querySelector('[data-testid="menu-distance"]')!.textContent = (this.ctx.snapshots.current.trackLength / 1000).toFixed(2) + ' KM';
+    const record = save.leaderboard?.find(e => e.trackId === trackCfg.id);
+    this.root.querySelector('[data-testid="menu-best-race"]')!.textContent = record ? formatRaceTime(record.timeSec) : '—';
     this.root.querySelector('[data-testid="menu-credits"]')!.textContent = String(save.credits);
     this.root.querySelector('[data-testid="menu-quality"]')!.textContent = save.settings.qualityTier.toUpperCase();
     this.garageChild.syncMenuLabels();
@@ -528,6 +532,9 @@ export class HudFlowCell implements Cell {
 
   private syncTelemetryDom(): void {
     const snap = this.ctx.snapshots.current;
+    const state = snap.ship.drifting ? 'DRIFT  + BOOST' : snap.ship.drafting ? 'SLIPSTREAM' : snap.ship.boosting ? 'BOOST' : '';
+    const drive = this.root.querySelector('[data-testid="drive-state"]')!;
+    if (drive.textContent !== state) drive.textContent = state;
     const dispSpeed = Math.round(snap.ship.speed * PHYSICS_CONFIG.displayedSpeedFactor);
     if (dispSpeed !== this.lastRenderedSpeed) {
       this.lastRenderedSpeed = dispSpeed;

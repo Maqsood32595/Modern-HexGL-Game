@@ -17,6 +17,8 @@
     "budget": "node tools/measureBundle.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "three": "^0.172.0"
   },
   "devDependencies": {
