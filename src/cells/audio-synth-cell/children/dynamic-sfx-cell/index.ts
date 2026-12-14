@@ -11,8 +11,8 @@ export class DynamicSfxChildCell implements SubCell {
     this.sfx = new ProceduralSfx(mixer);
   }
 
-  updateEngine(active: boolean, speedRatio: number, boosting: boolean): void {
-    this.sfx?.updateEngine(active, speedRatio, boosting);
+  updateEngine(active: boolean, speedRatio: number, boosting: boolean, drift = false, draft = false): void {
+    this.sfx?.updateEngine(active, speedRatio, boosting, drift, draft);
   }
 
   playCountdownChime(isGo: boolean): void {

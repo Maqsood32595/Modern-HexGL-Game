@@ -2,16 +2,18 @@ import { clamp } from '../../../shared/math/mathUtils';
 import type { MasterMixer } from '../engine/AudioEngineCore';
 
 export class ProceduralSfx {
+  private wind: { source: AudioBufferSourceNode; filter: BiquadFilterNode; gain: GainNode } | null = null;
   private turbineOsc: OscillatorNode | null = null;
   private turbineGain: GainNode | null = null;
   private turbineFilter: BiquadFilterNode | null = null;
 
   constructor(private readonly mixer: MasterMixer) {}
 
-  updateEngine(active: boolean, speedRatio: number, boosting: boolean): void {
+  updateEngine(active: boolean, speedRatio: number, boosting: boolean, drift = false, draft = false): void {
     const ctx = this.mixer.ctx;
     const now = ctx.currentTime;
     if (!active) {
+      this.wind?.gain.gain.setTargetAtTime(0, now, 0.06);
       if (this.turbineGain) {
         this.turbineGain.gain.setTargetAtTime(0.0001, now, 0.04);
       }
@@ -36,6 +38,27 @@ export class ProceduralSfx {
       this.turbineFilter = filter;
       this.turbineGain = g;
     }
+
+    // A single looping noise source models the air passing the cockpit.
+    // Shift the resonant band with speed and raise it when the fins slide.
+    if (!this.wind) {
+      const source = ctx.createBufferSource();
+      source.buffer = this.mixer.noiseBuffer;
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.mixer.sfxBus);
+      source.start(now);
+      this.wind = { source, filter, gain };
+    }
+    const air = clamp(speedRatio, 0, 1.6);
+    this.wind.filter.Q.setTargetAtTime(drift ? 3.2 : 0.8, now, 0.06);
+    this.wind.filter.frequency.setTargetAtTime(190 + air * 400 + (drift ? 1250 : 0), now, 0.08);
+    this.wind.gain.gain.setTargetAtTime(air * (drift ? 0.26 : draft ? 0.025 : 0.09), now, 0.08);
 
     const freq = 85 + clamp(speedRatio, 0, 1.5) * 145 + (boosting ? 55 : 0);
     this.turbineOsc.frequency.setTargetAtTime(freq, now, 0.05);
@@ -143,6 +166,13 @@ export class ProceduralSfx {
   }
 
   dispose(): void {
+    if (this.wind) {
+      this.wind.source.stop();
+      this.wind.source.disconnect();
+      this.wind.filter.disconnect();
+      this.wind.gain.disconnect();
+      this.wind = null;
+    }
     if (this.turbineOsc) {
       try {
         this.turbineOsc.stop();
