@@ -55,6 +55,12 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
       const turn = kernel.snapshots.current.track.curvature;
       shipCell.setSimulatedInput(turn * 35, Math.abs(turn) < 0.009);
       kernel.stepSimulation(1 / 120);
+      const { ship, rivals } = kernel.snapshots.current;
+      for (const rival of rivals) {
+        if (Math.abs(rival.distance - ship.distance) < 5) {
+          expect(Math.abs(rival.lateralOffset - ship.lateralOffset)).toBeGreaterThan(4.6);
+        }
+      }
       expect(Number.isFinite(kernel.snapshots.current.ship.speed)).toBe(true);
       expect(Number.isFinite(kernel.snapshots.current.ship.distance)).toBe(true);
     }
