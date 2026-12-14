@@ -1,4 +1,4 @@
-import { DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
+import { CRAFT_CATALOG, DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
 import type { PortalAdapter, RewardType } from '../../../contracts/eventsAndPortal';
 import type { CraftId, DifficultyTier, LeaderboardEntry, SaveData, TrackId } from '../../../contracts/simulation';
 import { createDefaultSaveData } from '../../../kernel/SessionStore';
@@ -6,7 +6,7 @@ import { createDefaultSaveData } from '../../../kernel/SessionStore';
 const SAVE_KEY = 'hexgl_evolution_save_v1';
 
 const VALID_TRACKS = new Set<TrackId>(['cityscape-reborn', 'fractal-warp-canyon', 'orbital-ring', 'edge-overdrive']);
-const VALID_CRAFTS = new Set<CraftId>(['hex-mk1f', 'phantom-x1', 'vortex-s2', 'spectre-r3']);
+const VALID_CRAFTS = new Set(CRAFT_CATALOG.map(c => c.id));
 const VALID_DIFFS = new Set<DifficultyTier>(['normal', 'hard', 'expert']);
 
 export class SaveRepository {
@@ -17,11 +17,15 @@ export class SaveRepository {
       const raw = await this.adapter.loadSave(SAVE_KEY);
       if (!raw) return createDefaultSaveData();
       const parsed = JSON.parse(raw) as Partial<SaveData>;
+      // Preserve purchases made before Feisar replaced the old fourth hull.
+      const migrate = (id: string): CraftId => id === 'spectre-r3' ? 'feisar' : id as CraftId;
+      if (parsed.selectedCraftId) parsed.selectedCraftId = migrate(parsed.selectedCraftId);
       const unlocked = Array.isArray(parsed.unlockedCrafts)
-        ? Array.from(new Set(['hex-mk1f' as CraftId, ...parsed.unlockedCrafts.filter((c): c is CraftId => VALID_CRAFTS.has(c))]))
+        ? Array.from(new Set(['hex-mk1f' as CraftId, ...parsed.unlockedCrafts.map(migrate).filter((c): c is CraftId => VALID_CRAFTS.has(c))]))
         : (['hex-mk1f'] as CraftId[]);
       const leaderboard: LeaderboardEntry[] = Array.isArray(parsed.leaderboard)
         ? parsed.leaderboard
+            .map(e => e && ({ ...e, craftId: migrate(e.craftId) }))
             .filter(e => e && typeof e.callsign === 'string' && VALID_TRACKS.has(e.trackId) &&
               VALID_CRAFTS.has(e.craftId) && VALID_DIFFS.has(e.difficulty) && Number.isFinite(e.timeSec) && e.timeSec > 0)
             .slice(0, 32)

@@ -6,7 +6,7 @@ import { loadNormalizedGlbClone } from '../../../../resources/GlbAssetCache';
 import { buildBeveledCraftHull } from '../../../../resources/ProceduralCraftMesh';
 import manifest from './cell.manifest.json';
 
-const RIVAL_CRAFT_IDS: readonly CraftId[] = ['phantom-x1', 'vortex-s2', 'spectre-r3'];
+const RIVAL_CRAFT_IDS: readonly CraftId[] = ['phantom-x1', 'vortex-s2', 'feisar'];
 
 export class GrandRivalFleetCell implements SubCell {
   readonly manifest = manifest;

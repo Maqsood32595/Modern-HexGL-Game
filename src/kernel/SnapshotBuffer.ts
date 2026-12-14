@@ -6,7 +6,7 @@ function createInitialRivals(): RivalSnapshot[] {
   return [
     { id: 0, craftId: 'phantom-x1', distance: 18, lateralOffset: -4.2, speed: 0, bank: 0, colorHex: 0xff4c29 },
     { id: 1, craftId: 'vortex-s2', distance: 32, lateralOffset: 4.2, speed: 0, bank: 0, colorHex: 0x00e5ff },
-    { id: 2, craftId: 'spectre-r3', distance: 46, lateralOffset: 0, speed: 0, bank: 0, colorHex: 0xa855f7 },
+    { id: 2, craftId: 'feisar', distance: 46, lateralOffset: 0, speed: 0, bank: 0, colorHex: 0xa855f7 },
   ];
 }
 

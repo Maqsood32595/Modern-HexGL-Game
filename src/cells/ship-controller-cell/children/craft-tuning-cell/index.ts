@@ -49,21 +49,13 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         const spec = getCraftSpec(craftId);
         const save = context.session.getSaveData();
         const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
-        if (unlockedList.includes(craftId)) {
-          context.commands.dispatch('app.selectCraft', { craftId });
-          return;
-        }
-        if (save.credits < spec.unlockCost) return;
+        if (craftId !== spec.id || unlockedList.includes(craftId) || save.credits < spec.unlockCost) return;
         const nextSave = context.session.updateSaveData((d) => {
           d.credits -= spec.unlockCost;
           const prev = d.unlockedCrafts ?? ['hex-mk1f'];
           d.unlockedCrafts = Array.from(new Set([...prev, craftId]));
-          d.selectedCraftId = craftId;
         });
-        context.snapshots.current.craftId = craftId;
-        context.snapshots.current.ship.shield = spec.shieldCapacity;
         context.events.emit('craft.unlocked', { craftId, remainingCredits: nextSave.credits });
-        context.events.emit('craft.selected', { craftId, unlocked: true });
       }),
       context.events.on('storage.loaded', (save) => {
         const cid: CraftId = save.selectedCraftId ?? 'hex-mk1f';
@@ -84,7 +76,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
       boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult,
       normalAcceleration: PHYSICS_CONFIG.normalAcceleration * spec.accelMult * diff.playerSpeedMult,
       boostAcceleration: PHYSICS_CONFIG.boostAcceleration * spec.accelMult * diff.playerSpeedMult,
-      maxLateralSpeed: PHYSICS_CONFIG.maxLateralSpeed * Math.min(1.12, spec.steerMult),
+      maxLateralSpeed: PHYSICS_CONFIG.maxLateralSpeed * spec.steerMult,
       steeringResponse: PHYSICS_CONFIG.steeringResponse * spec.steerMult,
       shieldCapacity: spec.shieldCapacity,
     };

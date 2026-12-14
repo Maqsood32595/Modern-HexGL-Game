@@ -14,8 +14,9 @@ describe('PIET | isolated 120 Hz race twins', () => {
           try {
             await kernel.boot();
             const { commands, session, snapshots } = kernel;
-            session.updateSaveData(d => { d.credits = 1000; });
+            session.updateSaveData(d => { d.credits = craft.unlockCost; });
             commands.dispatch('app.unlockCraft', { craftId: craft.id });
+            commands.dispatch('app.selectCraft', { craftId: craft.id });
             commands.dispatch('app.selectTrack', { trackId: track.id });
             commands.dispatch('app.selectDifficulty', { difficulty });
             const snap = snapshots.current;
