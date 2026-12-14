@@ -85,7 +85,14 @@ export class PortalSdkCell implements Cell {
           supportsCloudSave: this.adapter.supportsCloudSave,
         });
       }),
-      context.events.on('race.started', () => this.adapter.gameplayStart()),
+      context.events.on('race.started', ({ fullBoostGranted }) => {
+        this.adapter.gameplayStart();
+        if (fullBoostGranted) persistNow();
+      }),
+      context.events.on('phase.changed', ({ from, to }) => {
+        if (to === 'MENU' && from !== 'LOADING') this.adapter.gameplayStop();
+        if (from === 'CRASHED' && to === 'RACING') this.adapter.gameplayStart();
+      }),
       context.events.on('race.finished', () => {
         this.adapter.gameplayStop();
         persistNow();

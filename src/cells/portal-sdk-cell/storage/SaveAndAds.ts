@@ -3,7 +3,7 @@ import type { PortalAdapter, RewardType } from '../../../contracts/eventsAndPort
 import type { CraftId, DifficultyTier, LeaderboardEntry, SaveData, TrackId } from '../../../contracts/simulation';
 import { createDefaultSaveData } from '../../../kernel/SessionStore';
 
-const SAVE_KEY = 'hexgl_fractal_save_v1';
+const SAVE_KEY = 'hexgl_evolution_save_v1';
 
 const VALID_TRACKS = new Set<TrackId>(['cityscape-reborn', 'fractal-warp-canyon', 'orbital-ring', 'edge-overdrive']);
 const VALID_CRAFTS = new Set<CraftId>(['hex-mk1f', 'phantom-x1', 'vortex-s2', 'spectre-r3']);
@@ -13,22 +13,34 @@ export class SaveRepository {
   constructor(private readonly adapter: PortalAdapter) {}
 
   async load(): Promise<SaveData> {
-    const raw = await this.adapter.loadSave(SAVE_KEY);
-    if (!raw) return createDefaultSaveData();
     try {
+      const raw = await this.adapter.loadSave(SAVE_KEY);
+      if (!raw) return createDefaultSaveData();
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       const unlocked = Array.isArray(parsed.unlockedCrafts)
         ? Array.from(new Set(['hex-mk1f' as CraftId, ...parsed.unlockedCrafts.filter((c): c is CraftId => VALID_CRAFTS.has(c))]))
         : (['hex-mk1f'] as CraftId[]);
       const leaderboard: LeaderboardEntry[] = Array.isArray(parsed.leaderboard)
         ? parsed.leaderboard
-            .filter((e) => e && typeof e.timeSec === 'number' && Number.isFinite(e.timeSec))
-            .slice(0, 24)
+            .filter(e => e && typeof e.callsign === 'string' && VALID_TRACKS.has(e.trackId) &&
+              VALID_CRAFTS.has(e.craftId) && VALID_DIFFS.has(e.difficulty) && Number.isFinite(e.timeSec) && e.timeSec > 0)
+            .slice(0, 32)
         : [];
+      const settings = { ...DEFAULT_AUDIO_SETTINGS };
+      const saved = parsed.settings;
+      if (saved) {
+        for (const key of ['musicVolume', 'sfxVolume'] as const) {
+          if (Number.isFinite(saved[key])) settings[key] = Math.min(1, Math.max(0, saved[key]));
+        }
+        for (const key of ['muted', 'cameraShake', 'reducedMotion'] as const) {
+          if (typeof saved[key] === 'boolean') settings[key] = saved[key];
+        }
+        if (['low', 'medium', 'high'].includes(saved.qualityTier)) settings.qualityTier = saved.qualityTier;
+      }
       return {
         schemaVersion: 2,
         selectedTrackId: parsed.selectedTrackId && VALID_TRACKS.has(parsed.selectedTrackId) ? parsed.selectedTrackId : 'cityscape-reborn',
-        selectedCraftId: parsed.selectedCraftId && VALID_CRAFTS.has(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
+        selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
         selectedDifficulty: parsed.selectedDifficulty && VALID_DIFFS.has(parsed.selectedDifficulty) ? parsed.selectedDifficulty : 'normal',
         unlockedCrafts: unlocked,
         callsign:
@@ -40,10 +52,7 @@ export class SaveRepository {
         bestRaceSec: typeof parsed.bestRaceSec === 'number' && Number.isFinite(parsed.bestRaceSec) ? parsed.bestRaceSec : null,
         credits: typeof parsed.credits === 'number' && Number.isFinite(parsed.credits) ? Math.max(0, Math.floor(parsed.credits)) : 0,
         pendingFullBoost: Boolean(parsed.pendingFullBoost),
-        settings: {
-          ...DEFAULT_AUDIO_SETTINGS,
-          ...(parsed.settings || {}),
-        },
+        settings,
       };
     } catch {
       return createDefaultSaveData();
@@ -80,7 +89,12 @@ export class AdCoordinator {
     this.adActive = true;
     onStart();
     try {
-      const shown = await adapter.showInterstitial(placement);
+      let shown = false;
+      try {
+        shown = await adapter.showInterstitial(placement);
+      } catch {
+        // Always release the advertisement pause on an SDK rejection.
+      }
       if (shown) this.lastInterstitialAt = Date.now();
       onDone(shown);
       return shown;
@@ -103,7 +117,13 @@ export class AdCoordinator {
     this.adActive = true;
     onStart();
     try {
-      const res = await adapter.showRewarded(type);
+      let res;
+      try {
+        res = await adapter.showRewarded(type);
+      } catch {
+        onFailed('Reward unavailable');
+        return false;
+      }
       if (!res.completed || !res.rewardToken) {
         onFailed('Reward not completed');
         return false;
