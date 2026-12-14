@@ -42,6 +42,23 @@ describe('Portal storage, Playgama hardened rewarded gate & audio DSP structure'
     expect(grants).toBe(1);
   });
 
+  it('releases both ad pause gates after SDK errors and tolerates offline saves', async () => {
+    const ads = new AdCoordinator();
+    const fail = async (): Promise<never> => { throw new Error('offline'); };
+    const adapter: PortalAdapter = Object.assign(new LocalPortalAdapter(), {
+      supportsAds: true, showInterstitial: fail, showRewarded: fail, loadSave: fail,
+    });
+    let paused = false;
+    const begin = () => { paused = true; };
+    const end = () => { paused = false; };
+    expect(await ads.runInterstitial(adapter, 'finish', begin, end)).toBe(false);
+    expect(paused).toBe(false);
+    expect(await ads.runRewarded(adapter, 'repair', begin, () => { throw Error('unexpected grant'); }, end)).toBe(false);
+    expect(paused).toBe(false);
+    expect(ads.canShowInterstitial()).toBe(true);
+    expect((await new SaveRepository(adapter).load()).credits).toBe(0);
+  });
+
   it('denies Playgama reward when rewarded ad closes before rewarded state fires', async () => {
     const listeners = new Map<string, ((state: string) => void)[]>();
     const fakeBridge = {

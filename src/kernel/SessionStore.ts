@@ -38,7 +38,7 @@ export class SessionStore implements SessionService {
       ...next,
       schemaVersion: 2,
       unlockedCrafts: unlocked,
-      leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 24) : [],
+      leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 32) : [],
       settings: {
         ...DEFAULT_AUDIO_SETTINGS,
         ...(next.settings || {}),
