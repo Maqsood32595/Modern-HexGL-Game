@@ -1,40 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import manifestData from '../../fractal.manifest.json';
-import { ShipControllerCell } from '../../src/cells/ship-controller-cell/index';
-import { TrackPhysicsCell } from '../../src/cells/track-physics-cell/index';
-import { FractalKernel } from '../../src/kernel/FractalKernel';
-
-function makeHeadlessKernel() {
-  const fakeEl = {
-    innerHTML: '',
-    clientWidth: 1280,
-    clientHeight: 720,
-    dataset: {},
-    addEventListener() {},
-    removeEventListener() {},
-  } as unknown as HTMLElement;
-  const fakeCanvas = { ...fakeEl } as unknown as HTMLCanvasElement;
-
-  const simStages = manifestData.pipelines.simulation.filter(
-    (s) => s.cell === 'track-physics-cell' || s.cell === 'ship-controller-cell',
-  );
-  const kernel = new FractalKernel(
-    {
-      fixedStepHz: 120,
-      maxSubSteps: 8,
-      maxFrameDeltaMs: 100,
-      simulation: simStages,
-      presentation: [],
-    },
-    fakeEl,
-    fakeCanvas,
-  );
-  const trackCell = new TrackPhysicsCell();
-  const shipCell = new ShipControllerCell();
-  kernel.registerCell(trackCell);
-  kernel.registerCell(shipCell);
-  return { kernel, trackCell, shipCell };
-}
+import { makeHeadlessKernel } from './memoryTwin';
 
 describe('FractalKernel headless 120Hz race lifecycle integration', () => {
   it('completes 3 full laps deterministically and triggers race.finished', async () => {
