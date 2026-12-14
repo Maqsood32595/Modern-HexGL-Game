@@ -34,6 +34,7 @@ button:active { filter: brightness(.83); }
 .launch button:hover { color: var(--amber); }
 .launch svg:not(.course-map, .wordmark svg) { width: 21px; height: 21px; }
 .grid-panel { width: var(--span); min-width: 330px; }
+.launch svg { pointer-events: none; }
 .wordmark { margin: 0 0 5dvh; color: #fff; }
 .wordmark svg { width: 100%; display: block; }
 .wordmark span {
