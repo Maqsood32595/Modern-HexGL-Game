@@ -8,7 +8,6 @@
     "screenFlow",
     "hudElements",
     "presentationState",
-    "countdown",
     "touchControlLayout"
   ],
   "requires": [
@@ -28,9 +27,6 @@
     "hud.notifications"
   ],
   "publishes": [
-    "countdown.tick",
-    "race.reset",
-    "race.started",
     "audio.settingsChanged",
     "reward.requested",
     "leaderboard.updated"
@@ -49,7 +45,11 @@
     "storage.loaded",
     "craft.selected",
     "craft.unlocked",
-    "difficulty.selected"
+    "difficulty.selected",
+    "countdown.tick",
+    "race.reset",
+    "race.started",
+    "phase.changed"
   ],
   "children": [
     {

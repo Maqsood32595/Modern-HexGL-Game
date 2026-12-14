@@ -1,0 +1,14 @@
+{
+  "id": "race-director-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": ["racePhase", "countdown"],
+  "requires": ["events", "commands", "snapshots", "pause", "session", "resources"],
+  "stages": [],
+  "provides": ["race.flow"],
+  "publishes": ["phase.changed", "countdown.tick", "race.reset", "race.started"],
+  "subscribes": ["pause.changed", "race.crashed", "race.finished"]
+}

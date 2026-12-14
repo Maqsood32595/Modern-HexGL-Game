@@ -46,8 +46,9 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     kernel.events.on('lap.completed', ({ lap }) => lapsSeen.push(lap));
     kernel.events.on('race.finished', () => finishEvents++);
 
-    kernel.setPhase('RACING');
-    kernel.events.emit('race.started', { fullBoostGranted: false });
+    kernel.commands.dispatch('app.startRace', {});
+    for (let i = 0; i < 360; i++) kernel.stepSimulation();
+    expect(kernel.snapshots.current.phase).toBe('RACING');
     shipCell.setSimulatedInput(0, true); // Boost past the AI pack!
 
     for (let i = 0; i < 12_000 && finishEvents === 0; i++) {
@@ -56,9 +57,34 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
       expect(Number.isFinite(kernel.snapshots.current.ship.distance)).toBe(true);
     }
 
+    expect(kernel.snapshots.current.phase).toBe('RESULTS');
+    const credits = kernel.session.getSaveData().credits;
+    for (let i = 0; i < 360; i++) kernel.stepSimulation();
+    expect(kernel.session.getSaveData().credits).toBe(credits);
     expect(finishEvents).toBe(1);
     expect(lapsSeen).toEqual([1, 2, 3]);
     expect(kernel.snapshots.current.position).toBe(1);
+    kernel.dispose();
+  });
+
+  it('freezes the countdown, resumes on the exact tick and consumes full boost once', async () => {
+    const { kernel } = makeHeadlessKernel();
+    await kernel.boot();
+    const ticks: number[] = [];
+    kernel.events.on('countdown.tick', ({ remaining }) => ticks.push(remaining));
+    kernel.events.emit('reward.fullBoostGranted', { rewardId: 'start' });
+    kernel.commands.dispatch('app.startRace', {});
+    for (let i = 0; i < 130; i++) kernel.stepSimulation();
+    kernel.commands.dispatch('app.togglePause', { reason: 'USER' });
+    for (let i = 0; i < 500; i++) kernel.stepSimulation();
+    expect(ticks).toEqual([3, 2]);
+    kernel.commands.dispatch('app.togglePause', { reason: 'USER' });
+    for (let i = 0; i < 230; i++) kernel.stepSimulation();
+    expect(ticks).toEqual([3, 2, 1, 0]);
+    expect(kernel.snapshots.current.ship.boost).toBe(100);
+    kernel.commands.dispatch('app.restartRace', {});
+    for (let i = 0; i < 360; i++) kernel.stepSimulation();
+    expect(kernel.snapshots.current.ship.boost).toBe(45);
     kernel.dispose();
   });
 
@@ -69,19 +95,18 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     let crashes = 0;
     kernel.events.on('race.crashed', () => {
       crashes++;
-      kernel.setPhase('CRASHED');
-    });
-    kernel.events.on('reward.repairGranted', () => {
-      kernel.setPhase('RACING');
+
     });
 
-    kernel.setPhase('RACING');
-    kernel.events.emit('race.started', { fullBoostGranted: false });
+    kernel.commands.dispatch('app.startRace', {});
+    for (let i = 0; i < 360; i++) kernel.stepSimulation();
+    expect(kernel.snapshots.current.phase).toBe('RACING');
     shipCell.setSimulatedInput(-1, true); // Hard steer into left barrier
 
     for (let i = 0; i < 2000 && crashes === 0; i++) {
       kernel.stepSimulation(1 / 120);
     }
+    expect(kernel.snapshots.current.phase).toBe('CRASHED');
     expect(crashes).toBe(1);
     expect(kernel.snapshots.current.ship.shield).toBe(0);
 
