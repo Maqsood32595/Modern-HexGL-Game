@@ -1,4 +1,5 @@
-import { DIFFICULTY_PROFILES, getCraftSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
+import { sliceEnabled } from '../../../../kernel/SliceSwitches';
+import { DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import manifest from './cell.manifest.json';
@@ -22,9 +23,10 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
     this.ctx = context;
 
     const loaded = context.session.getSaveData();
+    context.snapshots.current.tierBonuses = sliceEnabled(loaded.slices, 'tierBonuses');
     if (loaded.selectedCraftId) {
       context.snapshots.current.craftId = loaded.selectedCraftId;
-      context.snapshots.current.ship.shield = getCraftSpec(loaded.selectedCraftId).shieldCapacity;
+      context.snapshots.current.ship.shield = raceSpec(context.snapshots.current).shieldCapacity;
     }
 
     this.unsubs.push(
@@ -38,7 +40,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
           return;
         }
         context.snapshots.current.craftId = craftId;
-        context.snapshots.current.ship.shield = getCraftSpec(craftId).shieldCapacity;
+        context.snapshots.current.ship.shield = raceSpec(context.snapshots.current).shieldCapacity;
         context.session.updateSaveData((d) => {
           d.selectedCraftId = craftId;
         });
@@ -49,6 +51,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         const spec = getCraftSpec(craftId);
         const save = context.session.getSaveData();
         const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
+        if (!sliceEnabled(save.slices, 'coinProgression')) return;
         if (craftId !== spec.id || unlockedList.includes(craftId) || save.credits < spec.unlockCost) return;
         const nextSave = context.session.updateSaveData((d) => {
           d.credits -= spec.unlockCost;
@@ -57,19 +60,25 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         });
         context.events.emit('craft.unlocked', { craftId, remainingCredits: nextSave.credits });
       }),
+      context.events.on('slice.changed', ({id, enabled}) => {
+        if (id !== 'tierBonuses') return;
+        context.snapshots.current.tierBonuses = enabled;
+        this.resetRun();
+      }),
       context.events.on('storage.loaded', (save) => {
+        context.snapshots.current.tierBonuses = sliceEnabled(save.slices, 'tierBonuses');
         const cid: CraftId = save.selectedCraftId ?? 'hex-mk1f';
         const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
         const resolvedId = unlockedList.includes(cid) ? cid : 'hex-mk1f';
         context.snapshots.current.craftId = resolvedId;
-        context.snapshots.current.ship.shield = getCraftSpec(resolvedId).shieldCapacity;
+        context.snapshots.current.ship.shield = raceSpec(context.snapshots.current).shieldCapacity;
       }),
     );
   }
 
   getTunedValues(): TunedPhysicsValues {
     const snap = this.ctx.snapshots.current;
-    const spec = getCraftSpec(snap.craftId);
+    const spec = raceSpec(snap);
     const diff = DIFFICULTY_PROFILES[snap.difficulty];
     return {
       normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult,
@@ -83,7 +92,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
   }
 
   resetRun(): void {
-    const spec = getCraftSpec(this.ctx.snapshots.current.craftId);
+    const spec = raceSpec(this.ctx.snapshots.current);
     this.ctx.snapshots.current.ship.shield = spec.shieldCapacity;
     this.ctx.snapshots.current.previousShip.shield = spec.shieldCapacity;
   }

@@ -25,6 +25,7 @@
     "craft.unlocked"
   ],
   "subscribes": [
+    "slice.changed",
     "storage.loaded"
   ]
 }

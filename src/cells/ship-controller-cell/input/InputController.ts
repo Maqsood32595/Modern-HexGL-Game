@@ -20,7 +20,7 @@ export class InputController {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.target instanceof HTMLElement && e.target.matches('input, select, textarea')) return;
-      if (e.code === 'Enter' && e.target instanceof HTMLButtonElement) return;
+      if ((e.code === 'Enter' || e.code === 'Space') && e.target instanceof HTMLButtonElement) return;
       const code = e.code;
       if (code === 'Escape' || code === 'KeyP') {
         onPauseKey();
