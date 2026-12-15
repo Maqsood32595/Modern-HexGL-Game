@@ -53,7 +53,10 @@ export class SnapshotBuffer implements SnapshotService {
     dodgeScore: 0,
     tierBonuses: true,
     endless: false,
-    pickups: { speedPads: 0, healthPads: 0, speed: 0, health: 0, totalSpeed: 0, totalHealth: 0 },
+    pickups: {
+      speedPads: 0, healthPads: 0, speed: 0, health: 0, totalSpeed: 0, totalHealth: 0,
+      missedSpeed: 0, missedHealth: 0, completedLaps: [],
+    },
     difficulty: 'normal',
     position: 4,
     previousShip: createInitialShip(),
