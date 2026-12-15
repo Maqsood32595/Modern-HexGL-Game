@@ -9,6 +9,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { featureChecks } from '../tests/piet/browser/features.mjs';
 import { memoryTwin } from './pietMemory.mjs';
 import { chromium } from '@playwright/test';
 
@@ -120,7 +121,7 @@ async function runPiet() {
         await page.waitForSelector('[data-testid="screen-menu"]');
         await page.waitForTimeout(550);
 
-        for (const id of ['btn-prev-track', 'btn-next-track', 'btn-race-now', 'btn-open-garage', 'btn-open-leaderboard']) {
+        for (const id of ['btn-prev-track', 'btn-next-track', 'btn-race-now', 'btn-endless', 'btn-open-garage', 'btn-open-leaderboard']) {
           await page.getByTestId(id).click({ trial: true, timeout: 7000 });
         }
         const m = await page.evaluate(() => ({
@@ -192,6 +193,18 @@ async function runPiet() {
       await page.click('[data-testid="btn-open-garage"]');
       const craftCount = await page.locator('.craft-card').count();
       assert(craftCount === 5, `Expected 5 craft cards in Garage, got ${craftCount}`);
+      for (const id of ['hex-mk1f','phantom-x1','vortex-s2','feisar','halo-gt']) {
+        await page.getByTestId('craft-btn-' + id).click();
+        await page.waitForSelector('#hud-root[data-garage-model="' + id + '"]');
+        assert(await page.getByTestId('garage-action').isDisabled(), 'Unexpected free purchase of ' + id);
+      }
+      await page.mouse.move(340,250);
+      await page.mouse.down();
+      await page.mouse.move(480,340,{steps:5});
+      await page.mouse.up();
+      await page.mouse.wheel(0,-180);
+      await page.getByRole('button',{name:'Reset rotation and zoom'}).click();
+      assert(await page.getByTestId('garage-credits').textContent() === '0', 'Preview changed the balance');
       await page.click('[data-testid="btn-close-garage"]');
 
       await page.click('[data-testid="btn-diff-cycle"]');
@@ -210,6 +223,8 @@ async function runPiet() {
       await ctx.close();
     });
 
+    gate('Gate 6: Feature switches, saved purchases and continuous play');
+    await featureChecks(browser, baseUrl, t);
   } finally {
     await browser?.close();
     twin.dispose();
