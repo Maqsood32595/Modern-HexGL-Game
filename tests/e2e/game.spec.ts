@@ -46,7 +46,7 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
     await page.click('[data-testid="btn-close-garage"]');
 
     await page.click('[data-testid="btn-diff-cycle"]');
-    expect(await page.textContent('[data-testid="btn-diff-cycle"]')).toBe('CLASS: HARD');
+    expect(await page.textContent('[data-testid="btn-diff-cycle"]')).toBe('CLASS: MEDIUM');
 
     await page.click('[data-testid="btn-open-settings"]');
     await page.selectOption('[data-testid="opt-quality"]', 'medium');
@@ -55,7 +55,7 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-testid="menu-quality"]');
     expect(await page.textContent('[data-testid="menu-quality"]')).toBe('MEDIUM');
-    expect(await page.textContent('[data-testid="btn-diff-cycle"]')).toBe('CLASS: HARD');
+    expect(await page.textContent('[data-testid="btn-diff-cycle"]')).toBe('CLASS: MEDIUM');
 
     // 3. Start race -> Countdown -> Racing -> Minimap live + Speed & Boost
     await page.click('[data-testid="btn-race-now"]');

@@ -6,19 +6,22 @@ import type { RaceSnapshot, TrackSample } from './simulation';
 export const baseRules = () => ({
   drift: true, drafting: true, steeringAssist: true, boostRegen: true,
   wallDamage: true, nearMiss: true, padBoost: true, padRepair: true, pace: 1,
+  shipContact: false, shipSparks: false, dodgeMode: false, competitive: false,
 });
 export type RaceRules = ReturnType<typeof baseRules>;
 export interface FeatureContext {
   readonly snap: RaceSnapshot;
   readonly scene?: Scene;
   readonly hud?: HTMLElement;
+  readonly emit: TypedEventBus['emit'];
   readonly on: TypedEventBus['on'];
   readonly reducedMotion: () => boolean;
   readonly sample: (distance: number) => TrackSample;
   readonly award: (amount: number) => void;
 }
 export interface ActiveFeature {
-  step?(): void;
+  step?(dt: number): void;
+  afterStep?(): void;
   frame?(dt: number): void;
   reset?(): void;
   dispose?(): void;

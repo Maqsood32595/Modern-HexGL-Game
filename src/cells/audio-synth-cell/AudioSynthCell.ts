@@ -68,6 +68,7 @@ export class AudioSynthCell implements Cell {
       }),
       context.events.on('boost.started', () => this.sfxBank.playBoostWhoosh()),
       context.events.on('track.repairPad', () => this.sfxBank.playRepairChime()),
+      context.events.on('ship.contact', ({ impulse }) => this.sfxBank.playImpact(impulse)),
       context.events.on('collision.started', ({ impulse }) => this.sfxBank.playImpact(impulse)),
       context.events.on('lap.completed', () => this.sfxBank.playLapChime()),
       context.events.on('race.finished', () => this.sfxBank.playFinishChime()),

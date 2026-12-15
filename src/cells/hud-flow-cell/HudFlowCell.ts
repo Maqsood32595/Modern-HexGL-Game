@@ -54,6 +54,9 @@ export class HudFlowCell implements Cell {
   private lastRenderedPos = '';
   private lastRenderedTime = '';
   private pickupBar!: HTMLElement;
+  private dodgeBar!: HTMLElement;
+  private dodgeCount!: HTMLElement;
+  private dodgeBest!: HTMLElement;
   private speedCount!: HTMLElement;
   private healthCount!: HTMLElement;
   private bestCount!: HTMLElement;
@@ -95,6 +98,11 @@ export class HudFlowCell implements Cell {
               <circle r="3.4" fill="#ffffff" stroke="#00f0ff" stroke-width="1.5" data-testid="race-minimap-player" cx="36" cy="28" />
             </svg>
           </div>
+        </div>
+        <div class="pickup-bar hidden" data-testid="dodge-bar">
+          <div class="speed-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 2 21l10-5 10 5z"/></svg>
+            <span>DODGED</span><b data-testid="dodged-count">0</b></div>
+          <div class="best-count" data-testid="dodge-best"></div>
         </div>
         <div class="pickup-bar" data-testid="pickup-bar">
           <div class="speed-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h6l7 9-7 9H1l7-9zM11 3h6l7 9-7 9h-6l7-9z"/></svg>
@@ -256,6 +264,9 @@ export class HudFlowCell implements Cell {
     this.boostBarEl = q('[data-testid="boost-bar"]');
     this.shieldBarEl = q('[data-testid="shield-bar"]');
     this.lapPillEl = q('[data-testid="hud-lap"]');
+    this.dodgeBar = q('[data-testid="dodge-bar"]');
+    this.dodgeCount = q('[data-testid="dodged-count"]');
+    this.dodgeBest = q('[data-testid="dodge-best"]');
     this.pickupBar = q('[data-testid="pickup-bar"]');
     this.speedCount = q('[data-testid="speed-count"]');
     this.healthCount = q('[data-testid="health-count"]');
@@ -415,6 +426,9 @@ export class HudFlowCell implements Cell {
         if (this.ctx.snapshots.current.phase === 'MENU') this.syncMenuStats();
       }),
       this.ctx.events.on('countdown.tick', ({ label }) => { this.countdownEl.textContent = label; }),
+      this.ctx.events.on('ship.contact', () => {
+        if (this.ctx.snapshots.current.endless) this.showToast('CONTACT · NO DODGE');
+      }),
       this.ctx.events.on('race.started', ({ fullBoostGranted }) => this.showToast(fullBoostGranted ? 'GO! FULL BOOST ACTIVE' : 'GO!')),
       this.ctx.events.on('portal.ready', ({ supportsAds }) => {
         this.portalSupportsAds = supportsAds;
@@ -518,7 +532,9 @@ export class HudFlowCell implements Cell {
   private syncMenuStats(): void {
     const save = this.ctx.session.getSaveData();
     this.root.querySelector('[data-testid="btn-endless"]')!.classList.toggle('hidden', !sliceEnabled(save.slices, 'endless'));
-    this.pickupBar.classList.toggle('hidden', !sliceEnabled(save.slices, 'pickupHud'));
+    const dodge = sliceEnabled(save.slices, 'dodge-traffic');
+    this.root.querySelector('[data-testid="rank-endless"]')!.textContent = dodge ? 'DODGES' : 'ENDLESS';
+    this.root.querySelector('[data-testid="endless-title"]')!.textContent = dodge ? 'DODGE' : 'ENDLESS';
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
     this.root.querySelector('[data-testid="menu-track-name"]')!.textContent = trackCfg.name.toUpperCase();
     this.root.querySelector('[data-testid="menu-track-sub"]')!.textContent = trackCfg.subtitle;
@@ -583,6 +599,15 @@ export class HudFlowCell implements Cell {
     if (this.speedCount.textContent !== speed) this.speedCount.textContent = speed;
     if (this.healthCount.textContent !== health) this.healthCount.textContent = health;
     const save = this.ctx.session.getSaveData();
+    const dodge = snap.endless && snap.rules.dodgeMode;
+    this.pickupBar.classList.toggle('hidden', dodge || !sliceEnabled(save.slices,'pickupHud'));
+    this.dodgeBar.classList.toggle('hidden', !dodge);
+    if (dodge) {
+      if (this.dodgeCount.textContent !== String(snap.dodges)) this.dodgeCount.textContent = String(snap.dodges);
+      const high = sliceEnabled(save.slices,'endlessRanks') ? 'BEST ' + (save.dodgeRanks?.[0]?.dodges ?? 0) : '';
+      this.dodgeBest.classList.toggle('hidden', !high);
+      if (this.dodgeBest.textContent !== high) this.dodgeBest.textContent = high;
+    }
     const best = snap.endless && sliceEnabled(save.slices, 'endlessRanks')
       ? 'BEST ' + (save.endlessRanks?.[0]?.speed ?? 0) : '';
     if (this.bestCount.textContent !== best) {

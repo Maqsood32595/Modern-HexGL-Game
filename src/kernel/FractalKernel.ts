@@ -104,9 +104,10 @@ export class FractalKernel {
     if (this.pause.isPaused()) return;
     this.snapshots.capturePreviousShip();
     for (const s of this.simulationStages) {
-      if (s.stage === 'progress' && this.snapshots.current.phase === 'RACING') this.features.step();
+      if (s.stage === 'progress' && this.snapshots.current.phase === 'RACING') this.features.step(dt);
       this.registry.get(s.cell).runStage?.(s.stage, dt, 1);
     }
+    if (this.snapshots.current.phase === 'RACING') this.features.afterStep();
   }
 
   resetRun(reason: 'menu' | 'restart'): void {

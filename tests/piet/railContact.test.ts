@@ -3,6 +3,35 @@ import { WallSparksCell } from '../../src/cells/renderer-vfx-cell/children/wall-
 import { makeHeadlessKernel } from '../integration/memoryTwin';
 
 describe('PIET | wall contact', () => {
+  it('places ship sparks on the hull seam independently of rail effects',async () => {
+    const {kernel} = makeHeadlessKernel();
+    const sparks = new WallSparksCell();
+    try {
+      await kernel.boot();
+      sparks.init({...kernel, fixedStepHz:120, rootElement:{} as HTMLElement, canvasElement:{} as HTMLCanvasElement});
+      kernel.commands.dispatch('app.setSlice',{id:'wallSparks', enabled:false});
+      kernel.commands.dispatch('app.startRace',{});
+      for (let i=0;i<360;i++) kernel.stepSimulation();
+      const snap = kernel.snapshots.current;
+      const s = kernel.snapshots.getTrackSampler()!(50);
+      for (const enabled of [false,true]) {
+        snap.rules.shipSparks = enabled;
+        kernel.events.emit('ship.contact',{offset:2, distance:50, side:1, impulse:15});
+        sparks.update(s,1/60);
+        expect(sparks.mesh.visible).toBe(enabled);
+      }
+      const origins = sparks.mesh.geometry.getAttribute('origin');
+      const b = s.binormal;
+      for (let i=0; i<sparks.mesh.geometry.instanceCount; i++) {
+        const distance = (origins.getX(i)-s.position.x)*b.x + (origins.getY(i)-s.position.y)*b.y +
+          (origins.getZ(i)-s.position.z)*b.z;
+        expect(distance).toBeCloseTo(2,3);
+      }
+      sparks.update(s,.4);
+      expect(sparks.mesh.visible).toBe(false);
+    } finally { sparks.dispose(); kernel.dispose(); }
+  });
+
   it.each([-1, 1] as const)('emits from rail %i, stays bounded during scrapes and clears on release', async side => {
     const {kernel} = makeHeadlessKernel();
     const sparks = new WallSparksCell();

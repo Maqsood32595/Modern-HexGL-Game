@@ -67,6 +67,7 @@ export class GrandRivalFleetCell implements SubCell {
   ): void {
     this.group.visible = visible;
     if (!visible) return;
+    for (let i = 0; i < this.ships.length; i++) this.ships[i]!.visible = i < rivals.length;
     for (let i = 0; i < Math.min(rivals.length, this.ships.length); i++) {
       const r = rivals[i]!;
       const mesh = this.ships[i]!;

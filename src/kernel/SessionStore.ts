@@ -15,6 +15,7 @@ export function createDefaultSaveData(): SaveData {
     callsign: 'ACE-01',
     leaderboard: [],
     endlessRanks: [],
+    dodgeRanks: [],
     bestLapSec: null,
     bestRaceSec: null,
     credits: 0,
@@ -45,6 +46,7 @@ export class SessionStore implements SessionService {
       otherSlices: next.otherSlices ? sanitizeSlices(next.otherSlices) : undefined,
       schemaVersion: 2,
       unlockedCrafts: unlocked,
+      dodgeRanks: Array.isArray(next.dodgeRanks) ? next.dodgeRanks.slice(0, 8) : [],
       endlessRanks: Array.isArray(next.endlessRanks) ? next.endlessRanks.slice(0, 8) : [],
       leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 32) : [],
       settings: {

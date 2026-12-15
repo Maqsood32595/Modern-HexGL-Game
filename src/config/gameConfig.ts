@@ -90,9 +90,9 @@ export interface DifficultyProfile {
 }
 
 export const DIFFICULTY_PROFILES: Record<DifficultyTier, DifficultyProfile> = {
-  normal: { id: 'normal', label: 'NORMAL', playerSpeedMult: 1.0, rivalSpeedMult: 1.0, creditMult: 1.0 },
-  hard: { id: 'hard', label: 'HARD', playerSpeedMult: 1.08, rivalSpeedMult: 1.12, creditMult: 1.25 },
-  expert: { id: 'expert', label: 'EXPERT', playerSpeedMult: 1.16, rivalSpeedMult: 1.22, creditMult: 1.6 },
+  normal: { id: 'normal', label: 'EASY', playerSpeedMult: 1.0, rivalSpeedMult: 1.0, creditMult: 1.0 },
+  hard: { id: 'hard', label: 'MEDIUM', playerSpeedMult: 1.08, rivalSpeedMult: 1.12, creditMult: 1.25 },
+  expert: { id: 'expert', label: 'HARD', playerSpeedMult: 1.16, rivalSpeedMult: 1.22, creditMult: 1.6 },
 };
 
 export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {

@@ -198,6 +198,10 @@ export class RendererVfxCell implements Cell {
         const settings = this.ctx.session.getSaveData().settings;
         this.chaseCam.triggerImpactShake(impulse, settings.reducedMotion || !settings.cameraShake);
       }),
+      context.events.on('ship.contact', ({ impulse }) => {
+        const settings = this.ctx.session.getSaveData().settings;
+        this.chaseCam.triggerImpactShake(impulse, settings.reducedMotion || !settings.cameraShake);
+      }),
       context.events.on('race.reset', () => {
         this.resetRun();
         this.craftFleetChild.thrusterVfx.setParticles(sliceEnabled(context.session.getSaveData().slices, 'particles'));

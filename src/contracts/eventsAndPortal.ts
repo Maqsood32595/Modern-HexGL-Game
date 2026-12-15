@@ -22,6 +22,8 @@ export interface GameEvents {
   'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
   'garage.model': { craftId: CraftId; ready: boolean };
   'application.ready': { timestamp: number };
+  'ship.contact': { offset: number; distance: number; side: -1 | 1; impulse: number };
+  'traffic.dodged': { count: number };
   'endless.advanced': { trackId: TrackId; completed: number };
   'pickup.paid': { amount: number; source: string };
   'pickups.changed': { kind: 'speed' | 'health'; padId: string };

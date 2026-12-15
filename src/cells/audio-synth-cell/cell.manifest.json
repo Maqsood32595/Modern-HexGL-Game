@@ -43,7 +43,8 @@
     "collision.started",
     "collision.ended",
     "lap.completed",
-    "ship.nearMiss"
+    "ship.nearMiss",
+    "ship.contact"
   ],
   "children": [
     {

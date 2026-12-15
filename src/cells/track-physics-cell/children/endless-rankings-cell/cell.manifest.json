@@ -21,6 +21,7 @@
   "subscribes": [
     "pickups.changed",
     "endless.advanced",
-    "race.reset"
+    "race.reset",
+    "traffic.dodged"
   ]
 }

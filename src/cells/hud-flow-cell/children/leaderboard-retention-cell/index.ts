@@ -1,4 +1,4 @@
-import { getCraftSpec } from '../../../../config/gameConfig';
+import { getCraftSpec, DIFFICULTY_PROFILES } from '../../../../config/gameConfig';
 import { getTrackConfig } from '../../../../config/trackLayoutConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { LeaderboardEntry } from '../../../../contracts/simulation';
@@ -51,6 +51,18 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
 
   renderLeaderboard(listEl: HTMLElement, endless = false): void {
     const save = this.ctx.session.getSaveData();
+    if (endless && this.ctx.snapshots.current.rules.dodgeMode) {
+      const rows = save.dodgeRanks ?? [];
+      listEl.innerHTML = '<div class="lb-guide">Clean passes in Endless. Touching a ship costs that pass.</div>' +
+        (rows.length ? rows.map((r,i) => `
+          <div class="lb-row dodge-entry">
+            <span class="lb-rank">#${i+1}</span>
+            <span class="lb-pilot">${r.callsign.replace(/[^A-Z0-9 _-]/gi,'')}</span>
+            <span class="lb-meta">${r.circuits} laps</span>
+            <span class="lb-time">${r.dodges} DODGED</span>
+          </div>`).join('') : '<div class="lb-empty">Pass your first traffic ship without touching it.</div>');
+      return;
+    }
     if (endless) {
       const rows = save.endlessRanks ?? [];
       listEl.innerHTML = '<div class="lb-guide">Most speed pickups wins. Health pickups break ties.</div>' +
@@ -77,7 +89,7 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
           <div class="lb-row">
             <span class="lb-rank">#${idx + 1}</span>
             <span class="lb-pilot">${e.callsign.replace(/[^A-Z0-9 _-]/gi, '')}</span>
-            <span class="lb-meta">${track.name} · ${craft.name} · ${e.difficulty.toUpperCase()}</span>
+            <span class="lb-meta">${track.name} · ${craft.name} · ${DIFFICULTY_PROFILES[e.difficulty].label}</span>
             <span class="lb-time">${formatRaceTime(e.timeSec)}</span>
           </div>
         `;

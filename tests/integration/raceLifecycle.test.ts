@@ -6,6 +6,8 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     const { kernel, shipCell } = makeHeadlessKernel();
     await kernel.boot();
 
+    // Exercise the assisted passing envelope on the contact-free preset.
+    kernel.commands.dispatch('app.setSlice', {id:'ship-contact', enabled:false});
     let finishEvents = 0;
     const lapsSeen: number[] = [];
     kernel.events.on('lap.completed', ({ lap }) => lapsSeen.push(lap));

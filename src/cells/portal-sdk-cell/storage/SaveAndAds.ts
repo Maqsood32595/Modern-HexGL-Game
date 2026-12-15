@@ -59,6 +59,12 @@ export class SaveRepository {
             ? parsed.callsign.trim().slice(0, 10).toUpperCase()
             : 'ACE-01',
         leaderboard,
+        dodgeRanks: Array.isArray(parsed.dodgeRanks) ? parsed.dodgeRanks
+          .filter(row => row && typeof row.callsign === 'string' && VALID_CRAFTS.has(row.craftId) &&
+            Number.isSafeInteger(row.dodges) && row.dodges > 0 && Number.isSafeInteger(row.circuits) && row.circuits >= 0)
+          .map(row => ({ ...row, callsign: row.callsign.slice(0, 10) }))
+          .sort((a,b) => b.dodges - a.dodges)
+          .slice(0, 8) : [],
         endlessRanks: Array.isArray(parsed.endlessRanks) ? parsed.endlessRanks
           .filter(row => row && typeof row.callsign === 'string' && VALID_CRAFTS.has(row.craftId) &&
             [row.speed, row.health, row.circuits].every(n => Number.isSafeInteger(n) && n >= 0))
