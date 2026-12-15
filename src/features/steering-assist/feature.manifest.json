@@ -1,0 +1,8 @@
+{
+  "id": "steering-assist",
+  "owner": "steering-assist",
+  "label": "Steering assist",
+  "hint": "Gently return to the middle when you release steering.",
+  "group": "Race",
+  "defaultOn": true
+}
