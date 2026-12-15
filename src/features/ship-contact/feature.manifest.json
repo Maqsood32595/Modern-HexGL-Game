@@ -1,0 +1,8 @@
+{
+  "id": "ship-contact",
+  "owner": "ship-contact",
+  "label": "Ship contact",
+  "hint": "Bump rivals and lose speed on impact. Disable for assisted passing.",
+  "group": "Race",
+  "defaultOn": true
+}
