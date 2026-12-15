@@ -1,3 +1,4 @@
+import type { SliceId } from '../kernel/SliceSwitches';
 import type {
   AudioSettings,
   CraftId,
@@ -14,6 +15,7 @@ export type PortalName = 'local' | 'playgama' | 'crazygames' | 'itch';
 export type RewardType = 'repair' | 'fullBoost';
 
 export interface GameEvents {
+  'slice.changed': { id: SliceId; enabled: boolean };
   'garage.preview': { craftId: CraftId | null };
   'garage.viewport': { left: number; top: number; width: number; height: number };
   'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
@@ -65,6 +67,7 @@ export interface GameEvents {
 }
 
 export interface GameCommands {
+  'app.setSlice': { id: SliceId; enabled: boolean };
   'app.selectTrack': { trackId: TrackId };
   'app.selectCraft': { craftId: CraftId };
   'app.unlockCraft': { craftId: CraftId };
