@@ -1,3 +1,4 @@
+import { compareEndless } from '../../../shared/utils/endlessRanks';
 import { sanitizeSlices } from '../../../kernel/SliceSwitches';
 import { CRAFT_CATALOG, DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
 import type { PortalAdapter, RewardType } from '../../../contracts/eventsAndPortal';
@@ -60,7 +61,7 @@ export class SaveRepository {
           .filter(row => row && typeof row.callsign === 'string' && VALID_CRAFTS.has(row.craftId) &&
             [row.speed, row.health, row.circuits].every(n => Number.isSafeInteger(n) && n >= 0))
           .map(row => ({ ...row, callsign: row.callsign.slice(0, 10) }))
-          .sort((a, b) => b.speed + b.health - a.speed - a.health || b.speed - a.speed)
+          .sort(compareEndless)
           .slice(0, 8) : [],
         bestLapSec: typeof parsed.bestLapSec === 'number' && Number.isFinite(parsed.bestLapSec) ? parsed.bestLapSec : null,
         bestRaceSec: typeof parsed.bestRaceSec === 'number' && Number.isFinite(parsed.bestRaceSec) ? parsed.bestRaceSec : null,
