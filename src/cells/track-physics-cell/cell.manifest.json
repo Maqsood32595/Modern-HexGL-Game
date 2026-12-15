@@ -74,6 +74,11 @@
       "id": "endless-loop-cell",
       "manifest": "src/cells/track-physics-cell/children/endless-loop-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "endless-rankings-cell",
+      "manifest": "src/cells/track-physics-cell/children/endless-rankings-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }

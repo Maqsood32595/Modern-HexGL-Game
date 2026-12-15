@@ -1,0 +1,26 @@
+{
+  "id": "endless-rankings-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "endlessLeaderboard"
+  ],
+  "requires": [
+    "session",
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [],
+  "publishes": [
+    "leaderboard.updated"
+  ],
+  "subscribes": [
+    "pickups.changed",
+    "endless.advanced",
+    "race.reset"
+  ]
+}

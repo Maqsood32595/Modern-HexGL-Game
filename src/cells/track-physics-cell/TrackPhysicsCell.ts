@@ -1,3 +1,4 @@
+import { EndlessRankingsCell } from './children/endless-rankings-cell';
 import { EndlessLoopCell } from './children/endless-loop-cell';
 import { PickupCounterCell } from './children/pickup-counter-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
@@ -36,6 +37,7 @@ export class TrackPhysicsCell implements Cell {
     this.childKernel.register(this.triggerPadsChild);
     this.childKernel.register(this.rivalsChild);
     this.childKernel.register(this.director);
+    this.childKernel.register(new EndlessRankingsCell());
     this.childKernel.register(this.loop);
     this.childKernel.register(new PickupCounterCell());
     this.childKernel.createAll();
