@@ -1,0 +1,24 @@
+.glass-panel.options { width: min(94vw, 720px); display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.options .brand-title { margin: 0; }
+.options .tabs { display: flex; gap: 6px; }
+.options .tabs button {
+  flex: 1; font: 700 16px var(--display); color: #c8d7f5; padding: 10px; letter-spacing: .06em;
+  background: #13233c; border: 0; border-bottom: 2px solid transparent;
+}
+.options .tabs button[aria-pressed=true] { color: white; border-color: #ff794e; background: #203550; }
+.options .tabs button:disabled, .feature-row:has(:disabled) { opacity: .5; cursor: default; }
+.options .general-settings, .options .feature-grid { overflow: auto; scrollbar-width: thin; touch-action: pan-y; }
+.options .general-settings { padding: 0 4px; }
+.options .setting-row { padding: 11px 0; font: 600 16px Barlow, sans-serif; }
+.options .feature-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.feature-row { background: #14253d; padding: 11px 13px; font: 700 16px Barlow,sans-serif; display: flex; align-items: center; gap: 10px; justify-content: space-between; cursor: pointer; }
+.feature-row small { display: block; margin-top: 3px; color: #b2c4dd; font: 500 13px/1.3 Barlow,sans-serif; }
+.options input[type=checkbox] { flex: none; appearance: none; width: 38px; height: 21px; background: #42506b; border: 0; border-radius: 16px; padding: 3px; margin: 0; cursor: pointer; }
+.options input[type=checkbox]::before { content: ''; display: block; height: 15px; width: 15px; background: white; border-radius: 50%; }
+.options input[type=checkbox]:checked { background: #0d98b6; }
+.options input[type=checkbox]:checked::before { transform: translateX(17px); }
+@media(max-width: 640px) { .options .feature-grid { grid-template-columns: 1fr; } }
+@media(max-height: 560px), (max-width: 640px) {
+  .glass-panel.options { padding: 12px; gap: 7px; max-height: 96dvh; }
+  .options .brand-title { font-size: 23px; }
+}

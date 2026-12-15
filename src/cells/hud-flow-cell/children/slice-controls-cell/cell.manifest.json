@@ -1,0 +1,25 @@
+{
+  "id": "slice-controls-cell",
+  "level": "child",
+  "parentCell": "hud-flow-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "playerSliceControls"
+  ],
+  "requires": [
+    "session",
+    "events",
+    "commands",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "hud.sliceControls"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "slice.changed"
+  ]
+}
