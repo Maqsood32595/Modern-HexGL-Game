@@ -1,0 +1,8 @@
+{
+  "id": "near-misses",
+  "owner": "near-misses",
+  "label": "Near misses",
+  "hint": "Score bonus points for passing close to the rails.",
+  "group": "Race",
+  "defaultOn": true
+}
