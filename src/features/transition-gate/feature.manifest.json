@@ -1,0 +1,9 @@
+{
+  "id": "transition-gate",
+  "owner": "transition-gate",
+  "label": "Transfer tunnel",
+  "hint": "Join circuits through a continuous illuminated arch in both Endless modes.",
+  "group": "Endless",
+  "defaultOn": true,
+  "requires": "endless"
+}
