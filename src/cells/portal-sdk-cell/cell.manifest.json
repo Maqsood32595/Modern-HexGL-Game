@@ -41,6 +41,7 @@
     "race.crashed",
     "lap.completed",
     "reward.requested",
+    "slice.changed",
     "audio.settingsChanged",
     "craft.unlocked",
     "craft.selected",

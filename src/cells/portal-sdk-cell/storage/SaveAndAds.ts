@@ -1,3 +1,4 @@
+import { sanitizeSlices } from '../../../kernel/SliceSwitches';
 import { CRAFT_CATALOG, DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
 import type { PortalAdapter, RewardType } from '../../../contracts/eventsAndPortal';
 import type { CraftId, DifficultyTier, LeaderboardEntry, SaveData, TrackId } from '../../../contracts/simulation';
@@ -45,6 +46,7 @@ export class SaveRepository {
       }
       return {
         schemaVersion: 2,
+        slices: sanitizeSlices(parsed.slices),
         selectedTrackId: parsed.selectedTrackId && VALID_TRACKS.has(parsed.selectedTrackId) ? parsed.selectedTrackId : 'cityscape-reborn',
         selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
         selectedDifficulty: parsed.selectedDifficulty && VALID_DIFFS.has(parsed.selectedDifficulty) ? parsed.selectedDifficulty : 'normal',

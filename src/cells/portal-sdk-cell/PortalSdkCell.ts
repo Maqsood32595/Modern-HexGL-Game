@@ -37,6 +37,10 @@ export class PortalSdkCell implements Cell {
     );
 
     const loaded = await this.storage.load();
+    if (typeof location !== 'undefined' && loaded.slices?.webgpu === undefined &&
+        new URLSearchParams(location.search).get('hangar') === 'webgpu') {
+      loaded.slices = { ...loaded.slices, webgpu: true };
+    }
     if ('replaceSaveData' in context.session) {
       (context.session as { replaceSaveData: (d: typeof loaded) => void }).replaceSaveData(loaded);
     }
@@ -110,6 +114,7 @@ export class PortalSdkCell implements Cell {
         persistNow();
       }),
       context.events.on('lap.completed', () => persistNow()),
+      context.events.on('slice.changed', persistNow),
       context.events.on('audio.settingsChanged', () => persistNow()),
       context.events.on('track.selected', () => persistNow()),
       context.events.on('craft.selected', ({ unlocked }) => {
