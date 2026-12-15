@@ -33,6 +33,7 @@
     "renderer.contextRestored"
   ],
   "subscribes": [
+    "endless.advanced",
     "track.ready",
     "craft.selected",
     "race.reset",

@@ -170,6 +170,10 @@ export class RendererVfxCell implements Cell {
         }
         this.craftFleetChild.selectPlayerCraft(this.ctx.snapshots.current.craftId);
       }),
+      context.events.on('endless.advanced', () => {
+        this.chaseCam.reset();
+        this.craftFleetChild.thrusterVfx.resetRun();
+      }),
       context.events.on('track.ready', ({ trackId }) => {
         if (this.builtTrackId !== trackId) {
           this.rebuildWorldForTrack(trackId);
