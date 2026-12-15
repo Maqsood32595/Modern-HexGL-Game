@@ -107,7 +107,7 @@ export class FractalKernel {
       if (s.stage === 'progress' && this.snapshots.current.phase === 'RACING') this.features.step(dt);
       this.registry.get(s.cell).runStage?.(s.stage, dt, 1);
     }
-    if (this.snapshots.current.phase === 'RACING') this.features.afterStep();
+    if (this.snapshots.current.phase === 'RACING') this.features.afterStep(dt);
   }
 
   resetRun(reason: 'menu' | 'restart'): void {

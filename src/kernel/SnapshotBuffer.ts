@@ -118,6 +118,14 @@ export class SnapshotBuffer implements SnapshotService {
   }
 
   capturePreviousShip(): void {
+    if (this.current.rules.smoothContact) {
+      for (const r of this.current.rivals) {
+        const old = r.previous ??= {distance:0,offset:0,bank:0};
+        old.distance = r.distance;
+        old.offset = r.lateralOffset;
+        old.bank = r.bank;
+      }
+    }
     const p = this.current.previousShip;
     const s = this.current.ship;
     p.distance = s.distance;

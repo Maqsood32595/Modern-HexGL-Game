@@ -20,7 +20,8 @@ it.each([true,false])('Ship contact enabled=%s', async enabled => {
     expect(snap.ship.speed).toBeLessThan(98);
     expect(r.speed).toBeLessThan(70);
     expect(snap.ship.lateralVelocity).toBeLessThan(0);
-    expect(r.lateralOffset - snap.ship.lateralOffset).toBeGreaterThan(3.6);
+    expect(r.lateralOffset - snap.ship.lateralOffset).toBeGreaterThan(1);
+    if (!snap.rules.smoothContact) expect(r.lateralOffset - snap.ship.lateralOffset).toBeGreaterThan(3.6);
     for (let i=0;i<10;i++) kernel.stepSimulation();
     expect(hits).toBe(1);
   });

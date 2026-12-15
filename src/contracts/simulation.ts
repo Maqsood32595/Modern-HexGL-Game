@@ -37,6 +37,7 @@ export interface LeaderboardEntry {
 }
 
 export interface RivalSnapshot {
+  previous?: {distance:number; offset:number; bank:number};
   plan?: { targetSpeed: number; acceleration: number; lane: number; boosting: boolean };
   id: number;
   craftId: CraftId;

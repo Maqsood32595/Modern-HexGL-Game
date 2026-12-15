@@ -1,0 +1,8 @@
+{
+  "id": "smooth-contacts",
+  "owner": "smooth-contacts",
+  "label": "Smooth impacts",
+  "hint": "Spread hull separation over several ticks and soften camera recoil.",
+  "group": "Race",
+  "defaultOn": true
+}

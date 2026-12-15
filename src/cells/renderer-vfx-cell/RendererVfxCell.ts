@@ -374,6 +374,7 @@ export class RendererVfxCell implements Cell {
       snap.phase === 'RACING',
       settings.reducedMotion,
       dt,
+      alpha,
     );
 
     this.worldSetTime?.(this.elapsedVisual);
