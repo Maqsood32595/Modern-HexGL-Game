@@ -111,12 +111,14 @@ export class ChaseCamera {
     }
 
     const followDist = CAMERA_CONFIG.followDistance + this.boostFactor * 0.65 + Math.max(0, 1 / this.camera.aspect - 1) * 3.5;
+    const followLat = lat * (this.camera.aspect < 1 ? 1 : .86);
+    const lookLat = lat * (this.camera.aspect < 1 ? .96 : .55);
     const followHeight = CAMERA_CONFIG.followHeight - this.boostFactor * 0.25;
 
     this.tmpPos.set(
-      s.position.x + s.binormal.x * lat * 0.86 - s.tangent.x * followDist + s.normal.x * followHeight,
-      s.position.y + s.binormal.y * lat * 0.86 - s.tangent.y * followDist + s.normal.y * followHeight,
-      s.position.z + s.binormal.z * lat * 0.86 - s.tangent.z * followDist + s.normal.z * followHeight,
+      s.position.x + s.binormal.x * followLat - s.tangent.x * followDist + s.normal.x * followHeight,
+      s.position.y + s.binormal.y * followLat - s.tangent.y * followDist + s.normal.y * followHeight,
+      s.position.z + s.binormal.z * followLat - s.tangent.z * followDist + s.normal.z * followHeight,
     );
 
     if (this.shakeTimeLeft > 0 && !reducedMotion && cameraShake) {
@@ -128,9 +130,9 @@ export class ChaseCamera {
     }
 
     this.tmpLook.set(
-      lookSample.position.x + lookSample.binormal.x * lat * 0.55 + lookSample.normal.x * 1.35,
-      lookSample.position.y + lookSample.binormal.y * lat * 0.55 + lookSample.normal.y * 1.35,
-      lookSample.position.z + lookSample.binormal.z * lat * 0.55 + lookSample.normal.z * 1.35,
+      lookSample.position.x + lookSample.binormal.x * lookLat + lookSample.normal.x * 1.35,
+      lookSample.position.y + lookSample.binormal.y * lookLat + lookSample.normal.y * 1.35,
+      lookSample.position.z + lookSample.binormal.z * lookLat + lookSample.normal.z * 1.35,
     );
 
     this.smoothedBank = damp(this.smoothedBank, reducedMotion ? 0 : bank * 0.24, 10, dt);

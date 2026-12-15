@@ -18,6 +18,7 @@
     "dependencyValidation": true
   },
   "slices": {
+    "particles": {"owner":"grand-thruster-vfx-cell","defaultOn":true,"label":"Race particles","hint":"Show sparks, repair flashes and engine particles."},
     "endlessRanks": {"owner":"endless-rankings-cell","defaultOn":true,"label":"Endless rankings","hint":"Save the eight best runs by total pickups.","requires":"endless"},
     "endless": {"owner":"endless-loop-cell","defaultOn":true,"label":"Endless mode","hint":"Collect pads solo across all circuits with no game over."},
     "pickupHud": {"owner":"pickup-counter-cell","defaultOn":true,"label":"Pickup counters","hint":"Show speed and health pads hit on each lap."},
