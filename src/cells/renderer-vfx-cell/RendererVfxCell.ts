@@ -1,3 +1,4 @@
+import { sliceEnabled } from '../../kernel/SliceSwitches';
 import * as THREE from 'three';
 import { QUALITY_PROFILES } from '../../config/gameConfig';
 import { getTrackConfig } from '../../config/trackLayoutConfig';
@@ -195,7 +196,10 @@ export class RendererVfxCell implements Cell {
         const p = this.craftFleetChild.playerCraft.root.position;
         this.craftFleetChild.thrusterVfx.emitSparks(p.x, p.y, p.z, 18);
       }),
-      context.events.on('race.reset', () => this.resetRun()),
+      context.events.on('race.reset', () => {
+        this.resetRun();
+        this.craftFleetChild.thrusterVfx.setParticles(sliceEnabled(context.session.getSaveData().slices, 'particles'));
+      }),
     );
 
     context.events.emit('renderer.ready', { webgl: this.webglAvailable });

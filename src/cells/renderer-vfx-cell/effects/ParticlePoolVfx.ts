@@ -34,8 +34,17 @@ export class ParticlePoolVfx {
     this.geo.setAttribute('position', this.posAttr);
     this.geo.setAttribute('color', this.colAttr);
 
+    // A bounded screen-space glint stays small when sparks pass the camera.
+    const texels = new Uint8Array(32 * 32 * 4);
+    for (let i = 0; i < 1024; i++) {
+      const r = Math.hypot(i % 32 - 15.5, Math.floor(i / 32) - 15.5) / 16;
+      texels.set([255, 255, 255, 255 * Math.max(0, 1 - r) ** 2], i * 4);
+    }
+    const map = new THREE.DataTexture(texels, 32, 32);
+    map.magFilter = THREE.LinearFilter;
+    map.needsUpdate = true;
     this.mat = new THREE.PointsMaterial({
-      size: 0.42,
+      size: 12, sizeAttenuation: false, map,
       vertexColors: true,
       transparent: true,
       opacity: 0.9,
@@ -102,6 +111,7 @@ export class ParticlePoolVfx {
 
   dispose(): void {
     this.geo.dispose();
+    this.mat.map?.dispose();
     this.mat.dispose();
   }
 }

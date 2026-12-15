@@ -50,7 +50,13 @@ export class GrandThrusterVfxCell implements SubCell {
     this.cameraStreaks.frustumCulled = false;
   }
 
+  setParticles(enabled: boolean): void {
+    this.particles.points.visible = enabled;
+    if (!enabled) this.particles.reset();
+  }
+
   emitSparks(x: number, y: number, z: number, count = 16): void {
+    if (!this.particles.points.visible) return;
     for (let i = 0; i < count; i++) {
       this.particles.emit(
         x,
@@ -68,6 +74,7 @@ export class GrandThrusterVfxCell implements SubCell {
   }
 
   emitRepairFlash(x: number, y: number, z: number): void {
+    if (!this.particles.points.visible) return;
     for (let i = 0; i < 16; i++) {
       this.particles.emit(
         x,
@@ -96,7 +103,7 @@ export class GrandThrusterVfxCell implements SubCell {
   ): void {
     this.ribbons.update(shipPos, rightVec, fwdVec, boosting, isRacing);
 
-    if (isRacing && (boosting || speed > 55)) {
+    if (this.particles.points.visible && isRacing && (boosting || speed > 55)) {
       this.particles.emit(
         shipPos.x - fwdVec.x * 2.5 + (Math.random() - 0.5) * 0.7,
         shipPos.y - fwdVec.y * 2.5 + (Math.random() - 0.5) * 0.25,
@@ -110,7 +117,7 @@ export class GrandThrusterVfxCell implements SubCell {
         boosting ? 0.45 : 0.25,
       );
     }
-    this.particles.update(dt);
+    if (this.particles.points.visible) this.particles.update(dt);
 
     const showStreaks = isRacing && boosting && !reducedMotion;
     this.cameraStreaks.visible = showStreaks;
