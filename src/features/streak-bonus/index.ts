@@ -11,7 +11,7 @@ export default {
       last = index;
       total = snap.pickups.speedPads;
       lap = snap.lap;
-      if (chain % 5 === 0) award(10);
+      if (chain % 5 === 0) award(snap.rules.coinRates?.[snap.difficulty].streak ?? 10);
     });
     return { reset() { last = lap = -1; total = chain = 0; } };
   },

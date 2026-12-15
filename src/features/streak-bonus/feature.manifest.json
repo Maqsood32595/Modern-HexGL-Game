@@ -2,7 +2,7 @@
   "id": "streak-bonus",
   "owner": "streak-bonus",
   "label": "Five in a row",
-  "hint": "Get 10 extra coins for every five consecutive speed pads.",
+  "hint": "Earn a coin bonus for every five consecutive speed pads.",
   "group": "Rewards",
   "defaultOn": false,
   "setupB": true,

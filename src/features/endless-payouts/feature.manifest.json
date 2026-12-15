@@ -2,7 +2,7 @@
   "id": "endless-payouts",
   "owner": "endless-payouts",
   "label": "Endless pickup coins",
-  "hint": "Earn 5 coins per speed pad and 3 per health pad in Endless.",
+  "hint": "Earn coins for each speed and health pad in Endless.",
   "group": "Rewards",
   "defaultOn": false,
   "setupB": true,

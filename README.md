@@ -34,7 +34,7 @@ On touchscreens, hold a steering button and **Drift** or **Boost** together. Fol
 
 **Start Race** runs three laps. Select **Class** on the launch grid to cycle through Easy, Medium and Hard. Competitive pilots react to your recent pace, look for passing lanes and spend finite boost. Their speed, acceleration and energy recovery vary by difficulty. Ship contact slows both craft and throws sparks from the impact point.
 
-Everyone uses the HEX MKI-F on a new save until the first finish. Finishing earns at least 300 coins with the default settings. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
+Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
 
 | Ship | Coins | Easy cruising speed | Shield |
 | --- | ---: | ---: | ---: |
@@ -48,9 +48,9 @@ Acceleration and steering response also improve at each tier. Earlier Spectre R3
 
 ![The 3D garage and five unlockable tiers](docs/screens/garage.jpg)
 
-**Endless** starts on the selected circuit. Fly one lap each of Cityscape Reborn, Fractal Warp Canyon, Orbital Ring and Edge Overdrive in that order, wrapping back to the first. The next scene loads at the line with no countdown. Zero shield never ends a run. Pause to return to the menu at any time.
+**Endless** starts on the selected circuit. Fly one lap each of Cityscape Reborn, Fractal Warp Canyon, Orbital Ring and Edge Overdrive in that order, wrapping back to the first. With **Smooth scene changes**, the game prepares the four scenes during the countdown and swaps them inside the optional **Transfer tunnel**. Zero shield never ends a run. Pause to return to the menu at any time.
 
-In a regular race the top counters show the pads hit out of the pads available on each lap. In Endless the numbers keep climbing across all circuits. **Speed** counts speed pads, **Health** counts repair pads even at full shield and **Best** shows the highest speed pickup count. Each pad can count once per lap.
+In a regular race the top counters show the pads hit out of the pads available on each lap. **Circuit pickup totals** adds a running race total and counts misses once you pass each pad. The finish report splits the results by lap. Misses cost the benefit of the pad with no score or clock penalty. In Endless the numbers keep climbing across all circuits. **Speed** counts speed pads, **Health** counts repair pads even at full shield and **Best** shows the highest speed pickup count. Each pad can count once per lap.
 
 **Rankings → Endless** keeps one live row per attempt and the best eight runs, ranked by speed pickups with health pickups breaking ties. Regular race coins, best times and circuit rankings stay separate.
 
@@ -70,12 +70,21 @@ Use **Settings → Game Features** from the main menu. Each switch is stored sep
 
 Use **Setup A** and **Setup B** to store two combinations. Reset affects the current setup and can be undone before the next change. The setups share your ships, credits and records. Difficulty is selected separately.
 
-- Setup A keeps the original finish rewards. Setup B also enables the following experiments.
-- **Race pickup coins** and **Endless pickup coins** pay 5 per speed pad and 3 per repair pad in their respective modes. **Five in a row** adds 10 for each five consecutive speed pads. **Flying coins** places three trails of three coins per lap. These rewards bank immediately.
+**Challenge economy** is on in both setups under **Rewards**. Finish pay and clean laps bank when a circuit race ends. Touching a ship or wall disqualifies that lap from the clean bonus even if wall damage is off. Prices and previously banked coins stay the same.
+
+| Class | Finish | Podium bonus 1st / 2nd / 3rd | Clean lap | Speed / health pad | Five in a row | Flying coin reach |
+| --- | ---: | --- | ---: | --- | ---: | ---: |
+| Easy | 12 | 15 / 8 / 4 | 4 | 1 / 1 | 2 | 2.15 m |
+| Medium | 16 | 20 / 11 / 6 | 6 | 2 / 1 | 3 | 1.90 m |
+| Hard | 20 | 25 / 14 / 8 | 8 | 2 / 2 | 4 | 1.65 m |
+
+Setup A starts with finish rewards only. A perfect three-lap win pays 39, 54 or 69, so the first 250-coin upgrade takes at least seven, five or four such wins. Turning off **Challenge economy** restores the original higher rates, including a base finish of 300 on Easy.
+
+- Setup B enables **Race pickup coins**, **Endless pickup coins**, **Five in a row** for streaks of five speed pads, and **Flying coins**. Each of the three trails per lap has three coins worth one each. These rewards bank immediately. **Minted coins** gives the flying coins a metallic finish and a raised emblem.
 - **Rising speed** increases the Endless speed limit by 3% per circuit to a maximum of 18% above the initial limit.
 - Both setups start with **Floating markers** and **Approach guide** on. The guide calls out a lane at 150 metres and extends the warning distance at extreme speeds. It hides during Dodge.
 
-**Wall sparks** controls the bursts and trails on rail contact. **Race particles** controls engine and repair effects independently. WebGL 2 is the default. **WebGPU preview** applies to the garage only, with automatic fallback to WebGL 2. Racing always uses WebGL 2.
+**Smooth impacts** limits the sideways movement per simulation tick and smooths the chase camera and rival motion. **Wall sparks** controls the bursts and trails on rail contact. **Race particles** controls engine and repair effects independently. WebGL 2 is the default. **WebGPU preview** applies to the garage only, with automatic fallback to WebGL 2. Racing always uses WebGL 2.
 
 ## Branches
 

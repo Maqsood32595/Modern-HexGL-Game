@@ -6,6 +6,7 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     const { kernel, shipCell } = makeHeadlessKernel();
     await kernel.boot();
 
+    kernel.commands.dispatch('app.setSlice', {id:'earned-coins',enabled:false});
     // Exercise the original pacing and assisted passing envelope independently.
     kernel.commands.dispatch('app.setSlice', {id:'competitive-rivals',enabled:false});
     kernel.commands.dispatch('app.setSlice', {id:'ship-contact', enabled:false});
