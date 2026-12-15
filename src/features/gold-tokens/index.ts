@@ -24,7 +24,10 @@ export default {
       colored(new T.TorusGeometry(.84,.115,6,24),0xffeb76),
       colored(new T.BoxGeometry(.46,1,.31).rotateZ(-.35),0xfff9ad),
     ],9);
-    if (coins) scene!.add(coins.mesh);
+    if (coins) {
+      coins.mesh.name = 'Flying coins';
+      scene!.add(coins.mesh);
+    }
 
     return {
       step() {
