@@ -53,13 +53,13 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
     const save = this.ctx.session.getSaveData();
     if (endless) {
       const rows = save.endlessRanks ?? [];
-      listEl.innerHTML = '<div class="lb-guide">One point per speed or health pad. Speed pickups break ties.</div>' +
+      listEl.innerHTML = '<div class="lb-guide">Most speed pickups wins. Health pickups break ties.</div>' +
         (rows.length ? rows.map((r, i) => `
           <div class="lb-row endless-entry">
             <span class="lb-rank">#${i + 1}</span>
             <span class="lb-pilot">${r.callsign.replace(/[^A-Z0-9 _-]/gi, '')}</span>
-            <span class="lb-meta">${r.speed} speed · ${r.health} health · ${r.circuits} laps</span>
-            <span class="lb-time">${r.speed + r.health} PTS</span>
+            <span class="lb-meta">${r.health} health · ${r.circuits} laps</span>
+            <span class="lb-time">${r.speed} SPEED</span>
           </div>`).join('') : '<div class="lb-empty">Collect a pad in Endless to log your first score.</div>');
       return;
     }
