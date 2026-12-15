@@ -1,3 +1,4 @@
+import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import { GAMEPLAY_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { GamePhase } from '../../../../contracts/simulation';
@@ -15,13 +16,17 @@ export class RaceDirectorCell implements SubCell {
     const { commands, events, snapshots } = ctx;
     const snap = snapshots.current;
     this.cleanup.push(
-      commands.handle('app.startRace', () => {
-        if (snap.phase === 'MENU') this.begin('menu');
+      commands.handle('app.startRace', ({ endless = false }) => {
+        if (snap.phase !== 'MENU') return;
+        if (endless && !sliceEnabled(ctx.session.getSaveData().slices, 'endless')) return;
+        snap.endless = endless;
+        this.begin('menu');
       }),
       commands.handle('app.restartRace', () => {
         if (snap.phase !== 'MENU') this.begin('restart');
       }),
       commands.handle('app.returnToMenu', () => {
+        snap.endless = false;
         this.transition('MENU');
         this.reset('menu');
       }),

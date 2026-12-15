@@ -47,6 +47,7 @@ export class SnapshotBuffer implements SnapshotService {
     trackId: 'cityscape-reborn',
     craftId: 'hex-mk1f',
     tierBonuses: true,
+    endless: false,
     pickups: { speedPads: 0, healthPads: 0, speed: 0, health: 0, totalSpeed: 0, totalHealth: 0 },
     difficulty: 'normal',
     position: 4,

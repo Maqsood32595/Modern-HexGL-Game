@@ -21,6 +21,7 @@ export interface GameEvents {
   'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
   'garage.model': { craftId: CraftId; ready: boolean };
   'application.ready': { timestamp: number };
+  'endless.advanced': { trackId: TrackId; completed: number };
   'pickups.changed': { kind: 'speed' | 'health'; padId: string };
   'track.ready': { trackId: TrackId; length: number; checkpoints: number; boostPads: number; repairPads: number };
   'track.selected': { trackId: TrackId };
@@ -74,7 +75,7 @@ export interface GameCommands {
   'app.unlockCraft': { craftId: CraftId };
   'app.selectDifficulty': { difficulty: DifficultyTier };
   'app.setCallsign': { callsign: string };
-  'app.startRace': Record<string, never>;
+  'app.startRace': { endless?: boolean };
   'app.restartRace': Record<string, never>;
   'app.returnToMenu': Record<string, never>;
   'app.togglePause': { reason?: PauseReason };

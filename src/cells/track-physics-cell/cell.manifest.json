@@ -69,6 +69,11 @@
       "id": "pickup-counter-cell",
       "manifest": "src/cells/track-physics-cell/children/pickup-counter-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "endless-loop-cell",
+      "manifest": "src/cells/track-physics-cell/children/endless-loop-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }
