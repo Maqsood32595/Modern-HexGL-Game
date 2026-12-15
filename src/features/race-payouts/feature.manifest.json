@@ -1,0 +1,10 @@
+{
+  "id": "race-payouts",
+  "owner": "race-payouts",
+  "label": "Race pickup coins",
+  "hint": "Earn 5 coins per speed pad and 3 per health pad in races.",
+  "group": "Rewards",
+  "defaultOn": false,
+  "setupB": true,
+  "requires": "coinProgression"
+}
