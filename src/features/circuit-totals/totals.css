@@ -1,0 +1,38 @@
+.pickup-bar .race-pickups { display: none; }
+.pickup-bar.circuit-counts { padding: 5px 0; }
+.pickup-bar.circuit-counts > div { display: grid; grid-template-columns: auto 1fr auto; row-gap: 2px; }
+.circuit-counts b::before { content: "LAP "; color: #a6bed6; font: 600 10px var(--font-ui); }
+.pickup-bar.circuit-counts .race-pickups {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  color: #a6bed6;
+  font: 600 11px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.race-pickups strong { font-size: 13px; color: #fff; }
+.race-pickups em { margin-left: auto; padding-left: 6px; font-style: normal; }
+.race-pickups em.has-miss { color: #ffaf75; }
+.circuit-report {
+  width: 100%; font: 600 13px var(--font-ui); font-variant-numeric: tabular-nums;
+  text-align: right; border-collapse: collapse; margin: 0 0 18px;
+}
+.circuit-report th { font-size: 11px; }
+.circuit-report thead { color: #9fb6ce; }
+.circuit-report tbody tr { border-top: 1px solid #d2e5ff20; }
+.circuit-report th:first-child { text-align: left; }
+.circuit-report td, .circuit-report th { padding: 5px 2px; }
+.circuit-report td:last-child { color: #ffb47a; }
+@media (max-width: 1090px) {
+  .pickup-bar.circuit-counts span { display: inline; font-size: 11px; }
+  .circuit-counts b::before { font-size: 9px; }
+}
+@media (max-width: 800px) {
+  .hud-top-bar:has(.circuit-counts) .race-minimap-wrap { position:absolute; top:87px; width:54px; height:42px; }
+  .pickup-bar.circuit-counts > div { flex: 1; max-width: 162px; }
+  .pickup-bar.circuit-counts .race-pickups { font-size: 10px; }
+  .pickup-bar.circuit-counts strong { font-size: 12px; }
+  .circuit-report { font-size: 11px; }
+  .circuit-report th { font-size: 10px; }
+}
