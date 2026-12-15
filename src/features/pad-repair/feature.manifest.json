@@ -1,0 +1,8 @@
+{
+  "id": "pad-repair",
+  "owner": "pad-repair",
+  "label": "Health pad repair",
+  "hint": "Restore shield on health pads. Pickups always count.",
+  "group": "Pickups",
+  "defaultOn": true
+}
