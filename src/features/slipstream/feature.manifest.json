@@ -1,0 +1,8 @@
+{
+  "id": "slipstream",
+  "owner": "slipstream",
+  "label": "Slipstream",
+  "hint": "Ride behind a rival to gain speed and boost.",
+  "group": "Race",
+  "defaultOn": true
+}
