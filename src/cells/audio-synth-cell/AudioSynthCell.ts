@@ -1,4 +1,4 @@
-import { getCraftSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
+import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import { ChildKernel } from '../../kernel/ChildKernel';
 import manifest from './cell.manifest.json';
@@ -116,7 +116,7 @@ export class AudioSynthCell implements Cell {
     if (stage !== 'audioParameters') return;
     const snap = this.ctx.snapshots.current;
     const speedRatio = snap.ship.speed / PHYSICS_CONFIG.normalMaxSpeed;
-    const shieldRatio = snap.ship.shield / getCraftSpec(snap.craftId).shieldCapacity;
+    const shieldRatio = snap.ship.shield / raceSpec(snap).shieldCapacity;
 
     const stats = this.musicDirector.updateDynamics({
       phase: snap.phase,
