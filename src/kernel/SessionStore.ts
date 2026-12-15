@@ -13,6 +13,7 @@ export function createDefaultSaveData(): SaveData {
     unlockedCrafts: ['hex-mk1f'],
     callsign: 'ACE-01',
     leaderboard: [],
+    endlessRanks: [],
     bestLapSec: null,
     bestRaceSec: null,
     credits: 0,
@@ -41,6 +42,7 @@ export class SessionStore implements SessionService {
       slices: sanitizeSlices(next.slices),
       schemaVersion: 2,
       unlockedCrafts: unlocked,
+      endlessRanks: Array.isArray(next.endlessRanks) ? next.endlessRanks.slice(0, 8) : [],
       leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 32) : [],
       settings: {
         ...DEFAULT_AUDIO_SETTINGS,

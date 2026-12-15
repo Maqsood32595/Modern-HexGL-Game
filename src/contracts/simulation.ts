@@ -150,7 +150,16 @@ export interface AudioSettings {
   qualityTier: QualityTier;
 }
 
+export interface EndlessEntry {
+  readonly callsign: string;
+  readonly craftId: CraftId;
+  readonly speed: number;
+  readonly health: number;
+  readonly circuits: number;
+}
+
 export interface SaveData {
+  endlessRanks?: EndlessEntry[];
   slices?: import('../kernel/SliceSwitches').SlicePreferences;
   schemaVersion: number;
   selectedTrackId?: TrackId;
