@@ -49,10 +49,11 @@ export class AudioSynthCell implements Cell {
         if (paused) {
           this.sfxBank.updateEngine(false, 0, false);
           this.musicDirector.stop();
-          void this.audioCtx.suspend();
+          void this.setPlayback(this.audioCtx, false);
           this.ctx.events.emit('audio.stateChanged', { active: false });
         } else if (this.unlocked) {
-          void this.audioCtx.resume().then(() => {
+          void this.setPlayback(this.audioCtx, true).then(active => {
+            if (!active) return;
             this.musicDirector.start();
             this.syncVolumeAndState();
             this.ctx.events.emit('audio.stateChanged', { active: true });
@@ -75,6 +76,21 @@ export class AudioSynthCell implements Cell {
     );
   }
 
+  // Chrome may reject a pending resume if a reload closes the context first.
+  // Only the currently attached context can reactivate the music director.
+  private async setPlayback(audio: AudioContext, active: boolean): Promise<boolean> {
+    try {
+      if (active) await audio.resume();
+      else await audio.suspend();
+    } catch (error) {
+      if (this.audioCtx === audio && audio.state !== 'closed') {
+        this.ctx.events.emit('audio.unavailable', { reason: String(error) });
+      }
+      return false;
+    }
+    return active && this.audioCtx === audio && audio.state === 'running' && !this.ctx.pause.isPaused();
+  }
+
   private async unlockFromGesture(): Promise<void> {
     const AudioCtor =
       typeof window !== 'undefined'
@@ -92,9 +108,8 @@ export class AudioSynthCell implements Cell {
       this.sfxBank.attachMixer(this.mixer);
     }
 
-    if (this.audioCtx.state === 'suspended' && !this.ctx.pause.isPaused()) {
-      await this.audioCtx.resume();
-    }
+    if (this.ctx.pause.isPaused() || this.audioCtx.state === 'closed') return;
+    if (this.audioCtx.state === 'suspended' && !await this.setPlayback(this.audioCtx, true)) return;
 
     if (!this.unlocked) {
       this.unlocked = true;
