@@ -408,6 +408,8 @@ export class HudFlowCell implements Cell {
         if (to === 'COUNTDOWN') this.syncTelemetryDom();
       }),
       this.ctx.events.on('race.reset', () => {
+        this.root.querySelector('[data-testid="touch-brake"]')!.textContent =
+          this.ctx.snapshots.current.rules.drift ? 'DRIFT' : 'BRAKE';
         this.resetRun();
         this.toastEl.classList.add('hidden');
         if (this.ctx.snapshots.current.phase === 'MENU') this.syncMenuStats();
@@ -482,6 +484,10 @@ export class HudFlowCell implements Cell {
         if (chain >= 2) this.showToast(`BOOST CHAIN x${chain}`);
       }),
       this.ctx.events.on('track.repairPad', ({ shieldGain }) => {
+        if (!this.ctx.snapshots.current.rules.padRepair) {
+          this.showToast('HEALTH PICKUP');
+          return;
+        }
         this.showToast(shieldGain > 0 ? `SHIELD REPAIRED +${Math.round(shieldGain)}` : 'SHIELD FULL');
       }),
     );
