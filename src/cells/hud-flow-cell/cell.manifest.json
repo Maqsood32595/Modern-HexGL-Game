@@ -53,7 +53,7 @@
     "race.reset",
     "race.started",
     "phase.changed",
-    "ship.contact"
+    "traffic.hit"
   ],
   "children": [
     {

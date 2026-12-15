@@ -426,8 +426,8 @@ export class HudFlowCell implements Cell {
         if (this.ctx.snapshots.current.phase === 'MENU') this.syncMenuStats();
       }),
       this.ctx.events.on('countdown.tick', ({ label }) => { this.countdownEl.textContent = label; }),
-      this.ctx.events.on('ship.contact', () => {
-        if (this.ctx.snapshots.current.endless) this.showToast('CONTACT · NO DODGE');
+      this.ctx.events.on('traffic.hit', ({damage}) => {
+        this.showToast(damage > 0 ? 'CONTACT  −' + Math.ceil(damage) + ' SHIELD' : 'CONTACT · NO DODGE');
       }),
       this.ctx.events.on('race.started', ({ fullBoostGranted }) => this.showToast(fullBoostGranted ? 'GO! FULL BOOST ACTIVE' : 'GO!')),
       this.ctx.events.on('portal.ready', ({ supportsAds }) => {

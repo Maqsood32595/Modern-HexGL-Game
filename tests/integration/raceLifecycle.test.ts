@@ -6,7 +6,8 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     const { kernel, shipCell } = makeHeadlessKernel();
     await kernel.boot();
 
-    // Exercise the assisted passing envelope on the contact-free preset.
+    // Exercise the original pacing and assisted passing envelope independently.
+    kernel.commands.dispatch('app.setSlice', {id:'competitive-rivals',enabled:false});
     kernel.commands.dispatch('app.setSlice', {id:'ship-contact', enabled:false});
     let finishEvents = 0;
     const lapsSeen: number[] = [];
@@ -80,6 +81,9 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     for (let i = 0; i < 360; i++) kernel.stepSimulation();
     const { ship, rivals } = kernel.snapshots.current;
     ship.speed = 95;
+    // Match speed to stay in the wake during the drift instead of
+    // running into a stationary ship halfway through the measurement.
+    rivals[0]!.speed = ship.speed;
     rivals[0]!.lateralOffset = 0;
     kernel.stepSimulation();
     expect(ship.drafting).toBe(true);
