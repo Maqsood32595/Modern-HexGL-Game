@@ -32,6 +32,8 @@
     "leaderboard.updated"
   ],
   "subscribes": [
+    "slice.changed",
+    "endless.advanced",
     "application.ready",
     "pause.changed",
     "race.finished",

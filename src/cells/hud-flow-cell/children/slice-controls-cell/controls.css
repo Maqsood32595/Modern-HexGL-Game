@@ -1,12 +1,12 @@
 .glass-panel.options { width: min(94vw, 720px); display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .options .brand-title { margin: 0; }
-.options .tabs { display: flex; gap: 6px; }
-.options .tabs button {
+.tabs { display: flex; gap: 6px; }
+.tabs button {
   flex: 1; font: 700 16px var(--display); color: #c8d7f5; padding: 10px; letter-spacing: .06em;
   background: #13233c; border: 0; border-bottom: 2px solid transparent;
 }
-.options .tabs button[aria-pressed=true] { color: white; border-color: #ff794e; background: #203550; }
-.options .tabs button:disabled, .feature-row:has(:disabled) { opacity: .5; cursor: default; }
+.tabs button[aria-pressed=true] { color: white; border-color: #ff794e; background: #203550; }
+.tabs button:disabled, .feature-row:has(:disabled) { opacity: .5; cursor: default; }
 .options .general-settings, .options .feature-grid { overflow: auto; scrollbar-width: thin; touch-action: pan-y; }
 .options .general-settings { padding: 0 4px; }
 .options .setting-row { padding: 11px 0; font: 600 16px Barlow, sans-serif; }

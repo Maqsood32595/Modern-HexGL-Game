@@ -54,9 +54,15 @@ export const launchGrid = `
         <div class="personal">${glyph('timer')} BEST <b data-testid="menu-best-race">—</b></div>
       </div>
     </section>
+    <div class="modes">
     <button type="button" class="launch-race" data-testid="btn-race-now">
       <span>START RACE</span>${glyph('start')}
     </button>
+    <button type="button" class="launch-race loop" data-testid="btn-endless" title="Solo • All four tracks • Collect speed and health pads forever">
+      <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M16 8C11 1 9 2 7 2A6 6 0 0 0 7 14C11 14 13 11 16 8S21 2 25 2A6 6 0 1 1 25 14C21 14 19 11 16 8Z"/></svg>
+      ENDLESS
+    </button>
+    </div>
     <button type="button" class="btn-secondary hidden" data-testid="btn-menu-full-boost">WATCH AD FOR FULL BOOST</button>
     <div class="secondary">
       <button type="button" data-testid="btn-open-garage">${glyph('hangar')} GARAGE</button>
