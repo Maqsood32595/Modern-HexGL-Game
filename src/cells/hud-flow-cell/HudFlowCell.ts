@@ -101,7 +101,7 @@ export class HudFlowCell implements Cell {
         </div>
         <div class="pickup-bar hidden" data-testid="dodge-bar">
           <div class="speed-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 2 21l10-5 10 5z"/></svg>
-            <span>DODGED</span><b data-testid="dodged-count">0</b></div>
+            <span data-testid="dodge-label">DODGED</span><b data-testid="dodged-count">0</b></div>
           <div class="best-count" data-testid="dodge-best"></div>
         </div>
         <div class="pickup-bar" data-testid="pickup-bar">
@@ -426,8 +426,10 @@ export class HudFlowCell implements Cell {
         if (this.ctx.snapshots.current.phase === 'MENU') this.syncMenuStats();
       }),
       this.ctx.events.on('countdown.tick', ({ label }) => { this.countdownEl.textContent = label; }),
-      this.ctx.events.on('traffic.hit', ({damage}) => {
-        this.showToast(damage > 0 ? 'CONTACT  −' + Math.ceil(damage) + ' SHIELD' : 'CONTACT · NO DODGE');
+      this.ctx.events.on('traffic.hit', ({damage,lostPoints}) => {
+        const points = lostPoints ? '−' + lostPoints + ' POINT' : 'NO POINT';
+        const shield = damage > 0 ? ' · −' + Math.ceil(damage) + ' SHIELD' : '';
+        this.showToast('HIT  ' + points + shield);
       }),
       this.ctx.events.on('race.started', ({ fullBoostGranted }) => this.showToast(fullBoostGranted ? 'GO! FULL BOOST ACTIVE' : 'GO!')),
       this.ctx.events.on('portal.ready', ({ supportsAds }) => {
@@ -533,6 +535,8 @@ export class HudFlowCell implements Cell {
     const save = this.ctx.session.getSaveData();
     this.root.querySelector('[data-testid="btn-endless"]')!.classList.toggle('hidden', !sliceEnabled(save.slices, 'endless'));
     const dodge = sliceEnabled(save.slices, 'dodge-traffic');
+    this.root.querySelector('[data-testid="dodge-label"]')!.textContent =
+      sliceEnabled(save.slices,'dodge-penalty') ? 'SCORE' : 'DODGED';
     this.root.querySelector('[data-testid="rank-endless"]')!.textContent = dodge ? 'DODGES' : 'ENDLESS';
     this.root.querySelector('[data-testid="endless-title"]')!.textContent = dodge ? 'DODGE' : 'ENDLESS';
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
@@ -603,7 +607,7 @@ export class HudFlowCell implements Cell {
     this.pickupBar.classList.toggle('hidden', dodge || !sliceEnabled(save.slices,'pickupHud'));
     this.dodgeBar.classList.toggle('hidden', !dodge);
     if (dodge) {
-      if (this.dodgeCount.textContent !== String(snap.dodges)) this.dodgeCount.textContent = String(snap.dodges);
+      if (this.dodgeCount.textContent !== String(snap.dodgeScore)) this.dodgeCount.textContent = String(snap.dodgeScore);
       const high = sliceEnabled(save.slices,'endlessRanks') ? 'BEST ' + (save.dodgeRanks?.[0]?.dodges ?? 0) : '';
       this.dodgeBest.classList.toggle('hidden', !high);
       if (this.dodgeBest.textContent !== high) this.dodgeBest.textContent = high;

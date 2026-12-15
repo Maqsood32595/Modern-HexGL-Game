@@ -123,6 +123,8 @@ export async function featureChecks(browser, url, test) {
     await features();
     await byId('feature-filter').selectOption('Endless');
     await click('opt-dodge-traffic');
+    const penalty = available('dodge-penalty');
+    if (penalty) await expect(byId('opt-dodge-penalty')).toBeChecked();
     if (available('dodge-damage')) await expect(byId('opt-dodge-damage')).toBeChecked();
     await click('btn-close-settings');
     await expect(byId('endless-title')).toHaveText('DODGE');
@@ -132,13 +134,16 @@ export async function featureChecks(browser, url, test) {
     await expect(byId('dodge-bar')).toBeVisible();
     await expect(byId('dodged-count')).toHaveText(/^[1-9]\d*$/,{timeout:30000});
     await click('btn-pause');
-    const score = await byId('dodged-count').textContent();
-    await expect(byId('dodge-best')).toHaveText('BEST ' + score);
+    const score = Number(await byId('dodged-count').textContent());
+    const best = Number((await byId('dodge-best').textContent()).replace('BEST ',''));
+    expect(best).toBeGreaterThanOrEqual(score);
+    expect(best).toBeGreaterThan(0);
+    await expect(byId('dodge-label')).toHaveText(penalty ? 'SCORE' : 'DODGED');
     await click('btn-pause-menu');
     await page.reload();
     await click('btn-open-leaderboard');
     await click('rank-endless');
-    await expect(page.locator('.dodge-entry .lb-time')).toHaveText(score+' DODGED');
+    await expect(page.locator('.dodge-entry .lb-time')).toHaveText(best+(penalty ? ' PTS' : ' DODGED'));
     await click('btn-close-leaderboard');
     await features();
     await click('opt-dodge-traffic');

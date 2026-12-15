@@ -48,8 +48,15 @@ it('maintains a single live record across all circuits, including zero shield an
     const snap = kernel.snapshots.current;
     snap.rules.shipContact = false;
     snap.ship.shield = 0;
-    let passes = 0;
-    kernel.events.on('traffic.dodged', msg => { expect(msg.count).toBe(++passes); });
+    let passes = 0, score = 0, best = 0;
+    kernel.events.on('traffic.hit', ({lostPoints}) => {
+      expect(lostPoints).toBe(Math.min(score,snap.rules.dodgePenalty));
+      score -= lostPoints;
+    });
+    kernel.events.on('traffic.dodged', msg => {
+      expect(msg.count).toBe(++passes);
+      best = Math.max(best,++score);
+    });
     const seen = new Set<number>();
     for (let i=0; i<22000 && snap.lap<=4; i++) {
       const s = snap.ship;
@@ -67,7 +74,8 @@ it('maintains a single live record across all circuits, including zero shield an
     expect(snap.lap).toBe(5);
     expect(snap.phase).toBe('RACING');
     expect(passes).toBeGreaterThan(10);
-    expect(kernel.session.getSaveData().dodgeRanks).toEqual([expect.objectContaining({dodges:passes,circuits:4})]);
+    expect(snap.dodgeScore).toBe(score);
+    expect(kernel.session.getSaveData().dodgeRanks).toEqual([expect.objectContaining({dodges:best,circuits:4})]);
     expect(kernel.session.getSaveData().endlessRanks).toEqual([]);
   }, true);
 },15000);

@@ -23,7 +23,7 @@ export interface GameEvents {
   'garage.model': { craftId: CraftId; ready: boolean };
   'application.ready': { timestamp: number };
   'ship.contact': { offset: number; distance: number; side: -1 | 1; impulse: number };
-  'traffic.hit': { damage: number };
+  'traffic.hit': { damage: number; lostPoints: number };
   'traffic.dodged': { count: number };
   'endless.advanced': { trackId: TrackId; completed: number };
   'pickup.paid': { amount: number; source: string };
