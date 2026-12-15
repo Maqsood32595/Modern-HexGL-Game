@@ -28,6 +28,7 @@ export class TrackPhysicsCell implements Cell {
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
   private readonly triggerPadsChild = new TriggerPadsChildCell();
+  private readonly pickupCounter = new PickupCounterCell();
   private readonly loop = new EndlessLoopCell();
   private readonly director = new RaceDirectorCell();
   private readonly rivalsChild = new DifficultyRivalsChildCell();
@@ -39,7 +40,7 @@ export class TrackPhysicsCell implements Cell {
     this.childKernel.register(this.director);
     this.childKernel.register(new EndlessRankingsCell());
     this.childKernel.register(this.loop);
-    this.childKernel.register(new PickupCounterCell());
+    this.childKernel.register(this.pickupCounter);
     this.childKernel.createAll();
     this.loadTrackGeometry('cityscape-reborn', false);
   }
@@ -206,6 +207,8 @@ export class TrackPhysicsCell implements Cell {
     if (out.boostPadsHit.length > 0 || out.repairPadsHit.length > 0) {
       this.triggerPadsChild.handlePadsHit(out.boostPadsHit, out.repairPadsHit, snap);
     }
+
+    this.pickupCounter.recordPassed(snap,this.boostPads,this.repairPads);
 
     if (out.checkpointHit !== null) {
       this.ctx.events.emit('track.checkpoint', {

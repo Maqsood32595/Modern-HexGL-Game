@@ -193,6 +193,9 @@ export interface PickupCounts {
   health: number;
   totalSpeed: number;
   totalHealth: number;
+  missedSpeed: number;
+  missedHealth: number;
+  readonly completedLaps: {speed:number; health:number}[];
 }
 
 export interface RaceSnapshot {
