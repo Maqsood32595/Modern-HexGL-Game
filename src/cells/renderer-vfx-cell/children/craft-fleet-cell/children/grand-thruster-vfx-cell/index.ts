@@ -55,24 +55,6 @@ export class GrandThrusterVfxCell implements SubCell {
     if (!enabled) this.particles.reset();
   }
 
-  emitSparks(x: number, y: number, z: number, count = 16): void {
-    if (!this.particles.points.visible) return;
-    for (let i = 0; i < count; i++) {
-      this.particles.emit(
-        x,
-        y,
-        z,
-        (Math.random() - 0.5) * 18,
-        3 + Math.random() * 10,
-        (Math.random() - 0.5) * 18,
-        1.0,
-        0.65,
-        0.12,
-        0.42,
-      );
-    }
-  }
-
   emitRepairFlash(x: number, y: number, z: number): void {
     if (!this.particles.points.visible) return;
     for (let i = 0; i < 16; i++) {

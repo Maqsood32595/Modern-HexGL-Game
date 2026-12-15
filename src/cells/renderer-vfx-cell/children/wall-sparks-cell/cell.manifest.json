@@ -1,0 +1,25 @@
+{
+  "id": "wall-sparks-cell",
+  "level": "child",
+  "parentCell": "renderer-vfx-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "railContactSparks"
+  ],
+  "requires": [
+    "session",
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [
+    "renderer.wallSparks"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "collision.started",
+    "endless.advanced"
+  ]
+}
