@@ -1,3 +1,4 @@
+import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import * as T from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
 import { CRAFT_CATALOG, getCraftSpec } from '../../../../config/gameConfig';
@@ -27,6 +28,9 @@ export class ShowroomCell implements SubCell {
   private viewport = {left: 0, top: 0, width: 0, height: 0};
   private gpu?: WebGPURenderer;
   private disposed = false;
+  private gpuPending = false;
+  private still = false;
+  private animate = true;
 
   get active(): boolean { return this.id !== null; }
 
@@ -45,6 +49,10 @@ export class ShowroomCell implements SubCell {
         this.yaw += input.yaw ?? 0;
         this.pitch = T.MathUtils.clamp(this.pitch + (input.pitch ?? 0), .04, 1.28);
         this.zoom = T.MathUtils.clamp(this.zoom * (input.zoom ?? 1), .72, 1.82);
+      }),
+      ctx.events.on('slice.changed', () => {
+        if (!sliceEnabled(ctx.session.getSaveData().slices, 'webgpu')) this.releaseGpu();
+        if (this.id) this.select(this.id);
       }),
       ctx.events.on('phase.changed', ({to}) => {
         if (to !== 'MENU' && this.active) this.select(null);
@@ -70,13 +78,22 @@ export class ShowroomCell implements SubCell {
       delete this.ctx.rootElement.dataset.garageRenderer;
       return;
     }
+    const prefs = this.ctx.session.getSaveData().slices;
+    this.still = !sliceEnabled(prefs, 'garage3d');
+    this.animate = sliceEnabled(prefs, 'autoRotate');
+    if (this.still) {
+      this.ctx.rootElement.dataset.garageRenderer = 'static';
+      this.ctx.rootElement.dataset.garageModel = id;
+      this.ctx.events.emit('garage.model', {craftId: id, ready: true});
+      return;
+    }
     if (!this.stage) {
       this.stage = buildStage();
       this.scene.background = new T.Color(0x071126);
       this.scene.fog = new T.Fog(0x06142c, 15.5, 30);
       this.scene.add(this.stage.group,this.turntable,...this.parked);
-      if (new URLSearchParams(location.search).get('hangar') === 'webgpu') void this.tryWebGpu();
     }
+    if (sliceEnabled(prefs, 'webgpu') && !this.gpu && !this.gpuPending) void this.tryWebGpu();
     this.resetView();
     const index = CRAFT_CATALOG.findIndex(c => c.id === id);
     const ds = this.ctx.rootElement.dataset;
@@ -86,7 +103,7 @@ export class ShowroomCell implements SubCell {
       if (model && this.stage) {
         this.turntable.add(model);
         const { offsets, y, z } = engineLayout(id);
-        for (const x of offsets) {
+        for (const x of sliceEnabled(prefs, 'engineGlow') ? offsets : []) {
           const glow = new T.Sprite(this.stage.engineGlow);
           glow.position.set(x, y, z - .1);
           glow.scale.setScalar(offsets.length === 1 ? 1.22 : .92);
@@ -98,6 +115,7 @@ export class ShowroomCell implements SubCell {
     });
     this.parked.forEach((slot,i) => {
       slot.clear();
+      if (!sliceEnabled(prefs, 'parkedFleet')) return;
       const side = i ? 1 : -1;
       slot.position.set(5.5*side,-.19,-6.7);
       slot.rotation.y = -side*.5;
@@ -112,6 +130,7 @@ export class ShowroomCell implements SubCell {
   // unavailable, the adapter fails to initialize or the device is lost.
   private async tryWebGpu(): Promise<void> {
     if (!navigator.gpu) return;
+    this.gpuPending = true;
     let candidate: WebGPURenderer | undefined;
     try {
       const { WebGPURenderer } = await import('three/webgpu');
@@ -120,7 +139,7 @@ export class ShowroomCell implements SubCell {
       gpu.toneMapping = T.ACESFilmicToneMapping;
       gpu.toneMappingExposure = 1.08;
       await gpu.init();
-      if (this.disposed || !(gpu.backend as {isWebGPUBackend?: boolean}).isWebGPUBackend) {
+      if (this.disposed || !sliceEnabled(this.ctx.session.getSaveData().slices, 'webgpu') || !(gpu.backend as {isWebGPUBackend?: boolean}).isWebGPUBackend) {
         gpu.dispose();
         return;
       }
@@ -131,17 +150,23 @@ export class ShowroomCell implements SubCell {
       gpu.onDeviceLost = () => this.releaseGpu();
     } catch {
       candidate?.dispose();
+    } finally {
+      this.gpuPending = false;
     }
   }
 
   private releaseGpu(): void {
     const gpu = this.gpu;
     this.gpu = undefined;
-    gpu?.domElement.remove();
-    gpu?.dispose();
+    if (gpu) {
+      gpu.onDeviceLost = () => {};
+      gpu.domElement.remove();
+      gpu.dispose();
+    }
   }
 
   render(renderer:T.WebGLRenderer, env:T.Texture|null, panorama:T.Texture|null, dt:number): void {
+    if (this.still) return;
     const {width:w, height:h} = renderer.domElement.getBoundingClientRect();
     const v = this.viewport;
     if (!this.stage || !w || !h || !v.width || !v.height) return;
@@ -152,7 +177,7 @@ export class ShowroomCell implements SubCell {
     camera.setViewOffset(w,h,w/2-v.left-v.width/2,h/2-v.top-v.height*.47,w,h);
     camera.position.set(0,distance*Math.sin(this.pitch),distance*Math.cos(this.pitch));
     camera.lookAt(0,0,0);
-    const reduced = this.ctx.session.getSaveData().settings.reducedMotion;
+    const reduced = !this.animate || this.ctx.session.getSaveData().settings.reducedMotion;
     if (!reduced) this.time += dt;
     if (!reduced && this.idle) this.yaw += dt*.115;
     this.stage.shadow.rotation.y = this.turntable.rotation.y = this.yaw;

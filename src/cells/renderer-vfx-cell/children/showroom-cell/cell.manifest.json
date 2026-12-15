@@ -25,6 +25,7 @@
     "garage.preview",
     "garage.viewport",
     "garage.orbit",
+    "slice.changed",
     "phase.changed"
   ]
 }
