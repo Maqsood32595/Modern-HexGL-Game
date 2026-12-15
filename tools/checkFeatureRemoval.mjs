@@ -35,8 +35,10 @@ try {
   run('node_modules/vite/bin/vite.js','build','--logLevel','error');
   console.log('Removal verified for',omitted.length,'features');
 } finally {
-  if (dirname(realpathSync(dir)) !== local || !basename(resolve(dir)).startsWith('remove-check-')) {
-    throw Error('Unexpected temporary path');
+  if (dirname(realpathSync(dir)) === local && basename(resolve(dir)).startsWith('remove-check-')) {
+    rmSync(dir,{recursive:true,force:true,maxRetries:3});
+  } else {
+    console.error('Unexpected temporary path, leaving it untouched');
+    process.exitCode = 1;
   }
-  rmSync(dir,{recursive:true,force:true,maxRetries:3});
 }

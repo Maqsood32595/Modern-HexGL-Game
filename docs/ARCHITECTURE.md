@@ -20,9 +20,13 @@ The game uses the manifest and feature isolation approach of [Maqsood32595/fract
 
 Each entry under `slices` in the root manifest names a registered owner, default, UI copy and optional prerequisite. Validation checks ownership and dependency cycles. The typed `app.setSlice` command only accepts menu changes. Dependencies preserve suspended preferences, and `slice.changed` triggers a save. The runtime switches control optional behavior inside cells. The core simulation and save services remain mounted.
 
+The [feature host](../src/kernel/FeatureHost.ts) discovers optional folders through Vite globs. Each manifest declares the Settings group, label, default, optional Setup B preference and optional prerequisite. A menu change disposes existing feature instances and subscriptions and builds the selected set again. Only the active setup supplies race rules. On each physics tick, features can prepare pilot plans before track progression and resolve contact afterward. Frame callbacks only draw effects and update the HUD.
+
+The three labels Easy, Medium and Hard retain the stored IDs `normal`, `hard` and `expert`. Competitive pilots set bounded acceleration, lane and speed targets. Physical interaction separates the hulls and applies a relative-speed penalty. Traffic counts a clean pass once the player is six metres ahead. A touched ship is ineligible for a point even when physical nudges are off. The damage switch sets the loss scale independently. The live Dodge row and pickup row use separate tables.
+
 The pickup counter listens to real pad events and deduplicates by pad ID until the lap changes. The Endless loop cell carries the current and previous distance across the line into the next spline. The track cell emits one `track.ready` to rebuild the scene and map. No new race starts at a crossing. The rankings cell updates the current attempt on pickup or circuit change. The portal writes snapshots in order. The leaderboard compares speed pickups first, then health. Normal races display lap counts with a denominator, while Endless displays cumulative counts.
 
-The wall sparks renderer uses a pool of 192 instanced quads. The circuit frame places particles on the rail that was struck. Their world velocities inherit forward motion, point away from that wall and fall under gravity. A shader projects the streaks relative to the moving camera and fades the embers as they cool. A track change clears the pool.
+The wall sparks renderer uses a pool of 192 instanced quads. The circuit frame places particles on the rail that was struck. Their world velocities inherit forward motion, point away from that wall and fall under gravity. A shader projects the streaks relative to the moving camera and fades the embers as they cool. Ship impacts use the same pool with a separate switch and place the burst at the midpoint of the colliding hulls. A track change clears the pool.
 
 ## PIET
 
