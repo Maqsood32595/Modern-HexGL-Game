@@ -53,13 +53,16 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
     const save = this.ctx.session.getSaveData();
     if (endless && this.ctx.snapshots.current.rules.dodgeMode) {
       const rows = save.dodgeRanks ?? [];
-      listEl.innerHTML = '<div class="lb-guide">Clean passes in Endless. Touching a ship costs that pass.</div>' +
+      const scoring = this.ctx.snapshots.current.rules.dodgePenalty > 0;
+      const guide = scoring ? 'Best score per run. Clean pass +1 · Hit −1 · No point for a ship you hit.' :
+        'Clean passes in Endless. Touching a ship costs that pass.';
+      listEl.innerHTML = '<div class="lb-guide">' + guide + '</div>' +
         (rows.length ? rows.map((r,i) => `
           <div class="lb-row dodge-entry">
             <span class="lb-rank">#${i+1}</span>
             <span class="lb-pilot">${r.callsign.replace(/[^A-Z0-9 _-]/gi,'')}</span>
             <span class="lb-meta">${r.circuits} laps</span>
-            <span class="lb-time">${r.dodges} DODGED</span>
+            <span class="lb-time">${r.dodges} ${scoring ? 'PTS' : 'DODGED'}</span>
           </div>`).join('') : '<div class="lb-empty">Pass your first traffic ship without touching it.</div>');
       return;
     }

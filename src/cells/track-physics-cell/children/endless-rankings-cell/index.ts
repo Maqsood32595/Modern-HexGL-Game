@@ -16,9 +16,12 @@ export class EndlessRankingsCell implements SubCell {
       const save = session.getSaveData();
       if (!snap.endless || !sliceEnabled(save.slices, 'endlessRanks')) return;
       if (snap.rules.dodgeMode) {
-        if (!snap.dodges) return;
+        // Store the peak in the existing save field so old records survive.
+        // Recovering points or crossing a line cannot lower a run's best.
+        const peak = Math.max(snap.dodgeScore, liveDodge?.dodges ?? 0);
+        if (!peak || (peak === liveDodge?.dodges && snap.lap - 1 === liveDodge.circuits)) return;
         const next: DodgeEntry = {
-          callsign: save.callsign ?? 'ACE-01', craftId: snap.craftId, dodges: snap.dodges, circuits: snap.lap - 1,
+          callsign: save.callsign ?? 'ACE-01', craftId: snap.craftId, dodges: peak, circuits: snap.lap - 1,
         };
         const rows = (save.dodgeRanks ?? []).filter(row => row !== liveDodge);
         rows.push(next);

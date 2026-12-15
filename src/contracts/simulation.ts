@@ -199,7 +199,9 @@ export interface RaceSnapshot {
   readonly pickups: PickupCounts;
   rules: import('./feature').RaceRules;
   pickupCoins: number;
+  /** Clean passes in the current run, independent of collision penalties. */
   dodges: number;
+  dodgeScore: number;
   endless: boolean;
   tierBonuses: boolean;
   phase: GamePhase;

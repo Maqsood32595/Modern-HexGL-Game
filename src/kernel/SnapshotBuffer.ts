@@ -50,6 +50,7 @@ export class SnapshotBuffer implements SnapshotService {
     rules: baseRules(),
     pickupCoins: 0,
     dodges: 0,
+    dodgeScore: 0,
     tierBonuses: true,
     endless: false,
     pickups: { speedPads: 0, healthPads: 0, speed: 0, health: 0, totalSpeed: 0, totalHealth: 0 },
@@ -145,6 +146,7 @@ export class SnapshotBuffer implements SnapshotService {
     c.creditsEarned = 0;
     c.pickupCoins = 0;
     c.dodges = 0;
+    c.dodgeScore = 0;
     c.score = 0;
     c.nearMissCount = 0;
     c.boostChain = 0;

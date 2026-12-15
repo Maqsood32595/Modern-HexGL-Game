@@ -19,7 +19,8 @@ export default {
           const r = rivals[i]!;
           r.distance += r.speed * dt;
           r.bank *= 1 - Math.min(1, 6*dt);
-          // A touch voids this pass even with physical bumps disabled.
+          // The first contact settles this ship permanently, even at zero
+          // score or with physical bumps disabled. Never credit it on exit.
           if (!touched.has(r) && touching(snap,r)) {
             touched.add(r);
             const closing = Math.abs(ship.speed-r.speed);
@@ -29,10 +30,15 @@ export default {
               ship.shield -= damage;
               emit('shield.changed',{shield:ship.shield,delta:-damage});
             }
-            emit('traffic.hit',{damage});
+            const lostPoints = Math.min(snap.dodgeScore, snap.rules.dodgePenalty);
+            snap.dodgeScore -= lostPoints;
+            emit('traffic.hit',{damage,lostPoints});
           }
           if (ship.distance - r.distance > 6) {
-            if (!touched.has(r)) emit('traffic.dodged', {count: ++snap.dodges});
+            if (!touched.has(r)) {
+              snap.dodgeScore++;
+              emit('traffic.dodged', {count: ++snap.dodges});
+            }
             rivals.splice(i,1);
           } else if (r.distance >= snap.trackLength) {
             rivals.splice(i,1);
