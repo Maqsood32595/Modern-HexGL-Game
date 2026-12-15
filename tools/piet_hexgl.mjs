@@ -9,6 +9,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { portalChecks } from '../tests/piet/browser/portals.mjs';
 import { featureChecks } from '../tests/piet/browser/features.mjs';
 import { memoryTwin } from './pietMemory.mjs';
 import { chromium } from '@playwright/test';
@@ -225,6 +226,8 @@ async function runPiet() {
 
     gate('Gate 6: Feature switches, saved purchases and continuous play');
     await featureChecks(browser, baseUrl, t);
+    gate('Gate 7: Portal ZIP contents and offline SDK contract');
+    await portalChecks(browser,twin,t);
   } finally {
     await browser?.close();
     twin.dispose();

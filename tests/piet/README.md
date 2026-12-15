@@ -4,6 +4,9 @@ Run `npm run test:piet` from the repository root. The suite boots an isolated ke
 
 - [Circuit replays](../integration/piet.test.ts) cover every combination of circuit, ship and class twice, plus 1,000 interrupted starts.
 - [Garage](../integration/garage.test.ts) and [race lifecycle](../integration/raceLifecycle.test.ts) check coin and shield rules, the shared starter grid and subsequent races.
+- [Circuit pickup accounting](circuitCounts.test.ts) checks all four circuits, timing, duplicate hits, last-edge pickup and restart. Chrome compares lap splits and race totals with the saved payout on Medium.
+- [Challenge economy](../../src/features/earned-coins/piet.test.ts) drives three difficulty tiers, including contact with damage off, streaks, collection tolerances and persistence. [Coin geometry](../../src/features/coin-detail/piet.test.ts) decodes the compressed model in memory and verifies disposal after a setup change.
+- [Portal ZIPs](browser/portals.mjs) are built in memory and loaded in isolated Chrome contexts. Local responses replace the Bridge script. These checks cover startup, gameplay messages and the absence of ads on Basic Launch. Live SDK behavior requires a portal test.
 - [Continuous collection](endless.test.ts) drives two full tours starting from each of four circuits, checks the real pad sweeps, full shields, duplicate events, zero shield, ranking order and menu recovery.
 - [Switch isolation](switches.test.ts) tests each switch, its saved values, suspended dependencies, rule changes and malformed rankings.
 - [Rail contact](railContact.test.ts) checks emission from each wall, direction, bounded pool reuse, expiry and disabling the effect.

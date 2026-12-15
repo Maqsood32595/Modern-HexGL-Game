@@ -108,6 +108,8 @@ Setup A starts with finish rewards only. A perfect three-lap win pays 39, 54 or 
 | `slice/playstyle-support` | Shared pickup geometry and PIET fixtures |
 | `slice/dodge-scoring` | Current score, best per run, collision feedback and rankings |
 | `slice/race-interactions` | Rival plans, collision effects and separate rankings |
+| `slice/circuit-counts` | Pad boundaries, completed laps and missed pickups |
+| `slice/portal-budgets` | Packaging, distribution budgets and ZIP tests |
 | `slice/piet-playstyles` | Switch, browser and removal checks |
 | `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
 
@@ -119,6 +121,15 @@ For permanent removal, delete only the selected folder under `src/features` on a
 
 [Architecture and source history](docs/ARCHITECTURE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+## Portal test builds
+
+Run `npm run package:portals` to build and measure the game, then generate two local ZIPs. The build checks the root entry, allowed filenames, a 1,500 file ceiling, a 5 MB compressed transfer budget and a 20 MB unpacked project budget. The game, model and font notices ship inside each archive.
+
+- `.local/hexgl-evolution-crazygames-basic.zip` uses the [CrazyGames Basic Launch](https://docs.crazygames.com/resources/basic-launch-metrics/) path with no ads or SDK script. Its full unpacked size is checked against the [mobile homepage size target](https://docs.crazygames.com/requirements/technical/).
+- `.local/hexgl-evolution-playgama.zip` loads the [Playgama Bridge](https://github.com/Playgama/bridge) CDN script before startup and includes a configuration for both orientations. See the [Playgama requirements](https://wiki.playgama.com/playgama/game-requirements/technical-requirements).
+
+The ZIP checks run offline with a local Bridge substitute. Before publishing, verify the portal configuration, cloud storage, ads, pause and audio on the actual platform and review the redistribution terms for the supplied assets. Packaging does not submit anything.
+
 ## Verification
 
 | Command | Coverage |
@@ -129,6 +140,7 @@ For permanent removal, delete only the selected folder under `src/features` on a
 | `npm run test:piet:ram` | Headless 120 Hz simulations, including 120 race replays, 32 Endless transitions and 1,000 interrupted launches |
 | `npm run test:piet` | RAM tests plus isolated Chrome checks against an in-memory production bundle |
 | `npm run build` then `npm run test:e2e` | Chrome gameplay, touch, settings, crash recovery and 30 restart cycles |
+| `npm run package:portals` | Generate and inspect both ZIP files |
 | `npm run budget` | Compressed transfer sizes for the existing production build |
 | `npm run benchmark` | Two six-second 1280×720 Chrome samples at High and Low |
 

@@ -18,7 +18,8 @@
     "test:piet:ram": "vitest run --no-cache --no-isolate --maxWorkers=2 tests/integration tests/piet src/features",
     "benchmark": "node tools/benchmark.mjs",
     "play": "vite --host 127.0.0.1 --open",
-    "test:removal": "node tools/checkFeatureRemoval.mjs"
+    "test:removal": "node tools/checkFeatureRemoval.mjs",
+    "package:portals": "npm run build && npm run budget && node tools/packagePortals.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -31,6 +32,7 @@
     "@types/node": "^22.10.0",
     "@types/three": "^0.172.0",
     "eslint": "^9.18.0",
+    "fflate": "^0.8.4",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0",
     "vite": "^6.1.0",

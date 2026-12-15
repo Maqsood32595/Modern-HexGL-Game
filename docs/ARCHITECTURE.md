@@ -24,9 +24,20 @@ The [feature host](../src/kernel/FeatureHost.ts) discovers optional folders thro
 
 The three labels Easy, Medium and Hard retain the stored IDs `normal`, `hard` and `expert`. Competitive pilots set bounded acceleration, lane and speed targets. Physical interaction separates the hulls and applies a relative-speed penalty. Traffic counts a clean pass once the player is six metres ahead. A touched ship is ineligible for a point even when physical nudges are off. The first hit marks the traffic object for its entire lifetime. The score penalty deducts one point down to zero, independently of shield damage. The raw clean-pass count and live score are separate. The saved `dodges` field keeps the peak score for each attempt, preserving old records. The live Dodge row and pickup row use separate tables.
 
-The pickup counter listens to real pad events and deduplicates by pad ID until the lap changes. The Endless loop cell carries the current and previous distance across the line into the next spline. The track cell emits one `track.ready` to rebuild the scene and map. No new race starts at a crossing. The rankings cell updates the current attempt on pickup or circuit change. The portal writes snapshots in order. The leaderboard compares speed pickups first, then health. Normal races display lap counts with a denominator, while Endless displays cumulative counts.
+The pickup counter listens to real pad events and deduplicates by pad ID until the lap changes. The Endless loop cell carries the current and previous distance across the line into the next spline. The track cell emits one `track.ready` to select the scene and refresh the map. Smooth scene changes caches one spline and scene per track and prepares the next circuits during the countdown. A quality change invalidates the old scene set. Returning to the menu releases inactive scenes. Distance is rebased for interpolation at the line and the chase camera retains its field of view. The optional transfer tunnel builds one indexed mesh along the banked track at each crossing. No new race starts at a crossing. The rankings cell updates the current attempt on pickup or circuit change. The portal writes snapshots in order. The leaderboard compares speed pickups first, then health. Normal races display lap counts with a denominator, while Endless displays cumulative counts.
 
 The wall sparks renderer uses a pool of 192 instanced quads. The circuit frame places particles on the rail that was struck. Their world velocities inherit forward motion, point away from that wall and fall under gravity. A shader projects the streaks relative to the moving camera and fades the embers as they cool. Ship impacts use the same pool with a separate switch and place the burst at the midpoint of the colliding hulls. A track change clears the pool.
+
+## Pickup models and progression
+
+Rebuild the original coin with the following commands from the project root. The optimizer is a development tool. The game uses the same Meshopt decoder as the ships.
+
+```sh
+node src/features/coin-detail/build.mjs
+npx --yes @gltf-transform/cli@4.5.1 meshopt .local/coin.gltf src/features/coin-detail/coin.glb
+```
+
+The reward slice creates one instanced batch for its trails. The detail slice can replace its mesh data and material once the GLB is decoded. The original geometry stays available on failure. Changes to visuals never award coins. The Challenge economy switch supplies the optional per-difficulty rates used by the track, pad, streak and trail logic. If that folder is absent the original payouts apply.
 
 ## PIET
 
