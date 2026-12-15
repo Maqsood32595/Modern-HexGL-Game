@@ -1,4 +1,4 @@
-import { getCraftSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
+import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { GamePhase, QualityTier } from '../../contracts/simulation';
@@ -514,7 +514,7 @@ export class HudFlowCell implements Cell {
       this.root.querySelector('[data-testid="boost-pct"]')!.textContent = `${boostPct}%`;
     }
 
-    const shieldPct = Math.round(100 * snap.ship.shield / getCraftSpec(snap.craftId).shieldCapacity);
+    const shieldPct = Math.round(100 * snap.ship.shield / raceSpec(snap).shieldCapacity);
     if (shieldPct !== this.lastRenderedShield) {
       this.lastRenderedShield = shieldPct;
       this.shieldBarEl.style.width = `${shieldPct}%`;
