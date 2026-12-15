@@ -1,0 +1,10 @@
+{
+  "id": "gold-tokens",
+  "owner": "gold-tokens",
+  "label": "Flying coins",
+  "hint": "Collect gold trails between pads. Each coin goes straight to your garage.",
+  "group": "Rewards",
+  "defaultOn": false,
+  "setupB": true,
+  "requires": "coinProgression"
+}
