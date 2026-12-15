@@ -1,0 +1,23 @@
+{
+  "id": "endless-loop-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "endlessCircuitOrder",
+    "endlessCrossings"
+  ],
+  "requires": [
+    "session",
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [],
+  "publishes": [
+    "endless.advanced"
+  ],
+  "subscribes": []
+}

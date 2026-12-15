@@ -18,6 +18,7 @@
     "dependencyValidation": true
   },
   "slices": {
+    "endless": {"owner":"endless-loop-cell","defaultOn":true,"label":"Endless mode","hint":"Collect pads solo across all circuits with no game over."},
     "pickupHud": {"owner":"pickup-counter-cell","defaultOn":true,"label":"Pickup counters","hint":"Show speed and health pads hit on each lap."},
     "garage3d": {"owner":"showroom-cell","defaultOn":true,"label":"3D garage","hint":"Rotate and zoom the ship. Switch off for still previews."},
     "autoRotate": {"owner":"showroom-cell","defaultOn":true,"label":"Idle animation","hint":"Rotate and hover until you move the camera.","requires":"garage3d"},

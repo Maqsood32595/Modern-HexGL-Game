@@ -1,3 +1,4 @@
+import { EndlessLoopCell } from './children/endless-loop-cell';
 import { PickupCounterCell } from './children/pickup-counter-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, raceSpec } from '../../config/gameConfig';
@@ -26,6 +27,7 @@ export class TrackPhysicsCell implements Cell {
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
   private readonly triggerPadsChild = new TriggerPadsChildCell();
+  private readonly loop = new EndlessLoopCell();
   private readonly director = new RaceDirectorCell();
   private readonly rivalsChild = new DifficultyRivalsChildCell();
 
@@ -34,6 +36,7 @@ export class TrackPhysicsCell implements Cell {
     this.childKernel.register(this.triggerPadsChild);
     this.childKernel.register(this.rivalsChild);
     this.childKernel.register(this.director);
+    this.childKernel.register(this.loop);
     this.childKernel.register(new PickupCounterCell());
     this.childKernel.createAll();
     this.loadTrackGeometry('cityscape-reborn', false);
@@ -127,6 +130,14 @@ export class TrackPhysicsCell implements Cell {
         this.resetRun();
         const snap = context.snapshots.current;
         const save = context.session.getSaveData();
+        if (save.selectedTrackId && save.selectedTrackId !== this.currentTrackId) {
+          this.loadTrackGeometry(save.selectedTrackId, true);
+        }
+        if (snap.endless) {
+          snap.rivals.length = 0;
+          snap.position = 1;
+          return;
+        }
         const rookie = save.bestRaceSec === null || !sliceEnabled(save.slices, 'mixedGrid');
         const opponents = CRAFT_CATALOG.filter(spec => spec.id !== snap.craftId);
         snap.rivals.forEach((rival, i) => {
@@ -202,6 +213,12 @@ export class TrackPhysicsCell implements Cell {
       });
     }
 
+    if (out.lapCompleted && snap.endless) {
+      this.collision.reset();
+      this.loop.crossLine(id => this.loadTrackGeometry(id, true));
+      return;
+    }
+
     if (out.lapCompleted) {
       const lapTime = snap.currentLapTimeSec;
       snap.lastLapTimeSec = lapTime;
@@ -273,7 +290,7 @@ export class TrackPhysicsCell implements Cell {
       if (delta !== 0) {
         this.ctx.events.emit('shield.changed', { shield: snap.ship.shield, delta });
       }
-      if (snap.ship.shield <= 0) {
+      if (!snap.endless && snap.ship.shield <= 0) {
         snap.crashReason = 'SHIELD_DEPLETED';
         this.ctx.events.emit('race.crashed', {
           reason: snap.crashReason,

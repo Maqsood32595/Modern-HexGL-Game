@@ -177,6 +177,7 @@ export interface PickupCounts {
 
 export interface RaceSnapshot {
   readonly pickups: PickupCounts;
+  endless: boolean;
   tierBonuses: boolean;
   phase: GamePhase;
   trackId: TrackId;
