@@ -1,3 +1,4 @@
+import { PickupCounterCell } from './children/pickup-counter-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, raceSpec } from '../../config/gameConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
@@ -33,6 +34,7 @@ export class TrackPhysicsCell implements Cell {
     this.childKernel.register(this.triggerPadsChild);
     this.childKernel.register(this.rivalsChild);
     this.childKernel.register(this.director);
+    this.childKernel.register(new PickupCounterCell());
     this.childKernel.createAll();
     this.loadTrackGeometry('cityscape-reborn', false);
   }

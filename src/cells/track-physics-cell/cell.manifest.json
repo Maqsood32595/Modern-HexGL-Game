@@ -64,6 +64,11 @@
       "id": "race-director-cell",
       "manifest": "src/cells/track-physics-cell/children/race-director-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "pickup-counter-cell",
+      "manifest": "src/cells/track-physics-cell/children/pickup-counter-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }
