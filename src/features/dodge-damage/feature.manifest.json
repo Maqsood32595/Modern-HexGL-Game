@@ -1,0 +1,9 @@
+{
+  "id": "dodge-damage",
+  "owner": "dodge-damage",
+  "label": "Dodge shield damage",
+  "hint": "Lose 10–20 shield on each ship you hit in Dodge. Repair pads still work.",
+  "group": "Endless",
+  "defaultOn": true,
+  "requires": "endless"
+}
