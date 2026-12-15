@@ -49,8 +49,20 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
     this.ctx.events.emit('leaderboard.updated', { count: nextSave.leaderboard?.length ?? 0 });
   }
 
-  renderLeaderboard(listEl: HTMLElement): void {
+  renderLeaderboard(listEl: HTMLElement, endless = false): void {
     const save = this.ctx.session.getSaveData();
+    if (endless) {
+      const rows = save.endlessRanks ?? [];
+      listEl.innerHTML = '<div class="lb-guide">One point per speed or health pad. Speed pickups break ties.</div>' +
+        (rows.length ? rows.map((r, i) => `
+          <div class="lb-row endless-entry">
+            <span class="lb-rank">#${i + 1}</span>
+            <span class="lb-pilot">${r.callsign.replace(/[^A-Z0-9 _-]/gi, '')}</span>
+            <span class="lb-meta">${r.speed} speed · ${r.health} health · ${r.circuits} laps</span>
+            <span class="lb-time">${r.speed + r.health} PTS</span>
+          </div>`).join('') : '<div class="lb-empty">Collect a pad in Endless to log your first score.</div>');
+      return;
+    }
     const { trackId } = this.ctx.snapshots.current;
     const entries = (save.leaderboard ?? []).filter(e => e.trackId === trackId).slice(0, 8);
     if (entries.length === 0) {

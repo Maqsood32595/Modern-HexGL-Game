@@ -1,3 +1,4 @@
+import { sliceEnabled } from '../../kernel/SliceSwitches';
 import { SliceControlsCell, featureMarkup } from './children/slice-controls-cell';
 import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
@@ -52,6 +53,10 @@ export class HudFlowCell implements Cell {
   private lastRenderedLap = '';
   private lastRenderedPos = '';
   private lastRenderedTime = '';
+  private pickupBar!: HTMLElement;
+  private speedCount!: HTMLElement;
+  private healthCount!: HTMLElement;
+  private totalCount!: HTMLElement;
 
   private touchState = { left: false, right: false, boost: false, brake: false };
   private unsubs: (() => void)[] = [];
@@ -90,6 +95,13 @@ export class HudFlowCell implements Cell {
               <circle r="3.4" fill="#ffffff" stroke="#00f0ff" stroke-width="1.5" data-testid="race-minimap-player" cx="36" cy="28" />
             </svg>
           </div>
+        </div>
+        <div class="pickup-bar" data-testid="pickup-bar">
+          <div class="speed-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h6l7 9-7 9H1l7-9zM11 3h6l7 9-7 9h-6l7-9z"/></svg>
+            <span>SPEED</span><b data-testid="speed-count"></b></div>
+          <div class="health-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 1h8v7h7v8h-7v7H8v-7H1V8h7z"/></svg>
+            <span>HEALTH</span><b data-testid="health-count"></b></div>
+          <div class="total-count hidden" data-testid="run-pickups"></div>
         </div>
         <div class="hud-actions">
           <button type="button" class="hud-icon-btn" data-testid="btn-mute">MUTE: OFF</button>
@@ -130,7 +142,11 @@ export class HudFlowCell implements Cell {
 
       <div class="overlay-screen centered hidden" data-testid="screen-leaderboard">
         <div class="glass-panel modal-wide">
-          <h2 class="brand-title">CIRCUIT RANKINGS</h2>
+          <h2 class="brand-title">RANKINGS</h2>
+          <div class="tabs rank-tabs">
+            <button type="button" data-testid="rank-circuit">CIRCUIT</button>
+            <button type="button" data-testid="rank-endless">ENDLESS</button>
+          </div>
           <div class="setting-row" style="padding-top:2px;">
             <label for="opt-callsign">Pilot Callsign</label>
             <input id="opt-callsign" data-testid="opt-callsign" type="text" maxlength="10" value="ACE-01" class="callsign-input" />
@@ -240,6 +256,10 @@ export class HudFlowCell implements Cell {
     this.boostBarEl = q('[data-testid="boost-bar"]');
     this.shieldBarEl = q('[data-testid="shield-bar"]');
     this.lapPillEl = q('[data-testid="hud-lap"]');
+    this.pickupBar = q('[data-testid="pickup-bar"]');
+    this.speedCount = q('[data-testid="speed-count"]');
+    this.healthCount = q('[data-testid="health-count"]');
+    this.totalCount = q('[data-testid="run-pickups"]');
     this.posPillEl = q('[data-testid="hud-pos"]');
     this.timePillEl = q('[data-testid="hud-time"]');
     this.toastEl = q('[data-testid="hud-toast"]');
@@ -251,6 +271,7 @@ export class HudFlowCell implements Cell {
       this.domCleanup.push(() => el.removeEventListener('click', fn));
     };
 
+    bindClick('[data-testid="btn-endless"]', () => this.ctx.commands.dispatch('app.startRace', {endless: true}));
     bindClick('[data-testid="btn-race-now"]', () => this.ctx.commands.dispatch('app.startRace', {}));
     const cycleTrack = (dir: -1 | 1) => {
       const curId = this.ctx.snapshots.current.trackId;
@@ -263,8 +284,15 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-diff-cycle"]', () => this.garageChild.cycleDifficulty());
     this.garageChild.attach(this.garageModal);
     bindClick('[data-testid="btn-open-garage"]', () => this.garageChild.open());
+    const ranks = (endless: boolean) => {
+      q('[data-testid="rank-circuit"]').setAttribute('aria-pressed', String(!endless));
+      q('[data-testid="rank-endless"]').setAttribute('aria-pressed', String(endless));
+      this.leaderboardChild.renderLeaderboard(q('[data-testid="leaderboard-list"]'), endless);
+    };
+    bindClick('[data-testid="rank-endless"]', () => ranks(true));
+    bindClick('[data-testid="rank-circuit"]', () => ranks(false));
     bindClick('[data-testid="btn-open-leaderboard"]', () => {
-      this.leaderboardChild.renderLeaderboard(q('[data-testid="leaderboard-list"]'));
+      ranks(false);
       this.leaderboardModal.classList.remove('hidden');
     });
     bindClick('[data-testid="btn-close-leaderboard"]', () => this.leaderboardModal.classList.add('hidden'));
@@ -390,6 +418,10 @@ export class HudFlowCell implements Cell {
         this.portalSupportsAds = supportsAds;
         this.root.querySelector('[data-testid="btn-menu-full-boost"]')?.classList.toggle('hidden', !supportsAds);
       }),
+      this.ctx.events.on('slice.changed', () => this.syncMenuStats()),
+      this.ctx.events.on('endless.advanced', ({trackId}) => {
+        this.showToast('∞  ' + getTrackConfig(trackId).name.toUpperCase());
+      }),
       this.ctx.events.on('track.selected', () => this.syncMenuStats()),
       this.ctx.events.on('track.ready', () => this.syncMenuStats()),
       this.ctx.events.on('craft.selected', () => this.syncMenuStats()),
@@ -478,6 +510,8 @@ export class HudFlowCell implements Cell {
 
   private syncMenuStats(): void {
     const save = this.ctx.session.getSaveData();
+    this.root.querySelector('[data-testid="btn-endless"]')!.classList.toggle('hidden', !sliceEnabled(save.slices, 'endless'));
+    this.pickupBar.classList.toggle('hidden', !sliceEnabled(save.slices, 'pickupHud'));
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
     this.root.querySelector('[data-testid="menu-track-name"]')!.textContent = trackCfg.name.toUpperCase();
     this.root.querySelector('[data-testid="menu-track-sub"]')!.textContent = trackCfg.subtitle;
@@ -536,13 +570,25 @@ export class HudFlowCell implements Cell {
       this.root.querySelector('[data-testid="shield-pct"]')!.textContent = `${shieldPct}%`;
     }
 
-    const lapStr = `LAP ${snap.lap}/${snap.totalLaps}`;
+    const c = snap.pickups;
+    const speed = c.speed + '/' + c.speedPads;
+    const health = c.health + '/' + c.healthPads;
+    if (this.speedCount.textContent !== speed) this.speedCount.textContent = speed;
+    if (this.healthCount.textContent !== health) this.healthCount.textContent = health;
+    const total = snap.endless ? 'TOTAL ' + (c.totalSpeed + c.totalHealth) : '';
+    if (this.totalCount.textContent !== total) {
+      this.totalCount.classList.toggle('hidden', !snap.endless);
+      this.totalCount.textContent = total;
+    }
+
+    const lapStr = snap.endless ? '∞  ' + snap.lap : `LAP ${snap.lap}/${snap.totalLaps}`;
     if (lapStr !== this.lastRenderedLap) {
       this.lastRenderedLap = lapStr;
+      this.raceHud.classList.toggle('solo', snap.endless);
       this.lapPillEl.textContent = lapStr;
     }
 
-    const posStr = `POS ${snap.position}/${snap.rivals.length + 1}`;
+    const posStr = snap.endless ? getTrackConfig(snap.trackId).name.toUpperCase() : `POS ${snap.position}/${snap.rivals.length + 1}`;
     if (posStr !== this.lastRenderedPos) {
       this.lastRenderedPos = posStr;
       this.posPillEl.textContent = posStr;
