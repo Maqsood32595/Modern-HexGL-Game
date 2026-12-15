@@ -1,0 +1,10 @@
+{
+  "id": "progressive-pace",
+  "owner": "progressive-pace",
+  "label": "Rising speed",
+  "hint": "Raise top speed by 3% per circuit, up to 18%.",
+  "group": "Endless",
+  "defaultOn": false,
+  "setupB": true,
+  "requires": "endless"
+}
