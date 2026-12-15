@@ -13,12 +13,19 @@
     "commands",
     "session",
     "snapshots",
-    "config"
+    "config",
+    "events"
   ],
   "stages": [],
   "provides": [
     "hud.garage.render"
   ],
-  "publishes": [],
-  "subscribes": []
+  "publishes": [
+    "garage.preview",
+    "garage.orbit",
+    "garage.viewport"
+  ],
+  "subscribes": [
+    "garage.model"
+  ]
 }

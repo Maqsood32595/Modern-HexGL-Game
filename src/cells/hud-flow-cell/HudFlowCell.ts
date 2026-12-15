@@ -1,11 +1,11 @@
 import { getCraftSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
-import type { CraftId, GamePhase, QualityTier } from '../../contracts/simulation';
+import type { GamePhase, QualityTier } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
 import { formatRaceTime } from '../../shared/utils/poolAndTime';
 import manifest from './cell.manifest.json';
-import { GarageHangarChildCell } from './children/garage-hangar-cell';
+import { GarageHangarChildCell, garageMarkup } from './children/garage-hangar-cell';
 import { LeaderboardRetentionChildCell } from './children/leaderboard-retention-cell';
 import { MinimapTelemetryChildCell } from './children/minimap-telemetry-cell';
 import { launchGrid } from './LaunchGrid';
@@ -123,18 +123,7 @@ export class HudFlowCell implements Cell {
 
       ${launchGrid}
 
-      <div class="overlay-screen centered hidden" data-testid="screen-garage">
-        <div class="glass-panel modal-wide">
-          <div class="modal-header">
-            <h2 class="brand-title" style="margin:0;">CRAFT HANGAR</h2>
-            <span class="hud-pill" data-testid="garage-credits">0 CR</span>
-          </div>
-          <div class="garage-grid" data-testid="garage-grid"></div>
-          <div class="btn-stack" style="margin-top: 12px;">
-            <button type="button" class="btn-primary" data-testid="btn-close-garage">DONE</button>
-          </div>
-        </div>
-      </div>
+      ${garageMarkup}
 
       <div class="overlay-screen centered hidden" data-testid="screen-leaderboard">
         <div class="glass-panel modal-wide">
@@ -183,7 +172,7 @@ export class HudFlowCell implements Cell {
             <div class="stat-box"><div class="stat-label">FINAL TIME</div><div class="stat-value" data-testid="res-time">00:00.00</div></div>
             <div class="stat-box"><div class="stat-label">BEST LAP</div><div class="stat-value" data-testid="res-best-lap">—</div></div>
             <div class="stat-box"><div class="stat-label">COMBO SCORE</div><div class="stat-value" data-testid="res-score">0</div></div>
-            <div class="stat-box"><div class="stat-label">CREDITS EARNED</div><div class="stat-value" data-testid="res-credits">+0</div></div>
+            <div class="stat-box"><div class="stat-label">COINS EARNED</div><div class="stat-value" data-testid="res-credits">+0</div></div>
           </div>
           <div class="btn-stack">
             <button type="button" class="btn-primary" data-testid="btn-finish-retry">RACE AGAIN</button>
@@ -262,11 +251,8 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-prev-track"]', () => cycleTrack(-1));
     bindClick('[data-testid="btn-next-track"]', () => cycleTrack(1));
     bindClick('[data-testid="btn-diff-cycle"]', () => this.garageChild.cycleDifficulty());
-    bindClick('[data-testid="btn-open-garage"]', () => {
-      this.garageChild.renderGarageGrid(q('[data-testid="garage-grid"]'));
-      this.garageModal.classList.remove('hidden');
-    });
-    bindClick('[data-testid="btn-close-garage"]', () => this.garageModal.classList.add('hidden'));
+    this.garageChild.attach(this.garageModal);
+    bindClick('[data-testid="btn-open-garage"]', () => this.garageChild.open());
     bindClick('[data-testid="btn-open-leaderboard"]', () => {
       this.leaderboardChild.renderLeaderboard(q('[data-testid="leaderboard-list"]'));
       this.leaderboardModal.classList.remove('hidden');
@@ -289,23 +275,6 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-crash-menu"]', () => this.ctx.commands.dispatch('app.returnToMenu', {}));
     bindClick('[data-testid="btn-finish-retry"]', () => this.ctx.commands.dispatch('app.restartRace', {}));
     bindClick('[data-testid="btn-finish-menu"]', () => this.ctx.commands.dispatch('app.returnToMenu', {}));
-
-    const garageGridEl = q('[data-testid="garage-grid"]');
-    const onGarageClick = (e: Event) => {
-      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-craft-action]');
-      if (!btn) return;
-      const cid = btn.dataset.craftAction as CraftId | undefined;
-      if (!cid) return;
-      const unlocked = new Set(this.ctx.session.getSaveData().unlockedCrafts ?? ['hex-mk1f']);
-      if (unlocked.has(cid)) {
-        this.ctx.commands.dispatch('app.selectCraft', { craftId: cid });
-      } else {
-        this.ctx.commands.dispatch('app.unlockCraft', { craftId: cid });
-      }
-      this.garageChild.renderGarageGrid(garageGridEl);
-    };
-    garageGridEl.addEventListener('click', onGarageClick);
-    this.domCleanup.push(() => garageGridEl.removeEventListener('click', onGarageClick));
 
     const optCallsign = q<HTMLInputElement>('[data-testid="opt-callsign"]');
     const onCallsign = () => this.ctx.commands.dispatch('app.setCallsign', { callsign: optCallsign.value });
@@ -360,7 +329,11 @@ export class HudFlowCell implements Cell {
       const onResize = () => this.syncVisibility(this.ctx.snapshots.current.phase);
       const onKey = (e: KeyboardEvent) => {
         if (e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
-        const open = [this.settingsModal, this.garageModal, this.leaderboardModal].find(m => !m.classList.contains('hidden'));
+        if (this.garageChild.isOpen) {
+          this.garageChild.key(e);
+          return;
+        }
+        const open = [this.settingsModal, this.leaderboardModal].find(m => !m.classList.contains('hidden'));
         if (open) {
           if (e.code === 'Escape') {
             e.preventDefault();
@@ -386,6 +359,7 @@ export class HudFlowCell implements Cell {
   private bindEvents(): void {
     this.unsubs.push(
       this.ctx.events.on('phase.changed', ({ to }) => {
+        if (to !== 'MENU') this.garageChild.close();
         this.syncVisibility(to);
         if (to === 'MENU') this.syncMenuStats();
         if (to === 'COUNTDOWN') this.syncTelemetryDom();
@@ -403,16 +377,8 @@ export class HudFlowCell implements Cell {
       }),
       this.ctx.events.on('track.selected', () => this.syncMenuStats()),
       this.ctx.events.on('track.ready', () => this.syncMenuStats()),
-      this.ctx.events.on('craft.selected', () => {
-        this.syncMenuStats();
-        if (!this.garageModal.classList.contains('hidden')) {
-          this.garageChild.renderGarageGrid(this.root.querySelector('[data-testid="garage-grid"]')!);
-        }
-      }),
-      this.ctx.events.on('craft.unlocked', ({ craftId }) => {
-        this.showToast(`UNLOCKED ${craftId.toUpperCase()}`);
-        this.syncMenuStats();
-      }),
+      this.ctx.events.on('craft.selected', () => this.syncMenuStats()),
+      this.ctx.events.on('craft.unlocked', () => this.syncMenuStats()),
       this.ctx.events.on('difficulty.selected', () => this.syncMenuStats()),
       this.ctx.events.on('storage.loaded', (save) => {
         const s = save.settings;
