@@ -1,6 +1,6 @@
 import { compareEndless } from '../../../../shared/utils/endlessRanks';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
-import type { EndlessEntry } from '../../../../contracts/simulation';
+import type { DodgeEntry, EndlessEntry } from '../../../../contracts/simulation';
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import manifest from './cell.manifest.json';
 
@@ -10,10 +10,25 @@ export class EndlessRankingsCell implements SubCell {
 
   init({snapshots, events, session}: CellContext): void {
     let current: EndlessEntry | undefined;
+    let liveDodge: DodgeEntry | undefined;
     const record = () => {
       const snap = snapshots.current;
       const save = session.getSaveData();
       if (!snap.endless || !sliceEnabled(save.slices, 'endlessRanks')) return;
+      if (snap.rules.dodgeMode) {
+        if (!snap.dodges) return;
+        const next: DodgeEntry = {
+          callsign: save.callsign ?? 'ACE-01', craftId: snap.craftId, dodges: snap.dodges, circuits: snap.lap - 1,
+        };
+        const rows = (save.dodgeRanks ?? []).filter(row => row !== liveDodge);
+        rows.push(next);
+        rows.sort((a,b) => b.dodges - a.dodges);
+        if (rows.indexOf(next) >= 8) return;
+        liveDodge = next;
+        session.updateSaveData(d => { d.dodgeRanks = rows.slice(0,8); });
+        events.emit('leaderboard.updated', {count: Math.min(8, rows.length)});
+        return;
+      }
       const {totalSpeed: speed, totalHealth: health} = snap.pickups;
       if (speed + health === 0) return;
       const next: EndlessEntry = {
@@ -29,8 +44,9 @@ export class EndlessRankingsCell implements SubCell {
       events.emit('leaderboard.updated', {count: Math.min(8, rows.length)});
     };
     this.off.push(
-      events.on('race.reset', () => { current = undefined; }),
-      events.on('pickups.changed', record),
+      events.on('race.reset', () => { current = undefined; liveDodge = undefined; }),
+      events.on('pickups.changed', () => { if (!snapshots.current.rules.dodgeMode) record(); }),
+      events.on('traffic.dodged', record),
       events.on('endless.advanced', record),
     );
   }

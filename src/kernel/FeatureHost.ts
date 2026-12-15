@@ -34,6 +34,7 @@ export class FeatureHost {
       if (!enabled || !implementation.mount) continue;
       const instance = implementation.mount({
         snap, scene: this.scene, hud: typeof document !== 'undefined' ? ctx.rootElement : undefined,
+        emit: (key, data) => ctx.events.emit(key, data),
         on: (key, handler) => {
           const off = ctx.events.on(key, handler);
           this.subscriptions.push(off);
@@ -54,7 +55,8 @@ export class FeatureHost {
     }
   }
 
-  step(): void { for (const f of this.active) f.step?.(); }
+  step(dt: number): void { for (const f of this.active) f.step?.(dt); }
+  afterStep(): void { for (const f of this.active) f.afterStep?.(); }
   frame(dt: number): void { for (const f of this.active) f.frame?.(dt); }
 
   private unmount(): void {

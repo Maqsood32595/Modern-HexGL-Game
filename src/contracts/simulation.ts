@@ -158,7 +158,15 @@ export interface EndlessEntry {
   readonly circuits: number;
 }
 
+export interface DodgeEntry {
+  readonly callsign: string;
+  readonly craftId: CraftId;
+  readonly dodges: number;
+  readonly circuits: number;
+}
+
 export interface SaveData {
+  dodgeRanks?: DodgeEntry[];
   setup?: import('../kernel/SliceSwitches').Setup;
   otherSlices?: import('../kernel/SliceSwitches').SlicePreferences;
   endlessRanks?: EndlessEntry[];
@@ -190,6 +198,7 @@ export interface RaceSnapshot {
   readonly pickups: PickupCounts;
   rules: import('./feature').RaceRules;
   pickupCoins: number;
+  dodges: number;
   endless: boolean;
   tierBonuses: boolean;
   phase: GamePhase;

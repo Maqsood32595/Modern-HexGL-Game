@@ -86,7 +86,16 @@ export class WallSparksCell implements SubCell {
   init(ctx: CellContext): void {
     this.ctx = ctx;
     this.cleanup.push(
+      ctx.events.on('ship.contact', hit => {
+        const snap = ctx.snapshots.current;
+        if (!snap.rules.shipSparks || snap.phase !== 'RACING') return;
+        const surface = ctx.snapshots.getTrackSampler()!(hit.distance);
+        const scale = ctx.session.getSaveData().settings.reducedMotion ? .25 : 1;
+        const count = Math.ceil(Math.min(64, 24 + 2 * hit.impulse) * scale);
+        this.emit(surface, snap.ship.speed, count, hit.impulse, hit);
+      }),
       ctx.events.on('collision.started', ({side,impulse}) => {
+        if (!sliceEnabled(ctx.session.getSaveData().slices,'wallSparks')) return;
         if (this.side !== side) this.cooldown = 0;
         this.side = side;
         this.impact = Math.max(this.impact, impulse);
@@ -101,18 +110,19 @@ export class WallSparksCell implements SubCell {
     const snap = this.ctx.snapshots.current;
     const save = this.ctx.session.getSaveData();
     if (snap.phase === 'PAUSED') return;
-    if (!sliceEnabled(save.slices,'wallSparks') || snap.phase !== 'RACING') {
+    const wall = sliceEnabled(save.slices,'wallSparks');
+    if ((!wall && !snap.rules.shipSparks) || snap.phase !== 'RACING') {
       if (this.mesh.visible || this.contact > 0) this.resetRun();
       return;
     }
     this.clock.value += dt;
     this.cooldown = Math.max(0, this.cooldown - dt);
     const speed = snap.ship.speed;
-    if (snap.wallContact) {
+    if (wall && snap.wallContact) {
       this.side = Math.sign(snap.ship.lateralOffset) || this.side;
       this.contact = .068;
     }
-    const scraping = this.contact > 0;
+    const scraping = wall && this.contact > 0;
     const impact = this.impact;
     const burst = impact > 0 && this.cooldown === 0;
     this.impact = 0;
@@ -131,18 +141,19 @@ export class WallSparksCell implements SubCell {
     this.mesh.visible = this.until > this.clock.value;
   }
 
-  private emit(s: TrackSample, speed: number, count: number, impulse: number): void {
+  private emit(s: TrackSample, speed: number, count: number, impulse: number,
+    hit?: {offset: number; side: number}): void {
     const {position:p, binormal:b, tangent:f, normal:n} = s;
     const kick = Math.min(1, impulse/14);
     for (let i=0; i<count; i++) {
       const k = this.cursor++ % capacity;
-      const edge = this.side*(s.halfWidth-.12-Math.random()*.12);
+      const edge = hit ? hit.offset : this.side*(s.halfWidth-.12-Math.random()*.12);
       const height = .94+Math.random()*.42;
-      const aft = 1.12+Math.random()*.98;
+      const aft = hit ? Math.random() * .7 : 1.12+Math.random()*.98;
       this.starts.setXYZ(k, p.x+b.x*edge+n.x*height-f.x*aft,
         p.y+b.y*edge+n.y*height-f.y*aft, p.z+b.z*edge+n.z*height-f.z*aft);
-      const along = speed*(.12+Math.random()*.48);
-      const inward = -this.side*(.4+Math.random()*(6+8*kick));
+      const along = speed*((hit ? .32 : .12)+Math.random()*.48);
+      const inward = hit ? hit.side * (Math.random() - .5) * (18 + 14*kick) : -this.side*(.4+Math.random()*(6+8*kick));
       const rise = -1.8 + Math.random()*(9+6*kick);
       const x = f.x*along + b.x*inward + n.x*rise;
       const y = f.y*along + b.y*inward + n.y*rise;

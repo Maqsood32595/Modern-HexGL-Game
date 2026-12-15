@@ -70,7 +70,7 @@ export class ShipPhysicsModel {
 
     const steering = clamp(input.steer, -1, 1);
     ship.drifting = snap.rules.drift && input.brake > 0 && Math.abs(steering) > 0.2 && ship.speed > 45;
-    ship.drafting = snap.rules.drafting && ship.speed > 50 && snap.rivals.some(rival => {
+    ship.drafting = !snap.endless && snap.rules.drafting && ship.speed > 50 && snap.rivals.some(rival => {
       const gap = rival.distance - ship.distance;
       return gap > 5 && gap < 38 && Math.abs(rival.lateralOffset - ship.lateralOffset) < 3.4;
     });

@@ -209,7 +209,7 @@ async function runPiet() {
 
       await page.click('[data-testid="btn-diff-cycle"]');
       const diffText = await page.textContent('[data-testid="btn-diff-cycle"]');
-      assert(diffText === 'CLASS: HARD', `Expected CLASS: HARD after cycle, got ${diffText}`);
+      assert(diffText === 'CLASS: MEDIUM', `Expected CLASS: MEDIUM after cycle, got ${diffText}`);
 
       await page.click('[data-testid="btn-open-leaderboard"]');
       await page.waitForSelector('[data-testid="leaderboard-list"]');

@@ -196,7 +196,7 @@ export class TrackPhysicsCell implements Cell {
 
     snap.elapsedTimeSec += dt;
     snap.currentLapTimeSec += dt;
-    snap.position = this.rivalsChild.stepRivals(snap, this.ctx.snapshots.getTrackSampler()!, dt);
+    snap.position = snap.endless ? 1 : this.rivalsChild.stepRivals(snap, this.ctx.snapshots.getTrackSampler()!, dt);
 
     const prevDist = snap.previousShip.distance;
     const nextDist = snap.ship.distance;

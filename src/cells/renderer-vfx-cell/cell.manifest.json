@@ -41,7 +41,8 @@
     "boost.ended",
     "collision.started",
     "collision.ended",
-    "race.crashed"
+    "race.crashed",
+    "ship.contact"
   ],
   "children": [
     {

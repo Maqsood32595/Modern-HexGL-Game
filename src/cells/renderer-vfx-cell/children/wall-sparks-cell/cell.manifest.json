@@ -20,6 +20,7 @@
   "publishes": [],
   "subscribes": [
     "collision.started",
-    "endless.advanced"
+    "endless.advanced",
+    "ship.contact"
   ]
 }
