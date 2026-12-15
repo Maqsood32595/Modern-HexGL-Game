@@ -1,0 +1,8 @@
+{
+  "id": "pickup-guide",
+  "owner": "pickup-guide",
+  "label": "Approach guide",
+  "hint": "Show the next pickup lane and distance from 150 m away. Hidden in Dodge.",
+  "group": "Pickups",
+  "defaultOn": true
+}

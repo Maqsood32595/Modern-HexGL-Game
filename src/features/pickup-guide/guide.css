@@ -1,0 +1,18 @@
+.pad-guide {
+  position: absolute;
+  top: max(126px, 18dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom: 2px solid currentColor;
+  padding: 5px 14px;
+  background: #051727dc;
+  color: #87f2ff;
+  font: 700 clamp(13px, 1.9dvh, 18px)/1.2 var(--display);
+  letter-spacing: .09em;
+  white-space: pre;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.pad-guide[data-kind="HEALTH"] { color: #80ffb0; }
+@media(max-width: 640px) { .pad-guide { top: 148px; } }
+@media(max-height: 490px) { .pad-guide { top: 92px; font-size: 12px; padding: 2px 9px; } }
