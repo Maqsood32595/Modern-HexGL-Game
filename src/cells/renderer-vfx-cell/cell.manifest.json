@@ -68,6 +68,11 @@
       "id": "showroom-cell",
       "manifest": "src/cells/renderer-vfx-cell/children/showroom-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "wall-sparks-cell",
+      "manifest": "src/cells/renderer-vfx-cell/children/wall-sparks-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { WallSparksCell } from './children/wall-sparks-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import * as THREE from 'three';
 import { QUALITY_PROFILES } from '../../config/gameConfig';
@@ -22,6 +23,7 @@ export class RendererVfxCell implements Cell {
   private chaseCam!: ChaseCamera;
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
+  private readonly wallSparks = new WallSparksCell();
   private readonly showroom = new ShowroomCell();
   private horizonChild!: HorizonEnvironmentChildCell;
   private trackPropsChild!: TrackPropsChildCell;
@@ -80,6 +82,7 @@ export class RendererVfxCell implements Cell {
     this.childKernel.register(this.craftFleetChild);
     this.childKernel.register(this.postFxChild);
     this.childKernel.register(this.showroom);
+    this.childKernel.register(this.wallSparks);
     this.childKernel.createAll();
   }
 
@@ -92,7 +95,7 @@ export class RendererVfxCell implements Cell {
     const width = Math.max(320, context.canvasElement.clientWidth || winW);
     const height = Math.max(240, context.canvasElement.clientHeight || winH);
     this.chaseCam = new ChaseCamera(width / height);
-    this.scene.add(this.chaseCam.camera, this.hoverShadow);
+    this.scene.add(this.chaseCam.camera, this.hoverShadow, this.wallSparks.mesh);
 
     try {
       if (typeof context.canvasElement.getContext !== 'function') throw new Error('Headless canvas');
@@ -193,8 +196,6 @@ export class RendererVfxCell implements Cell {
       context.events.on('collision.started', ({ impulse }) => {
         const settings = this.ctx.session.getSaveData().settings;
         this.chaseCam.triggerImpactShake(impulse, settings.reducedMotion || !settings.cameraShake);
-        const p = this.craftFleetChild.playerCraft.root.position;
-        this.craftFleetChild.thrusterVfx.emitSparks(p.x, p.y, p.z, 18);
       }),
       context.events.on('race.reset', () => {
         this.resetRun();
@@ -335,6 +336,7 @@ export class RendererVfxCell implements Cell {
     const bank = pShip.bank + (cShip.bank - pShip.bank) * alpha;
 
     const s = sampler(dist);
+    this.wallSparks.update(s, dt);
     this.tmpRight.set(-s.binormal.x, -s.binormal.y, -s.binormal.z);
     this.tmpUp.set(s.normal.x, s.normal.y, s.normal.z);
     this.tmpFwd.set(s.tangent.x, s.tangent.y, s.tangent.z);
