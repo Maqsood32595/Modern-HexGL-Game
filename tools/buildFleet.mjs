@@ -1,5 +1,6 @@
 // Rebuild the two additional ships with Node. The optional argument points
 // to the original local HexGL checkout. All generated buffers are standard GLB.
+import { Buffer } from 'node:buffer';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -197,7 +197,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       fleet.innerHTML = CRAFT_CATALOG.map((c,i)=>`
         <button class="craft-card" data-index="${i}" data-testid="craft-btn-${c.id}" type="button">
           <span class="tier">${number(i+1)}</span>
-          <img alt="" src="./assets/ships/${c.id}.png" draggable="false"/>
+          <img alt="" src="./assets/ships/${c.id}.webp" draggable="false"/>
           <span class="ship-name">${c.name}</span>
           <span class="ownership"></span>
         </button>`).join('');

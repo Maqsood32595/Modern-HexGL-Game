@@ -3,6 +3,7 @@ import type { WebGPURenderer } from 'three/webgpu';
 import { CRAFT_CATALOG, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
+import { engineLayout } from '../../resources/engineLayout';
 import { loadNormalizedGlbClone } from '../../resources/GlbAssetCache';
 import manifest from './cell.manifest.json';
 import { buildStage } from './Stage';
@@ -72,7 +73,7 @@ export class ShowroomCell implements SubCell {
     if (!this.stage) {
       this.stage = buildStage();
       this.scene.background = new T.Color(0x071126);
-      this.scene.fog = new T.FogExp2(0x06142c,.054);
+      this.scene.fog = new T.Fog(0x06142c, 15.5, 30);
       this.scene.add(this.stage.group,this.turntable,...this.parked);
       if (new URLSearchParams(location.search).get('hangar') === 'webgpu') void this.tryWebGpu();
     }
@@ -82,14 +83,23 @@ export class ShowroomCell implements SubCell {
     ds.garageModel = 'loading';
     void loadNormalizedGlbClone(getCraftSpec(id).glbUrl).then(model => {
       if (token !== this.generation) return;
-      if (model) this.turntable.add(model);
+      if (model && this.stage) {
+        this.turntable.add(model);
+        const { offsets, y, z } = engineLayout(id);
+        for (const x of offsets) {
+          const glow = new T.Sprite(this.stage.engineGlow);
+          glow.position.set(x, y, z - .1);
+          glow.scale.setScalar(offsets.length === 1 ? 1.22 : .92);
+          this.turntable.add(glow);
+        }
+      }
       ds.garageModel = model ? id : 'error';
       this.ctx.events.emit('garage.model', { craftId: id, ready: Boolean(model) });
     });
     this.parked.forEach((slot,i) => {
       slot.clear();
       const side = i ? 1 : -1;
-      slot.position.set(6.3*side,-.19,-6.7);
+      slot.position.set(5.5*side,-.19,-6.7);
       slot.rotation.y = -side*.5;
       const other = CRAFT_CATALOG[(index + side + CRAFT_CATALOG.length) % CRAFT_CATALOG.length]!;
       void loadNormalizedGlbClone(other.glbUrl,4.7).then(model => {
@@ -146,6 +156,7 @@ export class ShowroomCell implements SubCell {
     if (!reduced) this.time += dt;
     if (!reduced && this.idle) this.yaw += dt*.115;
     this.stage.shadow.rotation.y = this.turntable.rotation.y = this.yaw;
+    this.stage.engineGlow.opacity = .65 + Math.sin(this.time * 3) * .1;
     this.turntable.position.y = Math.sin(this.time*1.8)*.063;
     if (this.gpu) {
       try {

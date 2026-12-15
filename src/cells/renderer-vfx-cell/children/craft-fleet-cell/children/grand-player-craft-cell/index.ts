@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getCraftSpec } from '../../../../../../config/gameConfig';
 import type { SubCell } from '../../../../../../contracts/kernel';
 import type { CraftId } from '../../../../../../contracts/simulation';
+import { engineLayout } from '../../../../resources/engineLayout';
 import { loadNormalizedGlbClone } from '../../../../resources/GlbAssetCache';
 import { buildBeveledCraftHull } from '../../../../resources/ProceduralCraftMesh';
 import manifest from './cell.manifest.json';
@@ -51,12 +52,9 @@ export class GrandPlayerCraftCell implements SubCell {
     this.glow.map = new THREE.DataTexture(pixels, 64, 64);
     this.glow.map.magFilter = THREE.LinearFilter;
     this.glow.map.needsUpdate = true;
-    for (const sign of [-1, 1]) {
+    for (let i = 0; i < 2; i++) {
       const flame = new THREE.Mesh(this.plumeGeo, this.plumeMat);
       const flare = new THREE.Sprite(this.glow);
-      flame.position.set(sign * 0.62, -0.15, -3.16);
-      flare.position.copy(flame.position);
-      flare.position.z -= 0.12;
       this.flares.push(flare);
       this.flames.push(flame);
       this.exhaust.add(flame, flare);
@@ -67,13 +65,14 @@ export class GrandPlayerCraftCell implements SubCell {
   selectCraft(craftId: CraftId): void {
     if (this.activeCraftId === craftId) return;
     this.activeCraftId = craftId;
-    const single = craftId === 'feisar' || craftId === 'halo-gt';
-    this.exhaust.position.z = single ? 0.04 : craftId === 'hex-mk1f' ? 0 : 0.45;
+    const { offsets, y, z } = engineLayout(craftId);
     this.flames.forEach((flame, i) => {
       const flare = this.flares[i]!;
-      flame.visible = flare.visible = !single || i === 0;
-      flame.position.x = flare.position.x = single ? 0 : (i === 0 ? -0.62 : 0.62);
-      flame.position.y = flare.position.y = craftId === 'halo-gt' ? -0.07 : -0.15;
+      const x = offsets[i];
+      flame.visible = flare.visible = x !== undefined;
+      if (x === undefined) return;
+      flame.position.set(x, y, z);
+      flare.position.set(x, y, z - .12);
     });
     const gen = ++this.loadGeneration;
 
