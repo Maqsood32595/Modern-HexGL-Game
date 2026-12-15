@@ -2,7 +2,7 @@ import { WallSparksCell } from './children/wall-sparks-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import * as THREE from 'three';
 import { QUALITY_PROFILES } from '../../config/gameConfig';
-import { getTrackConfig } from '../../config/trackLayoutConfig';
+import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { QualityTier, TrackId, TrackSample } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -14,6 +14,13 @@ import { HorizonEnvironmentChildCell } from './children/horizon-environment-cell
 import { PostFxWatchdogChildCell } from './children/postfx-watchdog-cell';
 import { ShowroomCell } from './children/showroom-cell';
 import { TrackPropsChildCell } from './children/track-props-cell';
+
+interface CircuitWorld {
+  root: THREE.Group;
+  fog: THREE.FogExp2;
+  setTime: (t:number)=>void;
+  dispose: ()=>void;
+}
 
 export class RendererVfxCell implements Cell {
   readonly manifest = manifest;
@@ -31,7 +38,8 @@ export class RendererVfxCell implements Cell {
   private postFxChild!: PostFxWatchdogChildCell;
 
   private worldGroup: THREE.Group | null = null;
-  private worldDispose: (() => void) | null = null;
+  private readonly worlds = new Map<TrackId,CircuitWorld>();
+  private preparedTier?: QualityTier;
   private worldSetTime: ((t: number) => void) | null = null;
   private builtTrackId: TrackId | null = null;
 
@@ -176,7 +184,7 @@ export class RendererVfxCell implements Cell {
         this.craftFleetChild.selectPlayerCraft(this.ctx.snapshots.current.craftId);
       }),
       context.events.on('endless.advanced', () => {
-        this.chaseCam.reset();
+        if (!context.snapshots.current.rules.smoothTransitions) this.chaseCam.reset();
         this.craftFleetChild.thrusterVfx.resetRun();
       }),
       context.events.on('track.ready', ({ trackId }) => {
@@ -211,21 +219,65 @@ export class RendererVfxCell implements Cell {
     context.events.emit('renderer.ready', { webgl: this.webglAvailable });
   }
 
-  private rebuildWorldForTrack(trackId: TrackId): void {
-    const sampler = this.ctx.snapshots.getTrackSampler();
-    if (!sampler) return;
-    if (this.worldGroup) {
-      this.scene.remove(this.worldGroup);
-      this.worldDispose?.();
-      this.worldGroup = null;
-      this.worldDispose = null;
-      this.worldSetTime = null;
+  private disposeWorlds(keep?:TrackId): void {
+    for (const [id,world] of this.worlds) {
+      if (id === keep) continue;
+      world.root.removeFromParent();
+      world.dispose();
+      this.worlds.delete(id);
     }
+  }
 
+  private rebuildWorldForTrack(trackId: TrackId): void {
+    const tier = this.adaptiveBypassPost ? 'low' : this.qualityTier;
+    const snap = this.ctx.snapshots.current;
+    const reuse = snap.endless && snap.rules.smoothTransitions;
+    if (this.preparedTier !== tier) {
+      this.disposeWorlds();
+      this.preparedTier = tier;
+    } else if (!reuse) {
+      this.disposeWorlds(trackId);
+    }
+    const world = this.worlds.get(trackId) ?? this.buildWorld(trackId,tier);
+    if (!world) return;
+    this.worldGroup?.removeFromParent();
+    this.worldGroup = world.root;
+    this.worldSetTime = world.setTime;
+    this.builtTrackId = trackId;
+    this.scene.add(world.root);
+    this.scene.fog = world.fog;
+    this.renderPausedOnce = false;
+  }
+
+  private prepareNext(): void {
+    const snap = this.ctx.snapshots.current;
+    if (!snap.endless || !snap.rules.smoothTransitions || !this.renderer ||
+        this.worlds.size >= TRACK_CATALOG.length) return;
+    const first = TRACK_CATALOG.findIndex(t=>t.id===snap.trackId);
+    for (let i=1;i<TRACK_CATALOG.length;i++) {
+      const id = TRACK_CATALOG[(first+i)%TRACK_CATALOG.length]!.id;
+      if (this.worlds.has(id)) continue;
+      // One detached world per countdown frame. Initialize road textures
+      // before the first draw without changing the live camera or sampler.
+      const world = this.buildWorld(id,this.preparedTier ?? this.qualityTier);
+      if (world) world.root.traverse(obj=>{
+        if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+          for (const tex of [obj.material.map,obj.material.normalMap,obj.material.roughnessMap]) {
+            if (tex) this.renderer!.initTexture(tex);
+          }
+        }
+      });
+      break;
+    }
+  }
+
+  private buildWorld(trackId:TrackId,tier:QualityTier): CircuitWorld | undefined {
+    const course = this.ctx.snapshots.course?.(trackId);
+    if (!course) return;
+    const sampler = course.sample.bind(course);
     const cfg = getTrackConfig(trackId);
-    const trackLength = this.ctx.snapshots.current.trackLength;
-    const effectiveTier: QualityTier = this.adaptiveBypassPost ? 'low' : this.qualityTier;
-    const budget = QUALITY_PROFILES[effectiveTier].buildingInstances;
+    const trackLength = course.length;
+    const budget = QUALITY_PROFILES[tier].buildingInstances;
 
     const segs = 360;
     const samples: TrackSample[] = [];
@@ -238,22 +290,14 @@ export class RendererVfxCell implements Cell {
 
     const root = new THREE.Group();
     root.add(horizonRes.group, propsRes.group);
-    this.worldGroup = root;
-    this.worldSetTime = (t: number) => {
-      horizonRes.setTime(t);
-      propsRes.setTime(t);
-    };
-    this.worldDispose = () => {
-      horizonRes.dispose();
-      propsRes.dispose();
-    };
-
-    this.builtTrackId = trackId;
-    this.scene.add(root);
-
     const haze = { dawn: 0xb89dbb, orbital: 0x9988de, edge: 0xeb686b, warp: 0x14567d };
-    this.scene.fog = new THREE.FogExp2(haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245);
-    this.renderPausedOnce = false;
+    const world:CircuitWorld = {
+      root, fog:new THREE.FogExp2(haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245),
+      setTime(t) { horizonRes.setTime(t); propsRes.setTime(t); },
+      dispose() { horizonRes.dispose(); propsRes.dispose(); },
+    };
+    this.worlds.set(trackId,world);
+    return world;
   }
 
   private detectSoftwareRenderer(): boolean {
@@ -331,6 +375,7 @@ export class RendererVfxCell implements Cell {
     const sampler = this.ctx.snapshots.getTrackSampler();
     if (!sampler) return;
 
+    if (snap.phase==='COUNTDOWN' || snap.phase==='RACING') this.prepareNext();
     this.elapsedVisual += dt;
 
     const pShip = snap.previousShip;
@@ -410,6 +455,7 @@ export class RendererVfxCell implements Cell {
         info.render.calls,
       );
       const ds = this.ctx.rootElement.dataset;
+      ds.sceneCache = String(this.worlds.size);
       ds.drawCalls = String(info.render.calls);
       ds.geometries = String(info.memory.geometries);
       ds.textures = String(info.memory.textures);
@@ -417,6 +463,7 @@ export class RendererVfxCell implements Cell {
   }
 
   resetRun(): void {
+    if (!this.ctx.snapshots.current.endless && this.builtTrackId) this.disposeWorlds(this.builtTrackId);
     this.childKernel.resetAllRuns();
     this.chaseCam.reset();
     this.boostVisual = 0;
@@ -433,7 +480,7 @@ export class RendererVfxCell implements Cell {
     this.unsubs = [];
     this.cleanupWindowListeners = [];
 
-    this.worldDispose?.();
+    this.disposeWorlds();
     this.childKernel.disposeAll();
     this.dawnSkyTex?.dispose();
     this.envTex?.dispose();

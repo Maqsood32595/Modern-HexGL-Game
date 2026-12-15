@@ -43,6 +43,7 @@ function createInitialTrackSample(): TrackSample {
 }
 
 export class SnapshotBuffer implements SnapshotService {
+  course?: SnapshotService['course'];
   readonly current: RaceSnapshot = {
     phase: 'BOOT',
     trackId: 'cityscape-reborn',

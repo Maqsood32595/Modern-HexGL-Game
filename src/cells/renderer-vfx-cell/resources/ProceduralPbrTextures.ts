@@ -7,6 +7,10 @@ export interface TrackPbrSet {
   dispose(): void;
 }
 
+// The deck relief is identical on every circuit. Reuse the immutable pixels
+// while keeping per-track repeat and texture lifetimes independent.
+let relief: Uint8Array<ArrayBuffer> | undefined;
+
 export function createTrackPbrMaps(barrierHex: number, trackLength: number): TrackPbrSet {
   if (typeof document === 'undefined') {
     const fallbackTex = (rgba: [number, number, number, number]): THREE.DataTexture => {
@@ -135,34 +139,37 @@ export function createTrackPbrMaps(barrierHex: number, trackLength: number): Tra
   roughnessMap.anisotropy = 8;
 
   // 3. Mipmapped soft Sobel normal map (smooth slope eliminates grazing aliasing speckles)
-  const hMap = new Float32Array(size * size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      let h = 0.75;
-      if (y % 128 < 2 || x % 128 < 2) h = 0.58;
-      if (x < 36 || x > size - 36) h = 0.88;
-      hMap[y * size + x] = h;
+  if (!relief) {
+    const hMap = new Float32Array(size * size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        let h = 0.75;
+        if (y % 128 < 2 || x % 128 < 2) h = 0.58;
+        if (x < 36 || x > size - 36) h = 0.88;
+        hMap[y * size + x] = h;
+      }
     }
-  }
-  const normalBuf = new Uint8Array(size * size * 4);
-  const strength = 0.9;
-  for (let y = 0; y < size; y++) {
-    const ym = (y - 1 + size) % size;
-    const yp = (y + 1) % size;
-    for (let x = 0; x < size; x++) {
-      const xm = (x - 1 + size) % size;
-      const xp = (x + 1) % size;
-      const dx = (hMap[y * size + xp]! - hMap[y * size + xm]!) * strength;
-      const dy = (hMap[yp * size + x]! - hMap[ym * size + x]!) * strength;
-      const len = Math.hypot(-dx, -dy, 1.0) || 1;
-      const off = (y * size + x) * 4;
-      normalBuf[off] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
-      normalBuf[off + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
-      normalBuf[off + 2] = Math.round(((1.0 / len) * 0.5 + 0.5) * 255);
-      normalBuf[off + 3] = 255;
+    const normalBuf = new Uint8Array(size * size * 4);
+    const strength = 0.9;
+    for (let y = 0; y < size; y++) {
+      const ym = (y - 1 + size) % size;
+      const yp = (y + 1) % size;
+      for (let x = 0; x < size; x++) {
+        const xm = (x - 1 + size) % size;
+        const xp = (x + 1) % size;
+        const dx = (hMap[y * size + xp]! - hMap[y * size + xm]!) * strength;
+        const dy = (hMap[yp * size + x]! - hMap[ym * size + x]!) * strength;
+        const len = Math.hypot(-dx, -dy, 1.0) || 1;
+        const off = (y * size + x) * 4;
+        normalBuf[off] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
+        normalBuf[off + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
+        normalBuf[off + 2] = Math.round(((1.0 / len) * 0.5 + 0.5) * 255);
+        normalBuf[off + 3] = 255;
+      }
     }
+    relief = normalBuf;
   }
-
+  const normalBuf = relief;
   const normalMap = new THREE.DataTexture(normalBuf, size, size, THREE.RGBAFormat);
   normalMap.wrapS = THREE.RepeatWrapping;
   normalMap.wrapT = THREE.RepeatWrapping;

@@ -6,6 +6,7 @@ import type {
   PauseReason,
   RaceSnapshot,
   SaveData,
+  TrackId,
   TrackSample,
 } from './simulation';
 
@@ -48,6 +49,8 @@ export interface TypedCommandBus {
 }
 
 export interface SnapshotService {
+  // Immutable track frames can be sampled without selecting a different circuit.
+  course?: (id:TrackId) => {length:number; sample:(distance:number,out?:TrackSample)=>TrackSample};
   resetRaceState(): void;
   readonly current: RaceSnapshot;
   getReadOnly(): Readonly<RaceSnapshot>;

@@ -132,6 +132,7 @@ export async function featureChecks(browser, url, test) {
     await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
     await expect(byId('pickup-bar')).toBeHidden();
     await expect(byId('dodge-bar')).toBeVisible();
+    if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','4');
     await expect(byId('dodged-count')).toHaveText(/^[1-9]\d*$/,{timeout:30000});
     await click('btn-pause');
     const score = Number(await byId('dodged-count').textContent());
@@ -194,6 +195,7 @@ export async function featureChecks(browser, url, test) {
     for (const name of ['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE','CITYSCAPE REBORN']) {
       await expect(byId('hud-pos')).toHaveText(name,{timeout:60000});
       await expect(root).toHaveAttribute('data-phase','RACING');
+      if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','4');
       expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(55);
       const nextSpeed = Number(await byId('speed-count').textContent());
       const nextHealth = Number(await byId('health-count').textContent());
