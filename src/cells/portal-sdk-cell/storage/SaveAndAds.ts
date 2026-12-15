@@ -48,6 +48,8 @@ export class SaveRepository {
       return {
         schemaVersion: 2,
         slices: sanitizeSlices(parsed.slices),
+        setup: parsed.setup === 'B' ? 'B' : 'A',
+        otherSlices: parsed.otherSlices ? sanitizeSlices(parsed.otherSlices) : undefined,
         selectedTrackId: parsed.selectedTrackId && VALID_TRACKS.has(parsed.selectedTrackId) ? parsed.selectedTrackId : 'cityscape-reborn',
         selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
         selectedDifficulty: parsed.selectedDifficulty && VALID_DIFFS.has(parsed.selectedDifficulty) ? parsed.selectedDifficulty : 'normal',

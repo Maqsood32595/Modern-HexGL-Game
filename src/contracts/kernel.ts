@@ -97,6 +97,7 @@ export interface DiagnosticsService {
 }
 
 export interface CellContext {
+  readonly featureScene?: { scene?: import('three').Scene };
   readonly events: TypedEventBus;
   readonly commands: TypedCommandBus;
   readonly snapshots: SnapshotService;

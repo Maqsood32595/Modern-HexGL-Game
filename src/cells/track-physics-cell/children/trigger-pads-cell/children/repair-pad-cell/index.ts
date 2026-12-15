@@ -19,7 +19,7 @@ export class RepairPadGrandchildCell implements SubCell<RepairPadContext> {
   onHit(pad: RepairPadDef, snap: RaceSnapshot): void {
     const maxShield = raceSpec(snap).shieldCapacity;
     const prev = snap.ship.shield;
-    snap.ship.shield = Math.min(maxShield, prev + pad.shieldGain);
+    if (snap.rules.padRepair) snap.ship.shield = Math.min(maxShield, prev + pad.shieldGain);
     const delta = snap.ship.shield - prev;
     snap.score += 180;
     if (delta > 0) {

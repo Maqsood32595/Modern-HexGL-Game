@@ -39,6 +39,10 @@ for (const file of walk(SRC)) {
     const targetAbs = resolve(file, '..', spec);
     const targetRel = relative(SRC, targetAbs).replace(/\\/g, '/');
     const dstScope = extractFractalScope(targetRel);
+    const targetFeature = targetRel.match(/^features\/([^/]+)\//)?.[1];
+    if (targetFeature && !rel.startsWith('features/' + targetFeature + '/')) {
+      violations.push(rel + ' must not import a removable feature directly');
+    }
 
     if (srcScope && dstScope && srcScope.parent !== dstScope.parent) {
       violations.push(`${rel} imports forbidden cross-parent cell "${spec}" (${dstScope.parent})`);

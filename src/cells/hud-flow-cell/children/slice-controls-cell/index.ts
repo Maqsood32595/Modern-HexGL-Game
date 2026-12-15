@@ -6,8 +6,8 @@ import './controls.css';
 export const featureMarkup = `
   <div class="feature-grid hidden" data-testid="feature-grid">
     ${sliceIds.map(id => `<label class="feature-row">
-      <span>${slices[id].label}<small>${slices[id].hint}</small></span>
-      <input type="checkbox" role="switch" aria-label="${slices[id].label}" data-testid="opt-${id}" data-slice="${id}" />
+      <span>${slices[id]!.label}<small>${slices[id]!.hint}</small></span>
+      <input type="checkbox" role="switch" aria-label="${slices[id]!.label}" data-testid="opt-${id}" data-slice="${id}" />
     </label>`).join('')}
   </div>`;
 

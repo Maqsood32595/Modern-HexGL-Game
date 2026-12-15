@@ -1,0 +1,29 @@
+import type { Scene } from 'three';
+import type { TypedEventBus } from './kernel';
+import type { RaceSnapshot, TrackSample } from './simulation';
+
+// Removing a switch restores the stock rule.
+export const baseRules = () => ({
+  drift: true, drafting: true, steeringAssist: true, boostRegen: true,
+  wallDamage: true, nearMiss: true, padBoost: true, padRepair: true, pace: 1,
+});
+export type RaceRules = ReturnType<typeof baseRules>;
+export interface FeatureContext {
+  readonly snap: RaceSnapshot;
+  readonly scene?: Scene;
+  readonly hud?: HTMLElement;
+  readonly on: TypedEventBus['on'];
+  readonly reducedMotion: () => boolean;
+  readonly sample: (distance: number) => TrackSample;
+  readonly award: (amount: number) => void;
+}
+export interface ActiveFeature {
+  step?(): void;
+  frame?(dt: number): void;
+  reset?(): void;
+  dispose?(): void;
+}
+export interface GameFeature {
+  configure?(rules: RaceRules, enabled: boolean): void;
+  mount?(context: FeatureContext): ActiveFeature | void;
+}

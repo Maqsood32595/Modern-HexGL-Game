@@ -1,4 +1,5 @@
-import { sliceIds } from './SliceSwitches';
+import { FeatureHost } from './FeatureHost';
+import { sanitizeSlices, setupDefaults, sliceIds } from './SliceSwitches';
 import { PHYSICS_CONFIG } from '../config/gameConfig';
 import type { Cell, CellContext } from '../contracts/kernel';
 import type { GamePhase } from '../contracts/simulation';
@@ -37,6 +38,7 @@ export class FractalKernel {
 
   private readonly simulationStages: readonly PipelineStageDef[];
   private readonly presentationStages: readonly PipelineStageDef[];
+  private readonly features = new FeatureHost();
   private readonly context: CellContext;
 
   private rafId: number | null = null;
@@ -58,6 +60,7 @@ export class FractalKernel {
     this.presentationStages = manifest.presentation;
 
     this.context = {
+      featureScene: this.features,
       events: this.events,
       commands: this.commands,
       snapshots: this.snapshots,
@@ -89,6 +92,7 @@ export class FractalKernel {
     this.registry.createAll();
     await this.registry.initAll(this.context);
     await this.registry.startAll();
+    this.features.start(this.context);
     this.snapshots.resetRaceState();
     this.setPhase('MENU');
     this.events.emit('application.ready', { timestamp: Date.now() });
@@ -100,6 +104,7 @@ export class FractalKernel {
     if (this.pause.isPaused()) return;
     this.snapshots.capturePreviousShip();
     for (const s of this.simulationStages) {
+      if (s.stage === 'progress' && this.snapshots.current.phase === 'RACING') this.features.step();
       this.registry.get(s.cell).runStage?.(s.stage, dt, 1);
     }
   }
@@ -139,6 +144,22 @@ export class FractalKernel {
       this.pause.setReason(reason, !currentlyHas);
     });
 
+    this.commands.handle('app.useSetup', ({setup, replace}) => {
+      if (this.snapshots.current.phase !== 'MENU' || (setup !== 'A' && setup !== 'B')) return;
+      const current = this.session.getSaveData().setup ?? 'A';
+      if (current === setup && !replace) return;
+      this.session.updateSaveData(d => {
+        if (current !== setup) {
+          const previous = d.slices ?? {};
+          d.slices = d.otherSlices ?? setupDefaults(setup);
+          d.otherSlices = previous;
+        }
+        if (replace) d.slices = sanitizeSlices(replace);
+        d.setup = setup;
+      });
+      this.events.emit('setup.changed', {setup});
+    });
+
     this.commands.handle('app.setSlice', ({ id, enabled }) => {
       // Race rules remain fixed for the entire run, including pauses.
       if (this.snapshots.current.phase !== 'MENU' || !sliceIds.includes(id) || typeof enabled !== 'boolean') return;
@@ -160,10 +181,7 @@ export class FractalKernel {
       if (this.disposed) return;
 
       const { frameDt, alpha } = this.clock.advance(nowMs, this.pause.isPaused(), (dt) => {
-        this.snapshots.capturePreviousShip();
-        for (const stageDef of this.simulationStages) {
-          this.registry.get(stageDef.cell).runStage?.(stageDef.stage, dt, 1);
-        }
+        this.stepSimulation(dt);
       });
 
       if (frameDt > 0) {
@@ -177,6 +195,7 @@ export class FractalKernel {
       }
 
       const renderDt = frameDt > 0 ? frameDt : this.clock.fixedDt;
+      this.features.frame(renderDt);
       for (const stageDef of this.presentationStages) {
         this.registry.get(stageDef.cell).runStage?.(stageDef.stage, renderDt, alpha);
       }
@@ -195,6 +214,7 @@ export class FractalKernel {
       this.rafId = null;
       this.diagnostics.incrementRaf(-1);
     }
+    this.features.dispose();
     this.registry.disposeAll();
     this.resources.clearAll();
     this.events.clear();

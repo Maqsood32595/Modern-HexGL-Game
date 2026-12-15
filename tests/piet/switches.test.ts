@@ -12,7 +12,7 @@ describe('PIET | switch isolation and storage', () => {
       const seen:string[] = [];
       events.on('slice.changed', msg => seen.push(msg.id));
       const save = session.getSaveData();
-      expect(sliceEnabled(save.slices,id)).toBe(slices[id].defaultOn);
+      expect(sliceEnabled(save.slices,id)).toBe(slices[id]!.defaultOn);
       for (const enabled of [false,false,true,true]) {
         commands.dispatch('app.setSlice',{id,enabled});
         expect(save.slices).toEqual({[id]:enabled});

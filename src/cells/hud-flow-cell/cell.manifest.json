@@ -32,6 +32,7 @@
     "leaderboard.updated"
   ],
   "subscribes": [
+    "setup.changed",
     "slice.changed",
     "endless.advanced",
     "application.ready",

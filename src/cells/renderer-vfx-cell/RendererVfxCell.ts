@@ -88,6 +88,7 @@ export class RendererVfxCell implements Cell {
 
   async init(context: CellContext): Promise<void> {
     this.ctx = context;
+    if (context.featureScene) context.featureScene.scene = this.scene;
     await this.childKernel.initAll(context);
     this.qualityTier = context.session.getSaveData().settings.qualityTier;
     const winW = typeof window !== 'undefined' ? window.innerWidth : 1280;

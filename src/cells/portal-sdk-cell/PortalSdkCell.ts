@@ -114,6 +114,8 @@ export class PortalSdkCell implements Cell {
         persistNow();
       }),
       context.events.on('lap.completed', () => persistNow()),
+      context.events.on('pickup.paid', persistNow),
+      context.events.on('setup.changed', persistNow),
       context.events.on('slice.changed', persistNow),
       context.events.on('audio.settingsChanged', () => persistNow()),
       context.events.on('track.selected', () => persistNow()),
