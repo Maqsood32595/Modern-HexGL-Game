@@ -1,0 +1,8 @@
+{
+  "id": "competitive-rivals",
+  "owner": "competitive-rivals",
+  "label": "Competitive rivals",
+  "hint": "Rivals chase, switch lanes and boost to pass. Set difficulty with Class on the launch grid.",
+  "group": "Race",
+  "defaultOn": true
+}
