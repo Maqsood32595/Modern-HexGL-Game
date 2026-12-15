@@ -1,0 +1,9 @@
+{
+  "id": "dodge-traffic",
+  "owner": "dodge-traffic",
+  "label": "Dodge traffic",
+  "hint": "Replace pickup totals with clean passes and a separate best score.",
+  "group": "Endless",
+  "defaultOn": false,
+  "requires": "endless"
+}
