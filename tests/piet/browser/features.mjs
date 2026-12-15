@@ -22,7 +22,7 @@ export async function featureChecks(browser, url, test) {
     const {page, byId, click, features, errors, root} = await open();
     await page.addInitScript(() => {
       const key = 'hexgl_evolution_save_v1';
-      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      if (!globalThis.localStorage.getItem(key)) globalThis.localStorage.setItem(key, JSON.stringify({
         credits:500, bestRaceSec:74, unlockedCrafts:['hex-mk1f'],
       }));
     });
@@ -68,7 +68,7 @@ export async function featureChecks(browser, url, test) {
 
   await test('Portrait feature switches, unavailable WebGPU fallback and touch layout', async () => {
     const {page, byId, click, features, errors, root} = await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    await page.addInitScript(() => Object.defineProperty(navigator,'gpu',{value:undefined}));
+    await page.addInitScript(() => Object.defineProperty(globalThis.navigator,'gpu',{value:undefined}));
     await page.goto(url);
     await features();
     await click('opt-webgpu');
@@ -97,8 +97,8 @@ export async function featureChecks(browser, url, test) {
     // Only advance frame timestamps. The production clock still limits each
     // render to 30 real 120 Hz simulation steps. Use no game state hooks.
     await page.addInitScript(() => {
-      const next = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = fn => next(t => fn(t * 32));
+      const next = globalThis.requestAnimationFrame.bind(globalThis);
+      globalThis.requestAnimationFrame = fn => next(t => fn(t * 32));
     });
     await page.goto(url);
     await click('btn-endless');
