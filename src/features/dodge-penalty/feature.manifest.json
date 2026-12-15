@@ -1,0 +1,9 @@
+{
+  "id": "dodge-penalty",
+  "owner": "dodge-penalty",
+  "label": "Dodge score penalty",
+  "hint": "Dodge only. Earn 1 for a clean pass and lose 1 for a hit. A hit ship never scores.",
+  "group": "Endless",
+  "defaultOn": true,
+  "requires": "endless"
+}

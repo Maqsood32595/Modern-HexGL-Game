@@ -58,9 +58,11 @@ In a regular race the top counters show the pads hit out of the pads available o
 
 ### Dodge traffic
 
-Open **Settings → Game Features → Endless** and enable **Dodge traffic**. The Endless launch button changes to **Dodge**. Pass a ship without touching it to earn a point. **Dodged** and **Best** replace the pickup counts. A collision costs that pass and removes 10–20 shield points depending on closing speed, capped at the shield available. A sustained scrape against the same ship only costs shield once. Green repair pads still work and the run continues at zero shield.
+Open **Settings → Game Features → Endless** and enable **Dodge traffic**. The Endless launch button changes to **Dodge**. **Score** and **Best** replace the pickup counts. A clean pass earns one point. **Dodge score penalty** starts enabled. The first touch of each ship costs one point, down to zero. That ship can never earn a point, even if you pull away and pass it later. Hitting a ship at 10 points leaves you at 9. Passing that same ship leaves you at 9. A clean pass of another ship returns you to 10.
 
-Use **Rankings → Dodges** to see the top eight local attempts. Switch Dodge traffic off to return to the pickup board. Pickup effects and enabled coin rewards still work in Dodge.
+Turn off **Dodge score penalty** for a simple count of clean passes. **Dodge shield damage** is independent and removes 10–20 shield points per ship depending on closing speed, capped at the shield available. Green repair pads still work and the run continues at zero shield. Neither penalty applies to regular races or Endless Collection.
+
+Use **Rankings → Dodges** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Switch Dodge traffic off to return to the pickup board. Pickup effects and enabled coin rewards still work in Dodge.
 
 ## Game features
 
@@ -95,13 +97,14 @@ Use **Setup A** and **Setup B** to store two combinations. Reset affects the cur
 | `slice/endless-rankings-cell` | Live Endless rankings |
 | `slice/piet` | In-memory testing and Chrome benchmarking |
 | `slice/playstyle-support` | Shared pickup geometry and PIET fixtures |
+| `slice/dodge-scoring` | Current score, best per run, collision feedback and rankings |
 | `slice/race-interactions` | Rival plans, collision effects and separate rankings |
 | `slice/piet-playstyles` | Switch, browser and removal checks |
 | `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
 
 ### Remove one experiment
 
-Each new feature branch starts from the same shared base and adds one folder containing its manifest, implementation and PIET tests. Deleting a remote branch leaves merged code in `main`. Use the switch for a quick comparison. To test permanent removal, run `npm run test:removal -- dodge-traffic` or substitute another folder name. The command builds a disposable copy, checks the manifests and imports, runs TypeScript and the remaining tests, and builds a fresh bundle. Use `--all` to omit all optional folders together.
+Each optional feature branch adds one folder containing its manifest, implementation and PIET tests. Deleting a remote branch leaves merged code in `main`. Use the switch for a quick comparison. To test permanent removal, run `npm run test:removal -- dodge-traffic` or substitute another folder name. The command builds a disposable copy, checks the manifests and imports, runs TypeScript and the remaining tests, and builds a fresh bundle. Use `--all` to omit all optional folders together.
 
 For permanent removal, delete only the selected folder under `src/features` on a new branch, rerun verification and merge the change. Removed switches are ignored when saves load. The original 13 switches belong to core cells and do not use the folder removal procedure.
 
