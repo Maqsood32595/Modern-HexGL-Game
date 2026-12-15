@@ -1,0 +1,8 @@
+{
+  "id": "floating-markers",
+  "owner": "floating-markers",
+  "label": "Floating markers",
+  "hint": "See cyan chevrons and green repair crosses above upcoming pads.",
+  "group": "Pickups",
+  "defaultOn": true
+}
