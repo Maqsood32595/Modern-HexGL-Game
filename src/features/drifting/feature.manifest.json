@@ -1,0 +1,8 @@
+{
+  "id": "drifting",
+  "owner": "drifting",
+  "label": "Drift",
+  "hint": "Brake while steering to drift and recharge boost.",
+  "group": "Race",
+  "defaultOn": true
+}
