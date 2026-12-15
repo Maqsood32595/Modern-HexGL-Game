@@ -1,0 +1,8 @@
+{
+  "id": "ship-sparks",
+  "owner": "ship-sparks",
+  "label": "Ship sparks",
+  "hint": "Throw sparks from the point of impact when Ship contact is on.",
+  "group": "Effects",
+  "defaultOn": true
+}
