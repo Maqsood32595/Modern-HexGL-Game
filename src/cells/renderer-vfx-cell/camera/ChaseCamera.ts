@@ -125,8 +125,15 @@ export class ChaseCamera {
       this.shakeTimeLeft = Math.max(0, this.shakeTimeLeft - dt);
       const decay = this.shakeTimeLeft / (CAMERA_CONFIG.impactShakeMaxMs / 1000);
       const mag = this.shakeAmplitude * decay;
-      this.tmpPos.x += (Math.random() - 0.5) * mag;
-      this.tmpPos.y += (Math.random() - 0.5) * mag;
+      if (snap.rules.smoothContact) {
+        // Phase-locked, damped recoil instead of a fresh random kick per frame.
+        const phase = (1-decay)*Math.PI;
+        this.tmpPos.addScaledVector(this.tmpUp.set(s.binormal.x,s.binormal.y,s.binormal.z), Math.sin(phase*3)*mag*.16);
+        this.tmpPos.y += Math.sin(phase*2)*mag*.09;
+      } else {
+        this.tmpPos.x += (Math.random() - 0.5) * mag;
+        this.tmpPos.y += (Math.random() - 0.5) * mag;
+      }
     }
 
     this.tmpLook.set(

@@ -64,28 +64,41 @@ export class GrandRivalFleetCell implements SubCell {
     rivals: readonly RivalSnapshot[],
     sampler: (distance: number, out?: TrackSample) => TrackSample,
     visible: boolean,
+    alpha: number,
   ): void {
     this.group.visible = visible;
     if (!visible) return;
-    for (let i = 0; i < this.ships.length; i++) this.ships[i]!.visible = i < rivals.length;
+    // Keep a hull attached to its own pilot when the first traffic ship
+    // despawns. Index-based reassignment briefly hid the next ship.
+    for (const m of this.ships) {
+      m.visible = false;
+      if (!rivals.some(r=>r === m.userData.pilot)) m.userData.pilot = undefined;
+    }
     for (let i = 0; i < Math.min(rivals.length, this.ships.length); i++) {
       const r = rivals[i]!;
-      const mesh = this.ships[i]!;
+      const mesh = this.ships.find(m => m.userData.pilot === r) ??
+        this.ships.find(m => !m.userData.pilot)!;
+      mesh.userData.pilot = r;
+      mesh.visible = true;
       this.setHull(mesh, r.craftId);
       const plume = mesh.children[1]!;
       plume.scale.set(1, 1, r.plan?.boosting ? 6 : 1);
       plume.position.z = r.plan?.boosting ? -3.95 : -2.86;
-      const s = sampler(r.distance, this.sampleOut);
+      const prev = r.previous;
+      const distance = prev ? prev.distance + (r.distance-prev.distance)*alpha : r.distance;
+      const offset = prev ? prev.offset + (r.lateralOffset-prev.offset)*alpha : r.lateralOffset;
+      const bank = prev ? prev.bank + (r.bank-prev.bank)*alpha : r.bank;
+      const s = sampler(distance, this.sampleOut);
       this.tmpR.set(-s.binormal.x, -s.binormal.y, -s.binormal.z);
       this.tmpU.set(s.normal.x, s.normal.y, s.normal.z);
       this.tmpF.set(s.tangent.x, s.tangent.y, s.tangent.z);
       this.basis.makeBasis(this.tmpR, this.tmpU, this.tmpF);
       mesh.quaternion.setFromRotationMatrix(this.basis);
-      mesh.rotateZ(r.bank);
+      mesh.rotateZ(bank);
       mesh.position.set(
-        s.position.x + s.binormal.x * r.lateralOffset + s.normal.x * 1.18,
-        s.position.y + s.binormal.y * r.lateralOffset + s.normal.y * 1.18,
-        s.position.z + s.binormal.z * r.lateralOffset + s.normal.z * 1.18,
+        s.position.x + s.binormal.x * offset + s.normal.x * 1.18,
+        s.position.y + s.binormal.y * offset + s.normal.y * 1.18,
+        s.position.z + s.binormal.z * offset + s.normal.z * 1.18,
       );
     }
   }

@@ -6,6 +6,7 @@ import type { RaceSnapshot, TrackSample } from './simulation';
 export const baseRules = () => ({
   drift: true, drafting: true, steeringAssist: true, boostRegen: true,
   wallDamage: true, nearMiss: true, padBoost: true, padRepair: true, pace: 1,
+  smoothContact: false,
   shipContact: false, shipSparks: false, dodgeMode: false, trafficDamage: 0, dodgePenalty: 0,
 });
 export type RaceRules = ReturnType<typeof baseRules>;
@@ -21,7 +22,7 @@ export interface FeatureContext {
 }
 export interface ActiveFeature {
   step?(dt: number): void;
-  afterStep?(): void;
+  afterStep?(dt:number): void;
   frame?(dt: number): void;
   reset?(): void;
   dispose?(): void;
