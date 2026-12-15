@@ -305,7 +305,9 @@ kbd + kbd { margin-left: -3px; }
 .pickup-bar b { font: 800 18px/1 var(--display); color: white; }
 .speed-count { color: #55e1ff; }
 .health-count { color: #64efae; }
-.total-count { color: #ffb26a; }
+.solo .speed-count b { color: #70ecff; font-size: 1.55em; }
+.solo .pickup-bar { border-color: #4ddeff88; }
+.best-count { color: #ffb26a; }
 @media(max-width: 1090px) {
   .pickup-bar span { display: none; }
   .pickup-bar div { padding: 0 7px; gap: 4px; }

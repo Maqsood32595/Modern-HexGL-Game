@@ -56,7 +56,7 @@ export class HudFlowCell implements Cell {
   private pickupBar!: HTMLElement;
   private speedCount!: HTMLElement;
   private healthCount!: HTMLElement;
-  private totalCount!: HTMLElement;
+  private bestCount!: HTMLElement;
 
   private touchState = { left: false, right: false, boost: false, brake: false };
   private unsubs: (() => void)[] = [];
@@ -101,7 +101,7 @@ export class HudFlowCell implements Cell {
             <span>SPEED</span><b data-testid="speed-count"></b></div>
           <div class="health-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 1h8v7h7v8h-7v7H8v-7H1V8h7z"/></svg>
             <span>HEALTH</span><b data-testid="health-count"></b></div>
-          <div class="total-count hidden" data-testid="run-pickups"></div>
+          <div class="best-count hidden" data-testid="speed-best"></div>
         </div>
         <div class="hud-actions">
           <button type="button" class="hud-icon-btn" data-testid="btn-mute">MUTE: OFF</button>
@@ -259,7 +259,7 @@ export class HudFlowCell implements Cell {
     this.pickupBar = q('[data-testid="pickup-bar"]');
     this.speedCount = q('[data-testid="speed-count"]');
     this.healthCount = q('[data-testid="health-count"]');
-    this.totalCount = q('[data-testid="run-pickups"]');
+    this.bestCount = q('[data-testid="speed-best"]');
     this.posPillEl = q('[data-testid="hud-pos"]');
     this.timePillEl = q('[data-testid="hud-time"]');
     this.toastEl = q('[data-testid="hud-toast"]');
@@ -571,14 +571,16 @@ export class HudFlowCell implements Cell {
     }
 
     const c = snap.pickups;
-    const speed = c.speed + '/' + c.speedPads;
-    const health = c.health + '/' + c.healthPads;
+    const speed = snap.endless ? String(c.totalSpeed) : c.speed + '/' + c.speedPads;
+    const health = snap.endless ? String(c.totalHealth) : c.health + '/' + c.healthPads;
     if (this.speedCount.textContent !== speed) this.speedCount.textContent = speed;
     if (this.healthCount.textContent !== health) this.healthCount.textContent = health;
-    const total = snap.endless ? 'TOTAL ' + (c.totalSpeed + c.totalHealth) : '';
-    if (this.totalCount.textContent !== total) {
-      this.totalCount.classList.toggle('hidden', !snap.endless);
-      this.totalCount.textContent = total;
+    const save = this.ctx.session.getSaveData();
+    const best = snap.endless && sliceEnabled(save.slices, 'endlessRanks')
+      ? 'BEST ' + (save.endlessRanks?.[0]?.speed ?? 0) : '';
+    if (this.bestCount.textContent !== best) {
+      this.bestCount.classList.toggle('hidden', !best);
+      this.bestCount.textContent = best;
     }
 
     const lapStr = snap.endless ? '∞  ' + snap.lap : `LAP ${snap.lap}/${snap.totalLaps}`;
