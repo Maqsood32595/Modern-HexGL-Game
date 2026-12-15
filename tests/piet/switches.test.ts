@@ -26,6 +26,34 @@ describe('PIET | switch isolation and storage', () => {
     } finally { kernel.dispose(); }
   });
 
+  it('keeps settings separate while sharing one garage, and rejects mid-race changes', async () => {
+    const {kernel} = makeHeadlessKernel();
+    try {
+      await kernel.boot();
+      const {commands,session,snapshots} = kernel;
+      session.updateSaveData(d => { d.credits=560; });
+      commands.dispatch('app.setSlice',{id:'tierBonuses',enabled:false});
+      commands.dispatch('app.useSetup',{setup:'B'});
+      expect(snapshots.current.tierBonuses).toBe(true);
+      commands.dispatch('app.unlockCraft',{craftId:'phantom-x1'});
+      commands.dispatch('app.setSlice',{id:'garage3d',enabled:false});
+      commands.dispatch('app.useSetup',{setup:'A'});
+      const save = session.getSaveData();
+      expect(save.credits).toBe(310);
+      expect(save.unlockedCrafts).toContain('phantom-x1');
+      expect(save.slices).toEqual({tierBonuses:false});
+      expect(snapshots.current.tierBonuses).toBe(false);
+      const adapter = new LocalPortalAdapter();
+      adapter.loadSave = async () => JSON.stringify(save);
+      const loaded = await new SaveRepository(adapter).load();
+      expect(loaded.otherSlices?.garage3d).toBe(false);
+      expect(loaded.slices).toEqual(save.slices);
+      commands.dispatch('app.startRace',{});
+      commands.dispatch('app.useSetup',{setup:'B'});
+      expect(session.getSaveData().setup).toBe('A');
+    } finally { kernel.dispose(); }
+  });
+
   it('preserves hidden preferences and owned ships with rewards and tier bonuses disabled',async () => {
     const {kernel} = makeHeadlessKernel();
     try {
