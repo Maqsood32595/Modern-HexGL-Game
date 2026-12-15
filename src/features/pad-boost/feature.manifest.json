@@ -1,0 +1,8 @@
+{
+  "id": "pad-boost",
+  "owner": "pad-boost",
+  "label": "Speed pad boost",
+  "hint": "Accelerate on speed pads. Pickups still count when off.",
+  "group": "Pickups",
+  "defaultOn": true
+}
