@@ -111,7 +111,6 @@ button:active { filter: brightness(.83); }
 .lb-row { grid-template-columns: 26px minmax(55px, .65fr) 1.5fr auto; overflow-wrap: anywhere; }
 @media (max-width: 440px) {
   .lb-row { gap: 5px; padding-inline: 3px; }
-  .garage-grid { grid-template-columns: 1fr; }
 }
 .class-row > svg { margin-left: -24px; color: var(--amber); pointer-events: none; }
 .personal { margin-left: auto; gap: .5em; color: #bcc9e0; }
@@ -190,7 +189,7 @@ kbd + kbd { margin-left: -3px; }
 }
 .brand-title { font: italic 800 33px var(--display); color: white; letter-spacing: .03em; }
 .brand-sub { margin: .5em 0 1.4em; }
-.btn-primary, .btn-secondary, .craft-card, .craft-action-btn, .stat-box, .hud-pill, .hud-icon-btn, .race-minimap-wrap { border-radius: 3px; }
+.btn-primary, .btn-secondary, .stat-box, .hud-pill, .hud-icon-btn, .race-minimap-wrap { border-radius: 3px; }
 .btn-primary { background: linear-gradient(100deg,#ff7244,#ff4126); border: 0; }
 .hud-pill, .hud-icon-btn { font-family: var(--font-ui); }
 .hud-actions { margin-left: auto; }
@@ -258,7 +257,8 @@ kbd + kbd { margin-left: -3px; }
   .wordmark { position: absolute; top: max(4dvh, env(safe-area-inset-top)); left: var(--edge); width: min(51vw,29dvh); }
   .wordmark span { font-size: clamp(10px, 2.6vw, 15px); }
   .tools { top: 4dvh; padding: 0 9px; }
-  .prefs, .credits { height: 36px; }
+  .prefs, .credits { height: 36px; font-size: 11px; }
+  .credits { gap: 3px; }
   .launch .prefs { padding-left: 3px; }
   .prefs span, .craft-tag, .grid-footer { display: none; }
   .circuit { padding-top: 1dvh; }

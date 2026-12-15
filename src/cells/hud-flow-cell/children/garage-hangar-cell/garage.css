@@ -1,0 +1,121 @@
+/* The race canvas behind the HUD renders the hangar while the menu is inert. */
+.launch[inert] { visibility: hidden; }
+.hangar {
+  --gutter: clamp(22px, 4vw, 104px);
+  --line: #bcddff38;
+  --ice: #b2c4df;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  display: grid;
+  grid-template-areas: 'head head' 'stage info' 'fleet fleet';
+  grid-template-columns: minmax(0,1fr) clamp(344px, 32vw, 620px);
+  grid-template-rows: clamp(66px, 11vh, 126px) 1fr clamp(120px, 20vh, 240px);
+  padding: 0 var(--gutter) 4dvh;
+  background: linear-gradient(180deg,#050d20 0%,#050f22bf 11%,transparent 32%,transparent 52%,#050e23ed 81%,#050c1c),
+              linear-gradient(90deg,transparent 38%,#050d2090 57%,#061029f8 69%,#060d1f);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hangar svg { width: 21px; height: 21px; flex: none; }
+.hangar button { color: inherit; background: #13243dc2; border: 1px solid var(--line); }
+.hangar button:hover:not(:disabled) { border-color: var(--amber); background: #263859; }
+.bay-head { grid-area: head; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line); }
+.bay-head h2 { margin: 0; font: italic 800 clamp(25px,4.3dvh,52px)/1 var(--display); letter-spacing: .035em; }
+.bay-head button, .balance, .bay-tools button, .drag-help, .hangar .buy, .ownership {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.bay-head button { padding: 8px 14px; font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+.balance { margin-left: auto; color: #ffc16a; font-size: clamp(12px,1.75dvh,21px); letter-spacing: .09em; }
+.balance strong { color: #fff; font-size: 1.35em; }
+.bay-showcase { grid-area: stage; position: relative; cursor: grab; touch-action: none; }
+.bay-showcase:active { cursor: grabbing; }
+.bay-tools { position: absolute; left: 0; bottom: 3.1dvh; display: flex; align-items: center; gap: 6px; }
+.bay-tools button { min-width: 43px; height: 37px; background: #061127bf; font-size: 18px; }
+.bay-tools button svg, .drag-help svg { width: 17px; height: 17px; }
+.drag-help { font-size: 11px; letter-spacing: .15em; margin-right: 12px; color: #cfdeef; }
+.bay-loading:not(:empty) { position: absolute; left: 50%; top: 47%; transform: translate(-50%,-50%); background: #071229cf; padding: 9px 18px; }
+.bay-details { grid-area: info; align-self: center; min-width: 0; padding-left: 2.5vw; }
+.bay-tier { display: flex; align-items: center; gap: .84em; color: #ff8668; font-size: clamp(11px,1.65dvh,19px); letter-spacing: .17em; font-weight: 700; }
+.bay-tier i { width: 24px; height: 2px; background: var(--red); }
+.bay-sheet h3 { font: italic 800 min(7.2dvh,4.6vw,92px)/1 var(--display); margin: .14em 0 .18em; }
+.bay-sheet p { color: var(--ice); font-size: clamp(14px,2dvh,22px); line-height: 1.38; margin: 0; max-width: 40ch; }
+.stats { display: grid; gap: 1.6dvh; margin: 2.7dvh 0 3dvh; }
+.spec > div:first-child { display: flex; align-items: baseline; font-size: clamp(14px,2dvh,22px); }
+.spec strong { margin-left: auto; }
+.spec small { color: var(--ice); }
+.gain, .loss { margin-left: .65em; font-size: .94em; }
+.gain { color: #58e3bf; }
+.loss { color: #ff957b; }
+.rail { margin-top: .8dvh; background: #ffffff24; height: clamp(5px, .95dvh, 12px); transform: skew(-15deg); mask: repeating-linear-gradient(90deg,black 0 4.5%, transparent 4.5% 5%); }
+.rail i { display: block; height: 100%; background: linear-gradient(90deg,#268ad6,#73efff); }
+.hangar .buy {
+  width: 100%; height: 7dvh; min-height: 42px;
+  background: linear-gradient(106deg,#ff7244,#ff4126);
+  clip-path: polygon(0 0,100% 0,100% 73%,96% 100%,0 100%);
+  font: italic 800 clamp(19px,3.15dvh,38px) var(--display); letter-spacing: .05em;
+}
+.hangar .buy:hover:not(:disabled) { background: #ff7350; }
+.hangar .buy:disabled { background: #19324fdb; color: #d7e8ff; cursor: default; }
+.bay-hint { display: block; text-align: center; font-size: clamp(12px,1.75dvh,20px); color: var(--ice); margin-top: .9dvh; }
+.fleet { grid-area: fleet; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: clamp(8px,1vw,22px); border-top: 1px solid var(--line); padding-top: 2.4dvh; }
+.hangar .craft-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: end;
+  background: radial-gradient(ellipse at 50% 110%,#294969,#0b172e 80%); font-weight: 700; padding: 0; }
+.hangar .craft-card[aria-pressed=true] { border-color: var(--red); box-shadow: inset 0 -3px var(--red); background: radial-gradient(ellipse at 50% 100%,#96452c,#1e1c2e 80%); }
+.craft-card img { position: absolute; top: 10%; width: 94%; height: 69%; object-fit: contain; filter: drop-shadow(0 8px 4px #0008); }
+.tier, .ownership { position: absolute; top: 7%; font-size: clamp(11px,1.5dvh,17px); }
+.tier { left: 6%; color: #b6c9e4; letter-spacing: .1em; }
+.ownership { right: 6%; color: #afc3de; font-size: 10px; gap: 3px; }
+.ownership:has(b) { color: #65ffdd; }
+.ownership svg { width: 15px; height: 15px; }
+.ship-name { margin-bottom: 5%; font: italic 700 clamp(15px,2.35dvh,30px) var(--display); letter-spacing: .05em; }
+@media (max-height: 600px) and (orientation:landscape) {
+  .hangar { --gutter: 3vw; grid-template-columns: 1fr 35vw; grid-template-rows: 13dvh 1fr 22dvh; padding-bottom: 2dvh; }
+  .bay-head button { padding: 4px 9px; }
+  .bay-details { padding-left: .5vw; }
+  .bay-sheet p, .ownership b, .drag-help { display: none; }
+  .bay-sheet h3 { font-size: 6.5dvh; }
+  .stats { gap: 1.5dvh; margin: 2.5dvh 0; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .spec > div:first-child, .bay-tier { font-size: clamp(10px,1.35vw,14px); }
+  .spec strong { font-size: 1em; }
+  .spec small, .gain, .loss { display:none; }
+  .bay-hint { font-size: 11px; }
+  .hangar .buy { min-height: 32px; height: 9dvh; }
+  .bay-tools { bottom: 1dvh; }
+  .bay-tools button { height: 31px; }
+  .fleet { padding-top: 1.3dvh; }
+  .ship-name { margin-bottom: 2%; font-size: 13px; }
+  .tier,.ownership { font-size: 10px; top: 4%; }
+  .craft-card img { top: 4%; }
+}
+@media (orientation:portrait) {
+  .hangar {
+    --gutter: 4.5vw;
+    grid-template-areas: 'head' 'stage' 'fleet' 'info';
+    grid-template-columns: 100%;
+    grid-template-rows: 8dvh minmax(0,1fr) 12dvh auto;
+    padding-bottom: max(2.2dvh, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg,#050d20,transparent 22%,#0712284d 37%,#060e22fb 53%,#060d1f);
+  }
+  .bay-head { gap: 12px; }
+  .bay-head button { font-size: 11px; padding: 6px; gap: 5px; }
+  .bay-head h2 { font-size: 24px; }
+  .bay-tools { bottom: 1.4dvh; width: 100%; justify-content: center; }
+  .bay-tools button { height: 33px; }
+  .drag-help { letter-spacing: .04em; font-size: 10px; margin-right: 2px; }
+  .fleet { gap: 4px; padding-top: 1.4dvh; }
+  .craft-card img { width: 110%; top: 13%; height: 65%; }
+  .ship-name { font-size: min(2.85vw,17px); letter-spacing: 0; white-space: nowrap; margin-bottom: 8%; }
+  .ownership b { display: none; }
+  .tier, .ownership { top: 4%; font-size: 10px; }
+  .ownership svg { width: 12px; height: 12px; }
+  .bay-details { padding: 2dvh 0 0; }
+  .bay-tier { font-size: clamp(10px,1.5dvh,14px); }
+  .bay-sheet h3 { font-size: 4dvh; }
+  .bay-sheet p { font-size: min(3.5vw,1.75dvh); max-width: 100%; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 1.6dvh 4vw; margin: 2dvh 0; }
+  .spec > div:first-child { font-size: clamp(11px, 3.08vw, 17px); }
+  .rail { height: .75dvh; }
+  .hangar .buy { height: 5.8dvh; }
+  .bay-hint { font-size: min(12px,1.7dvh); }
+}

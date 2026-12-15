@@ -177,7 +177,7 @@ async function runPiet() {
     });
 
     gate('Gate 5: Garage Hangar, Difficulty Class & Ranks Flows');
-    await t('Opens Garage (4 crafts), cycles Difficulty, opens Ranks & Settings without errors', async () => {
+    await t('Opens Garage (5 crafts), cycles Difficulty, opens Ranks & Settings without errors', async () => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await ctx.newPage();
       const errs = [];
@@ -191,7 +191,7 @@ async function runPiet() {
 
       await page.click('[data-testid="btn-open-garage"]');
       const craftCount = await page.locator('.craft-card').count();
-      assert(craftCount === 4, `Expected 4 craft cards in Garage, got ${craftCount}`);
+      assert(craftCount === 5, `Expected 5 craft cards in Garage, got ${craftCount}`);
       await page.click('[data-testid="btn-close-garage"]');
 
       await page.click('[data-testid="btn-diff-cycle"]');

@@ -41,7 +41,7 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
 
     // 2. Garage & Leaderboard modals + Difficulty toggle + Settings persistence check
     await page.click('[data-testid="btn-open-garage"]');
-    expect(await page.locator('.craft-card').count()).toBe(4);
+    expect(await page.locator('.craft-card').count()).toBe(5);
     await page.click('[data-testid="btn-close-garage"]');
 
     await page.click('[data-testid="btn-diff-cycle"]');

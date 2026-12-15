@@ -17,7 +17,7 @@ function glyph(name: keyof typeof icons) {
 export const launchGrid = `
 <div class="launch" data-testid="screen-menu">
   <div class="tools">
-    <span class="credits">${glyph('credit')} <b data-testid="menu-credits">0</b> CR</span>
+    <span class="credits">${glyph('credit')} <b data-testid="menu-credits">0</b> COINS</span>
     <button type="button" class="prefs" data-testid="btn-open-settings" aria-label="Settings">${glyph('levels')}<span>SETTINGS</span></button>
   </div>
   <div class="grid-panel">
