@@ -1,0 +1,8 @@
+{
+  "id": "rail-damage",
+  "owner": "rail-damage",
+  "label": "Wall damage",
+  "hint": "Lose shield on impact. Endless still continues at zero.",
+  "group": "Race",
+  "defaultOn": true
+}
