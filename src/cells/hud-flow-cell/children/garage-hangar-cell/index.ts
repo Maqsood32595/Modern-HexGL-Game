@@ -1,3 +1,4 @@
+import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import { CRAFT_CATALOG, DIFFICULTY_PROFILES, getCraftSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId, CraftSpec, DifficultyTier } from '../../../../contracts/simulation';
@@ -21,6 +22,7 @@ export const garageMarkup = `
       <span class="balance">${coin} <strong data-testid="garage-credits">0</strong> COINS</span>
     </header>
     <div class="bay-showcase" data-testid="garage-viewport" aria-label="Drag to rotate, scroll or pinch to zoom">
+      <img class="still-ship" alt="" draggable="false"/>
       <div class="bay-tools">
         <span class="drag-help">${icon('M4 9A9 4 0 1018 8m-12-3-3 4 5 1')} DRAG TO ROTATE</span>
         <button type="button" data-view="out" aria-label="Zoom out">${zoom}−</button>
@@ -99,7 +101,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       if (testid === 'btn-close-garage') this.close();
     };
     const down = (ev: PointerEvent) => {
-      if ((ev.target as Element).closest('button')) return;
+      if (this.root.classList.contains('still') || (ev.target as Element).closest('button')) return;
       this.viewport.setPointerCapture(ev.pointerId);
       this.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
     };
@@ -145,6 +147,9 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     this.isOpen = true;
     this.ctx.rootElement.querySelector<HTMLElement>('[data-testid="screen-menu"]')!.inert = true;
     this.root.classList.remove('hidden');
+    const still = !sliceEnabled(this.ctx.session.getSaveData().slices, 'garage3d');
+    this.root.classList.toggle('still', still);
+    this.viewport.setAttribute('aria-label', still ? 'Ship preview' : 'Drag to rotate, scroll or pinch to zoom');
     this.el('[data-testid="btn-close-garage"]').focus();
     this.inspect(CRAFT_CATALOG.findIndex(c=>c.id === this.ctx.snapshots.current.craftId));
   }
@@ -174,6 +179,12 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
 
   private inspect(index:number): void {
     this.current = (index+CRAFT_CATALOG.length)%CRAFT_CATALOG.length;
+    const selected = CRAFT_CATALOG[this.current]!;
+    if (this.root.classList.contains('still')) {
+      const image = this.el<HTMLImageElement>('.still-ship');
+      image.src = './assets/ships/' + selected.id + '.webp';
+      image.alt = selected.name;
+    }
     this.ready = false;
     this.el('.bay-loading').textContent = 'Loading ship…';
     this.refresh();
@@ -207,15 +218,17 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       btn.setAttribute('aria-pressed',String(this.current===i));
       btn.querySelector('.ownership')!.innerHTML = c===equipped ? check + '<b>EQUIPPED</b>' : this.owns(c.id) ? check : locked;
     });
-    const baseline = specs(equipped);
+    const shop = sliceEnabled(save.slices, 'coinProgression');
+    const upgrades = sliceEnabled(save.slices, 'tierBonuses');
+    const baseline = specs(upgrades ? equipped : CRAFT_CATALOG[0]!);
     const caps = specs(CRAFT_CATALOG[CRAFT_CATALOG.length-1]!);
     const labels = ['Top speed','Acceleration','Steering','Shield'];
     const units = ['km/h','m/s²','m/s','HP'];
     this.el('.bay-sheet').innerHTML = `
-      <div class="bay-tier">TIER ${number(this.current+1)} <i></i> ${selected.className}</div>
+      <div class="bay-tier">TIER ${number(this.current+1)} <i></i> ${upgrades ? selected.className : 'STARTER STATS'}</div>
       <h3 data-testid="garage-name">${selected.name}</h3>
       <p>${selected.description}</p>
-      <div class="stats">${specs(selected).map((value,i)=>{
+      <div class="stats">${specs(upgrades ? selected : CRAFT_CATALOG[0]!).map((value,i)=>{
         const delta = Math.round((value-baseline[i]!)*10)/10;
         return `<div class="spec">
           <div>${labels[i]} <strong>${value} <small>${units[i]}</small></strong>
@@ -224,10 +237,10 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
         </div>`;
       }).join('')}</div>`;
     const action = this.el<HTMLButtonElement>('.buy');
-    action.disabled = !this.ready || active || (!owned && missing > 0);
+    action.disabled = !this.ready || active || (!owned && (!shop || missing > 0));
     action.innerHTML = active ? check + ' EQUIPPED' : owned ? 'EQUIP SHIP' :
       `${missing>0 ? locked : ''} UNLOCK ${coin} ${selected.unlockCost.toLocaleString('en-US')}`;
-    this.el('.bay-hint').textContent = !owned && missing > 0 ? `Earn ${missing.toLocaleString('en-US')} more coins to unlock`
+    this.el('.bay-hint').textContent = !owned && !shop ? 'Turn on Race coins in Settings to unlock' : !owned && missing > 0 ? `Earn ${missing.toLocaleString('en-US')} more coins to unlock`
       : active ? 'Ready for the next race' : owned ? 'Owned · Equip for the next race' : 'Unlock permanently with race coins';
   }
 

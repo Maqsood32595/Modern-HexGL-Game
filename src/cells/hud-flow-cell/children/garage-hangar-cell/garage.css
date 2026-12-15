@@ -1,3 +1,10 @@
+.hangar.still { background: radial-gradient(ellipse at 30% 45%, #203f6a, #08152d 53%, #050c1b); }
+.still-ship, .still .bay-tools { display: none; }
+.still .bay-showcase { cursor: default; }
+.still .still-ship {
+  display: block; position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain;
+  filter: drop-shadow(0 38px 24px #010615c9);
+}
 /* The race canvas behind the HUD renders the hangar while the menu is inert. */
 .launch[inert] { visibility: hidden; }
 .hangar {
