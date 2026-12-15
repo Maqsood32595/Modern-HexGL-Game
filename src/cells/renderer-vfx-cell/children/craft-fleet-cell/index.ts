@@ -49,7 +49,7 @@ export class CraftFleetChildCell implements SubCell<CellContext> {
     dt: number,
   ): void {
     this.playerCraft.updateEffects(speed, isRacing && boosting);
-    this.rivalFleet.update(rivals, sampler, !isMenu);
+    this.rivalFleet.update(rivals, sampler, !isMenu && rivals.length > 0);
     this.thrusterVfx.update(
       this.playerCraft.root.position,
       rightVec,
