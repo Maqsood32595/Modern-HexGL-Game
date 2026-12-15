@@ -1,9 +1,36 @@
+/// <reference types="vite/client" />
 import manifest from '../../fractal.manifest.json';
 
-export type SliceId = keyof typeof manifest.slices;
-export type SlicePreferences = Partial<Record<SliceId, boolean>>;
-export const sliceIds = Object.keys(manifest.slices) as SliceId[];
-export const slices = manifest.slices;
+export type Setup = 'A' | 'B';
+export type SliceId = string;
+export type SlicePreferences = Record<SliceId, boolean>;
+export interface SliceSpec {
+  owner: string;
+  label: string;
+  hint: string;
+  group: string;
+  defaultOn: boolean;
+  requires?: string;
+  setupB?: boolean;
+}
+export const slices: Record<SliceId, SliceSpec> = { ...manifest.slices };
+export const features = import.meta.glob<SliceSpec & {id:string}>('../features/*/feature.manifest.json', {
+  import: 'default', eager: true,
+});
+for (const spec of Object.values(features)) {
+  if (Object.hasOwn(slices, spec.id)) throw Error('Duplicate feature ' + spec.id);
+  slices[spec.id] = spec;
+}
+export const sliceIds = Object.keys(slices);
+
+export function setupDefaults(slot: Setup): SlicePreferences {
+  const prefs: SlicePreferences = {};
+  for (const id of sliceIds) {
+    const spec = slices[id]!;
+    if (slot === 'B' && spec.setupB !== undefined) prefs[id] = spec.setupB;
+  }
+  return prefs;
+}
 
 export function sanitizeSlices(input?: SlicePreferences): SlicePreferences {
   const clean: SlicePreferences = {};
@@ -15,13 +42,12 @@ export function sanitizeSlices(input?: SlicePreferences): SlicePreferences {
 }
 
 export function slicePreference(prefs: SlicePreferences | undefined, id: SliceId): boolean {
-  return prefs?.[id] ?? slices[id].defaultOn;
+  return prefs?.[id] ?? slices[id]?.defaultOn ?? false;
 }
 
-// Dependencies suspend the effect without erasing the player's choice.
 export function sliceAvailable(prefs: SlicePreferences | undefined, id: SliceId): boolean {
-  const spec = slices[id];
-  return !('requires' in spec) || sliceEnabled(prefs, spec.requires as SliceId);
+  const parent = slices[id]?.requires;
+  return !parent || sliceEnabled(prefs, parent);
 }
 
 export function sliceEnabled(prefs: SlicePreferences | undefined, id: SliceId): boolean {

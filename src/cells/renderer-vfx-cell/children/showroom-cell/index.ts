@@ -50,6 +50,9 @@ export class ShowroomCell implements SubCell {
         this.pitch = T.MathUtils.clamp(this.pitch + (input.pitch ?? 0), .04, 1.28);
         this.zoom = T.MathUtils.clamp(this.zoom * (input.zoom ?? 1), .72, 1.82);
       }),
+      ctx.events.on('setup.changed', () => {
+        if (!sliceEnabled(ctx.session.getSaveData().slices, 'webgpu')) this.releaseGpu();
+      }),
       ctx.events.on('slice.changed', () => {
         if (!sliceEnabled(ctx.session.getSaveData().slices, 'webgpu')) this.releaseGpu();
         if (this.id) this.select(this.id);

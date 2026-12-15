@@ -262,7 +262,7 @@ export class TrackPhysicsCell implements Cell {
         this.ctx.events.emit('race.finished', {
           elapsedTimeSec: raceTime,
           bestLapSec: snap.bestLapSec,
-          creditsEarned: snap.creditsEarned,
+          creditsEarned: snap.creditsEarned + snap.pickupCoins,
         });
       } else {
         snap.lap++;
@@ -284,7 +284,7 @@ export class TrackPhysicsCell implements Cell {
       this.ctx.events.emit('collision.ended', {});
     }
 
-    if (res.shieldDrain > 0 && snap.phase === 'RACING') {
+    if (snap.rules.wallDamage && res.shieldDrain > 0 && snap.phase === 'RACING') {
       this.progression.markDamageTaken();
       const prevShield = snap.ship.shield;
       snap.ship.shield = Math.max(0, prevShield - res.shieldDrain);

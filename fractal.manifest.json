@@ -18,19 +18,19 @@
     "dependencyValidation": true
   },
   "slices": {
-    "wallSparks": {"owner":"wall-sparks-cell","defaultOn":true,"label":"Wall sparks","hint":"Spark on impact and trail embers along the rail."},
-    "particles": {"owner":"grand-thruster-vfx-cell","defaultOn":true,"label":"Race particles","hint":"Show repair flashes and engine particles."},
-    "endlessRanks": {"owner":"endless-rankings-cell","defaultOn":true,"label":"Endless rankings","hint":"Rank runs by speed pickups, then health.","requires":"endless"},
-    "endless": {"owner":"endless-loop-cell","defaultOn":true,"label":"Endless mode","hint":"Collect pads solo across all circuits with no game over."},
-    "pickupHud": {"owner":"pickup-counter-cell","defaultOn":true,"label":"Pickup counters","hint":"Show speed and health pads hit on each lap."},
-    "garage3d": {"owner":"showroom-cell","defaultOn":true,"label":"3D garage","hint":"Rotate and zoom the ship. Switch off for still previews."},
-    "autoRotate": {"owner":"showroom-cell","defaultOn":true,"label":"Idle animation","hint":"Rotate and hover until you move the camera.","requires":"garage3d"},
-    "parkedFleet": {"owner":"showroom-cell","defaultOn":true,"label":"Parked ships","hint":"Show both neighboring ships in the hangar.","requires":"garage3d"},
-    "engineGlow": {"owner":"showroom-cell","defaultOn":true,"label":"Engine glow","hint":"Light the engines in the garage.","requires":"garage3d"},
-    "webgpu": {"owner":"showroom-cell","defaultOn":false,"label":"WebGPU preview","hint":"Try WebGPU in the garage. Racing stays on WebGL 2.","requires":"garage3d"},
-    "coinProgression": {"owner":"craft-tuning-cell","defaultOn":true,"label":"Race coins","hint":"Earn and spend coins. Owned ships stay available."},
-    "tierBonuses": {"owner":"craft-tuning-cell","defaultOn":true,"label":"Ship upgrades","hint":"Switch off to race all hulls with starter stats."},
-    "mixedGrid": {"owner":"track-physics-cell","defaultOn":true,"label":"Mixed rivals","hint":"Use different rival ships after your first finish."}
+    "wallSparks": {"owner":"wall-sparks-cell","defaultOn":true,"label":"Wall sparks","hint":"Spark on impact and trail embers along the rail.","group":"Effects"},
+    "particles": {"owner":"grand-thruster-vfx-cell","defaultOn":true,"label":"Race particles","hint":"Show repair flashes and engine particles.","group":"Effects"},
+    "endlessRanks": {"owner":"endless-rankings-cell","defaultOn":true,"label":"Endless rankings","hint":"Rank runs by speed pickups, then health.","requires":"endless","group":"Endless"},
+    "endless": {"owner":"endless-loop-cell","defaultOn":true,"label":"Endless mode","hint":"Collect pads solo across all circuits with no game over.","group":"Endless"},
+    "pickupHud": {"owner":"pickup-counter-cell","defaultOn":true,"label":"Pickup counters","hint":"Show lap counts in races and running totals in Endless.","group":"Pickups"},
+    "garage3d": {"owner":"showroom-cell","defaultOn":true,"label":"3D garage","hint":"Rotate and zoom the ship. Switch off for still previews.","group":"Garage"},
+    "autoRotate": {"owner":"showroom-cell","defaultOn":true,"label":"Idle animation","hint":"Rotate and hover until you move the camera.","requires":"garage3d","group":"Garage"},
+    "parkedFleet": {"owner":"showroom-cell","defaultOn":true,"label":"Parked ships","hint":"Show both neighboring ships in the hangar.","requires":"garage3d","group":"Garage"},
+    "engineGlow": {"owner":"showroom-cell","defaultOn":true,"label":"Engine glow","hint":"Light the engines in the garage.","requires":"garage3d","group":"Garage"},
+    "webgpu": {"owner":"showroom-cell","defaultOn":false,"label":"WebGPU preview","hint":"Try WebGPU in the garage. Racing stays on WebGL 2.","requires":"garage3d","group":"Garage"},
+    "coinProgression": {"owner":"craft-tuning-cell","defaultOn":true,"label":"Race coins","hint":"Earn and spend coins. Owned ships stay available.","group":"Rewards"},
+    "tierBonuses": {"owner":"craft-tuning-cell","defaultOn":true,"label":"Ship upgrades","hint":"Switch off to race all hulls with starter stats.","group":"Race"},
+    "mixedGrid": {"owner":"track-physics-cell","defaultOn":true,"label":"Mixed rivals","hint":"Use different rival ships after your first finish.","group":"Race"}
   },
   "services": [
     "clock",

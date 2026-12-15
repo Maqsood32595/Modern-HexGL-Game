@@ -7,6 +7,7 @@ export function createDefaultSaveData(): SaveData {
   return {
     schemaVersion: 2,
     slices: {},
+    setup: 'A',
     selectedTrackId: 'cityscape-reborn',
     selectedCraftId: 'hex-mk1f',
     selectedDifficulty: 'normal',
@@ -40,6 +41,8 @@ export class SessionStore implements SessionService {
       ...defaults,
       ...next,
       slices: sanitizeSlices(next.slices),
+      setup: next.setup === 'B' ? 'B' : 'A',
+      otherSlices: next.otherSlices ? sanitizeSlices(next.otherSlices) : undefined,
       schemaVersion: 2,
       unlockedCrafts: unlocked,
       endlessRanks: Array.isArray(next.endlessRanks) ? next.endlessRanks.slice(0, 8) : [],

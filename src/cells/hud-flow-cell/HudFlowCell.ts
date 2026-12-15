@@ -418,6 +418,7 @@ export class HudFlowCell implements Cell {
         this.portalSupportsAds = supportsAds;
         this.root.querySelector('[data-testid="btn-menu-full-boost"]')?.classList.toggle('hidden', !supportsAds);
       }),
+      this.ctx.events.on('setup.changed', () => this.syncMenuStats()),
       this.ctx.events.on('slice.changed', () => this.syncMenuStats()),
       this.ctx.events.on('endless.advanced', ({trackId}) => {
         this.showToast('∞  ' + getTrackConfig(trackId).name.toUpperCase());

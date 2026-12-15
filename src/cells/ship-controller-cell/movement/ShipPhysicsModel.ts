@@ -69,8 +69,8 @@ export class ShipPhysicsModel {
     }
 
     const steering = clamp(input.steer, -1, 1);
-    ship.drifting = input.brake > 0 && Math.abs(steering) > 0.2 && ship.speed > 45;
-    ship.drafting = ship.speed > 50 && snap.rivals.some(rival => {
+    ship.drifting = snap.rules.drift && input.brake > 0 && Math.abs(steering) > 0.2 && ship.speed > 45;
+    ship.drafting = snap.rules.drafting && ship.speed > 50 && snap.rivals.some(rival => {
       const gap = rival.distance - ship.distance;
       return gap > 5 && gap < 38 && Math.abs(rival.lateralOffset - ship.lateralOffset) < 3.4;
     });
@@ -90,7 +90,7 @@ export class ShipPhysicsModel {
     if (input.boost && !input.brake && ship.boost > 0) {
       ship.boost = Math.max(0, ship.boost - PHYSICS_CONFIG.boostConsumptionPerSec * dt);
     } else if (!input.boost || input.brake) {
-      const recovery = PHYSICS_CONFIG.boostPassiveRegenPerSec + (ship.drafting ? 13 : 0) + (ship.drifting ? 21 : 0);
+      const recovery = (snap.rules.boostRegen ? PHYSICS_CONFIG.boostPassiveRegenPerSec : 0) + (ship.drafting ? 13 : 0) + (ship.drifting ? 21 : 0);
       ship.boost = Math.min(
         PHYSICS_CONFIG.boostCapacity,
         ship.boost + recovery * dt,
@@ -112,7 +112,7 @@ export class ShipPhysicsModel {
 
     // A bend pushes the hull outwards with speed squared. Normal class
     // supplies gentle centering assistance when the pilot releases steer.
-    const assist = snap.difficulty === 'normal' ? 0.58 : snap.difficulty === 'hard' ? 0.34 : 0.16;
+    const assist = !snap.rules.steeringAssist ? 0 : snap.difficulty === 'normal' ? 0.58 : snap.difficulty === 'hard' ? 0.34 : 0.16;
     const slip = clamp(snap.track.curvature * ship.speed ** 2 * 0.043, -9, 9);
     const center = assist * ship.lateralOffset * (1 - Math.abs(steering));
     const targetLatVel = steering * tuned.maxLateralSpeed * (ship.drifting ? 1.35 : 1) - slip - center;

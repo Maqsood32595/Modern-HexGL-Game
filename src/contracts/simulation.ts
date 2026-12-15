@@ -159,6 +159,8 @@ export interface EndlessEntry {
 }
 
 export interface SaveData {
+  setup?: import('../kernel/SliceSwitches').Setup;
+  otherSlices?: import('../kernel/SliceSwitches').SlicePreferences;
   endlessRanks?: EndlessEntry[];
   slices?: import('../kernel/SliceSwitches').SlicePreferences;
   schemaVersion: number;
@@ -186,6 +188,8 @@ export interface PickupCounts {
 
 export interface RaceSnapshot {
   readonly pickups: PickupCounts;
+  rules: import('./feature').RaceRules;
+  pickupCoins: number;
   endless: boolean;
   tierBonuses: boolean;
   phase: GamePhase;

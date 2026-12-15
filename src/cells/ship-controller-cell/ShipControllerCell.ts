@@ -78,6 +78,7 @@ export class ShipControllerCell implements Cell {
         }
       }),
       context.events.on('track.boostPad', ({ speedBoost, reserveGain }) => {
+        if (!context.snapshots.current.rules.padBoost) return;
         this.physics.triggerBoostPad(
           speedBoost,
           reserveGain,
@@ -122,7 +123,7 @@ export class ShipControllerCell implements Cell {
         snap,
         this.ctx.events,
         (p) => this.ctx.snapshots.resolveMotion(p),
-        (contact, wallDist, s, ev) => this.nearMissChild.evaluate(contact, wallDist, s, ev),
+        (contact, wallDist, s, ev) => { if (s.rules.nearMiss) this.nearMissChild.evaluate(contact, wallDist, s, ev); },
       );
     }
   }

@@ -60,6 +60,10 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         });
         context.events.emit('craft.unlocked', { craftId, remainingCredits: nextSave.credits });
       }),
+      context.events.on('setup.changed', () => {
+        context.snapshots.current.tierBonuses = sliceEnabled(context.session.getSaveData().slices, 'tierBonuses');
+        this.resetRun();
+      }),
       context.events.on('slice.changed', ({id, enabled}) => {
         if (id !== 'tierBonuses') return;
         context.snapshots.current.tierBonuses = enabled;
@@ -81,8 +85,8 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
     const spec = raceSpec(snap);
     const diff = DIFFICULTY_PROFILES[snap.difficulty];
     return {
-      normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult,
-      boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult,
+      normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace,
+      boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace,
       normalAcceleration: PHYSICS_CONFIG.normalAcceleration * spec.accelMult * diff.playerSpeedMult,
       boostAcceleration: PHYSICS_CONFIG.boostAcceleration * spec.accelMult * diff.playerSpeedMult,
       maxLateralSpeed: PHYSICS_CONFIG.maxLateralSpeed * spec.steerMult,

@@ -1,3 +1,4 @@
+import { baseRules } from '../contracts/feature';
 import { GAMEPLAY_CONFIG, PHYSICS_CONFIG } from '../config/gameConfig';
 import type { SnapshotService } from '../contracts/kernel';
 import type { CollisionResult, MotionProposal, RaceSnapshot, RivalSnapshot, ShipState, TrackSample } from '../contracts/simulation';
@@ -46,6 +47,8 @@ export class SnapshotBuffer implements SnapshotService {
     phase: 'BOOT',
     trackId: 'cityscape-reborn',
     craftId: 'hex-mk1f',
+    rules: baseRules(),
+    pickupCoins: 0,
     tierBonuses: true,
     endless: false,
     pickups: { speedPads: 0, healthPads: 0, speed: 0, health: 0, totalSpeed: 0, totalHealth: 0 },
@@ -139,6 +142,7 @@ export class SnapshotBuffer implements SnapshotService {
     c.countdownValue = GAMEPLAY_CONFIG.countdownSeconds;
     c.lastLapTimeSec = null;
     c.creditsEarned = 0;
+    c.pickupCoins = 0;
     c.score = 0;
     c.nearMissCount = 0;
     c.boostChain = 0;

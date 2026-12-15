@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(process.cwd());
@@ -67,7 +67,21 @@ for (const ref of root.cells) {
   validateManifestNode(ref.manifest, ref.id, 'parent', undefined);
 }
 
+// One folder is one removable, independently tested playstyle.
+const featureDir = join(ROOT, 'src/features');
+for (const id of existsSync(featureDir) ? readdirSync(featureDir) : []) {
+  const dir = join(featureDir,id);
+  const spec = JSON.parse(readFileSync(join(dir,'feature.manifest.json'),'utf8'));
+  if (!/^[a-z][a-z0-9-]+$/.test(id) || id !== spec.id || spec.owner !== id || cellIds.has(id) ||
+      Object.hasOwn(root.slices,id) || !existsSync(join(dir,'index.ts')) || !existsSync(join(dir,'piet.test.ts')) ||
+      (spec.setupB !== undefined && typeof spec.setupB !== 'boolean')) {
+    throw new Error('Invalid playstyle folder ' + id);
+  }
+  cellIds.add(id);
+  root.slices[id] = spec;
+}
 for (const [id, spec] of Object.entries(root.slices)) {
+  if (!spec.group) throw new Error('Missing Settings group for ' + id);
   if (!cellIds.has(spec.owner) || typeof spec.defaultOn !== 'boolean' || !spec.label || !spec.hint) {
     throw new Error('Invalid player slice ' + id);
   }
@@ -87,5 +101,5 @@ for (const stageGroup of ['simulation', 'presentation']) {
 }
 
 console.log(
-  `Manifest validation OK: ${countsByLevel.parent} parents, ${countsByLevel.child} children, ${countsByLevel.grandchild} grandchildren, ${allOwned.size} owned domains.`,
+  `Manifest validation OK: ${countsByLevel.parent} parents, ${countsByLevel.child} children, ${countsByLevel.grandchild} grandchildren, ${allOwned.size} owned domains, ${Object.keys(root.slices).length} feature switches.`,
 );
