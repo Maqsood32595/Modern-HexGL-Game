@@ -103,24 +103,32 @@ export async function featureChecks(browser, url, test) {
     await page.goto(url);
     await click('btn-endless');
     await expect(root).toHaveAttribute('data-phase','RACING',{timeout:15000});
-    await expect(byId('speed-count')).toHaveText(/\d+\/10/);
-    await expect(byId('health-count')).toHaveText(/\d+\/2/);
-    await expect(byId('run-pickups')).not.toHaveText('TOTAL 0',{timeout:15000});
+    await expect(byId('speed-count')).toHaveText(/^[1-9]\d*$/,{timeout:15000});
+    await expect(byId('health-count')).toHaveText(/^\d+$/);
+    let speed = Number(await byId('speed-count').textContent());
+    let health = Number(await byId('health-count').textContent());
     const firstPath = await byId('race-minimap-path').getAttribute('d');
     for (const name of ['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE','CITYSCAPE REBORN']) {
       await expect(byId('hud-pos')).toHaveText(name,{timeout:60000});
       await expect(root).toHaveAttribute('data-phase','RACING');
       expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(55);
+      const nextSpeed = Number(await byId('speed-count').textContent());
+      const nextHealth = Number(await byId('health-count').textContent());
+      expect(nextSpeed).toBeGreaterThanOrEqual(speed);
+      expect(nextHealth).toBeGreaterThanOrEqual(health);
+      speed = nextSpeed;
+      health = nextHealth;
       if (name === 'FRACTAL WARP CANYON') await expect(byId('race-minimap-path')).not.toHaveAttribute('d',firstPath);
     }
     await click('btn-pause');
-    const total = Number((await byId('run-pickups').textContent()).split(' ')[1]);
+    const total = Number(await byId('speed-count').textContent());
+    await expect(byId('speed-best')).toHaveText('BEST ' + total);
     await click('btn-pause-menu');
     await page.reload();
     await click('btn-open-leaderboard');
     await click('rank-endless');
     await expect(page.locator('.endless-entry')).toHaveCount(1);
-    await expect(page.locator('.endless-entry .lb-time')).toHaveText(total+' PTS');
+    await expect(page.locator('.endless-entry .lb-time')).toHaveText(total+' SPEED');
     await expect(page.locator('.endless-entry .lb-meta')).toContainText('4 laps');
     expect(errors).toEqual([]);
   });

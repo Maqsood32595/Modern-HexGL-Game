@@ -74,14 +74,16 @@ describe('PIET | switch isolation and storage', () => {
     const adapter = new LocalPortalAdapter();
     let raw = JSON.stringify({
       slices:{garage3d:false,webgpu:true,unknown:true,coinProgression:'false'},
-      endlessRanks:[null,{speed:-1},{callsign:'ACE',craftId:'feisar',speed:21,health:3,circuits:4}],
+      endlessRanks:[null,{speed:-1},{callsign:'ACE',craftId:'feisar',speed:21,health:3,circuits:4},
+        {callsign:'TWO',craftId:'feisar',speed:20,health:13,circuits:7},
+        {callsign:'ONE',craftId:'feisar',speed:21,health:6,circuits:5}],
     });
     adapter.loadSave = async () => raw;
     adapter.saveData = async (_key,payload) => {raw=payload; return true;};
     const repo = new SaveRepository(adapter);
     const save = await repo.load();
     expect(save.slices).toEqual({garage3d:false,webgpu:true});
-    expect(save.endlessRanks).toHaveLength(1);
+    expect(save.endlessRanks?.map(r => r.callsign)).toEqual(['ONE','ACE','TWO']);
     expect(await repo.save(save)).toBe(true);
     expect(await repo.load()).toEqual(save);
   });

@@ -33,6 +33,7 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
     expect(desktopLayout.sw).toBeLessThanOrEqual(desktopLayout.cw);
     expect(desktopLayout.sh).toBeLessThanOrEqual(desktopLayout.ch);
     expect(desktopLayout.phase).toBe('MENU');
+    await expect(page.getByTestId('btn-endless')).toBeVisible();
     expect(desktopLayout.canvasW).toBeGreaterThan(800);
     expect(desktopLayout.canvasH).toBeGreaterThan(500);
     expect(desktopLayout.minimapD.startsWith('M')).toBe(true);
@@ -71,6 +72,9 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
       null,
       { timeout: 12000 },
     );
+    await expect(page.getByTestId('speed-count')).toHaveText(/^\d+\/\d+$/);
+    await expect(page.getByTestId('health-count')).toHaveText(/^\d+\/\d+$/);
+    await expect(page.getByTestId('speed-best')).toBeHidden();
     const speedBeforeBoost = Number(await page.textContent('[data-testid="hud-speed"]'));
     expect(speedBeforeBoost).toBeGreaterThan(80);
     expect(await page.textContent('[data-testid="hud-pos"]')).toMatch(/^POS [1-4]\/4$/);
