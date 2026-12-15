@@ -1,0 +1,9 @@
+{
+  "id": "circuit-totals",
+  "owner": "circuit-totals",
+  "label": "Circuit pickup totals",
+  "hint": "Show the whole race alongside this lap, with missed pads and a finish breakdown.",
+  "group": "Pickups",
+  "defaultOn": true,
+  "requires": "pickupHud"
+}
