@@ -1,4 +1,5 @@
-import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, getCraftSpec } from '../../config/gameConfig';
+import { sliceEnabled } from '../../kernel/SliceSwitches';
+import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, raceSpec } from '../../config/gameConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { CollisionResult, DifficultyTier, MotionProposal, TrackId } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -123,7 +124,8 @@ export class TrackPhysicsCell implements Cell {
       context.events.on('race.reset', () => {
         this.resetRun();
         const snap = context.snapshots.current;
-        const rookie = context.session.getSaveData().bestRaceSec === null;
+        const save = context.session.getSaveData();
+        const rookie = save.bestRaceSec === null || !sliceEnabled(save.slices, 'mixedGrid');
         const opponents = CRAFT_CATALOG.filter(spec => spec.id !== snap.craftId);
         snap.rivals.forEach((rival, i) => {
           rival.craftId = rookie ? 'hex-mk1f' : opponents[i % opponents.length]!.id;
@@ -135,7 +137,7 @@ export class TrackPhysicsCell implements Cell {
         if (snap.phase !== 'CRASHED' || snap.repairUsedThisRace) return;
         snap.repairUsedThisRace = true;
         snap.crashReason = null;
-        const maxShield = getCraftSpec(snap.craftId).shieldCapacity;
+        const maxShield = raceSpec(snap).shieldCapacity;
         snap.ship.shield = Math.min(maxShield, amount);
         snap.ship.lateralOffset = 0;
         snap.ship.lateralVelocity = 0;
@@ -208,7 +210,8 @@ export class TrackPhysicsCell implements Cell {
           d.bestLapSec = lapTime;
         });
       }
-      const creditMult = DIFFICULTY_PROFILES[snap.difficulty].creditMult;
+      const creditMult = sliceEnabled(this.ctx.session.getSaveData().slices, 'coinProgression')
+        ? DIFFICULTY_PROFILES[snap.difficulty].creditMult : 0;
       if (out.lapCompleted.cleanLap) {
         snap.creditsEarned += Math.round(GAMEPLAY_CONFIG.cleanLapBonusCredits * creditMult);
         snap.score += 500;
