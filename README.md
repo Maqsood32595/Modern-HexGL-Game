@@ -1,6 +1,6 @@
 # HexGL Evolution
 
-An anti-gravity racer for Chrome, built with Three.js, WebGL 2, TypeScript and the Fractal Kernel architecture. Race three rivals for coins or fly solo through every circuit in Endless mode.
+An anti-gravity racer for Chrome, built with Three.js, WebGL 2, TypeScript and the Fractal Kernel architecture. Race three rivals for coins, collect pickups across all four circuits, or chase a clean-pass record in endless traffic.
 
 ![The Evolution launch grid in Chrome](docs/screens/launch.png)
 
@@ -32,9 +32,11 @@ On touchscreens, hold a steering button and **Drift** or **Boost** together. Fol
 
 ## Race and Endless
 
-**Start Race** runs three laps. Everyone uses the HEX MKI-F on a new save until the first finish. Finishing earns at least 300 coins with the default settings. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
+**Start Race** runs three laps. Select **Class** on the launch grid to cycle through Easy, Medium and Hard. Competitive pilots react to your recent pace, look for passing lanes and spend finite boost. Their speed, acceleration and energy recovery vary by difficulty. Ship contact slows both craft and throws sparks from the impact point.
 
-| Ship | Coins | Normal top speed | Shield |
+Everyone uses the HEX MKI-F on a new save until the first finish. Finishing earns at least 300 coins with the default settings. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
+
+| Ship | Coins | Easy cruising speed | Shield |
 | --- | ---: | ---: | ---: |
 | HEX MKI-F | Free | 360 km/h | 100 |
 | Phantom X1 | 250 | 378 km/h | 110 |
@@ -54,9 +56,22 @@ In a regular race the top counters show the pads hit out of the pads available o
 
 ![Pickup counters during an Endless run](docs/screens/endless.jpg)
 
+### Dodge traffic
+
+Open **Settings → Game Features → Endless** and enable **Dodge traffic**. The Endless launch button changes to **Dodge**. Pass a ship without touching it to earn a point. **Dodged** and **Best** replace the pickup counts. A collision costs that pass and removes 10–20 shield points depending on closing speed, capped at the shield available. A sustained scrape against the same ship only costs shield once. Green repair pads still work and the run continues at zero shield.
+
+Use **Rankings → Dodges** to see the top eight local attempts. Switch Dodge traffic off to return to the pickup board. Pickup effects and enabled coin rewards still work in Dodge.
+
 ## Game features
 
 Use **Settings → Game Features** from the main menu. Each switch is stored separately. Disabling the 3D garage restores still previews and suspends the other garage effects. Disabling race coins freezes earning and spending without affecting owned ships. Disabling upgrades gives all ships starter performance. A run keeps its rules through pauses.
+
+Use **Setup A** and **Setup B** to store two combinations. Reset affects the current setup and can be undone before the next change. The setups share your ships, credits and records. Difficulty is selected separately.
+
+- Setup A keeps the original finish rewards. Setup B also enables the following experiments.
+- **Race pickup coins** and **Endless pickup coins** pay 5 per speed pad and 3 per repair pad in their respective modes. **Five in a row** adds 10 for each five consecutive speed pads. **Flying coins** places three trails of three coins per lap. These rewards bank immediately.
+- **Rising speed** increases the Endless speed limit by 3% per circuit to a maximum of 18% above the initial limit.
+- Both setups start with **Floating markers** and **Approach guide** on. The guide calls out a lane at 150 metres and extends the warning distance at extreme speeds. It hides during Dodge.
 
 **Wall sparks** controls the bursts and trails on rail contact. **Race particles** controls engine and repair effects independently. WebGL 2 is the default. **WebGPU preview** applies to the garage only, with automatic fallback to WebGL 2. Racing always uses WebGL 2.
 
@@ -79,6 +94,16 @@ Use **Settings → Game Features** from the main menu. Each switch is stored sep
 | `slice/endless-loop-cell` | Solo play and circuit transitions |
 | `slice/endless-rankings-cell` | Live Endless rankings |
 | `slice/piet` | In-memory testing and Chrome benchmarking |
+| `slice/playstyle-support` | Shared pickup geometry and PIET fixtures |
+| `slice/race-interactions` | Rival plans, collision effects and separate rankings |
+| `slice/piet-playstyles` | Switch, browser and removal checks |
+| `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
+
+### Remove one experiment
+
+Each new feature branch starts from the same shared base and adds one folder containing its manifest, implementation and PIET tests. Deleting a remote branch leaves merged code in `main`. Use the switch for a quick comparison. To test permanent removal, run `npm run test:removal -- dodge-traffic` or substitute another folder name. The command builds a disposable copy, checks the manifests and imports, runs TypeScript and the remaining tests, and builds a fresh bundle. Use `--all` to omit all optional folders together.
+
+For permanent removal, delete only the selected folder under `src/features` on a new branch, rerun verification and merge the change. Removed switches are ignored when saves load. The original 13 switches belong to core cells and do not use the folder removal procedure.
 
 [Architecture and source history](docs/ARCHITECTURE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

@@ -8,6 +8,8 @@ Run `npm run test:piet` from the repository root. The suite boots an isolated ke
 - [Switch isolation](switches.test.ts) tests each switch, its saved values, suspended dependencies, rule changes and malformed rankings.
 - [Rail contact](railContact.test.ts) checks emission from each wall, direction, bounded pool reuse, expiry and disabling the effect.
 - [Chrome feature tests](browser/features.mjs) use independent browser contexts. The circuit transition check accelerates frame timestamps while the kernel keeps its 120 Hz simulation step. Purchases use a private test save. The fallback test simulates a browser without WebGPU.
+- [Feature tests](../../src/features) keep one `piet.test.ts` beside each removable implementation. The race tests compare center-line pressure on all three levels and a boosted all-pad route on Hard. Traffic tests exercise continuous contact, zero shield, repairs, clean passes and scene transitions.
+- [Removal checks](../../tools/checkFeatureRemoval.mjs) use a disposable copy under `.local`. Run `npm run test:removal -- ship-contact` for one feature or `npm run test:removal -- --all` for the original switch set. This check writes temporary files and is separate from the memory simulations.
 - [Chrome harness](../../tools/piet_hexgl.mjs) checks asset loading, render budgets, layout in four viewports, preview controls, and the browser cases above.
 
 Add new simulation checks as `*.test.ts` here. Add new Chrome cases under `browser/` and register them in the harness. Use `npm run test:piet:ram` for simulation checks alone. Use `npm run build` followed by `npm run test:e2e` for a second pass against the packaged files on disk.
