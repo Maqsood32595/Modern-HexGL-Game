@@ -45,38 +45,37 @@ export const CRAFT_CATALOG: readonly CraftSpec[] = [
     id: 'hex-mk1f', name: 'HEX MKI-F', className: 'BALANCED CLASS',
     glbUrl: './assets/ships/hexmk1f.glb', primaryHex: 0x2674c4, accentHex: 0xff8a00,
     unlockCost: 0, speedMult: 1, accelMult: 1, steerMult: 1, shieldCapacity: 100,
-    statBars: { speed: 80, handling: 74, shield: 63 },
     description: 'Twin turbines and predictable handling for your first flight.',
   },
   {
     id: 'phantom-x1', name: 'PHANTOM X1', className: 'AGILITY CLASS',
     glbUrl: './assets/ships/phantom_x1.glb', primaryHex: 0xf1f5f9, accentHex: 0xff4c29,
     unlockCost: 250, speedMult: 1.05, accelMult: 1.09, steerMult: 1.12, shieldCapacity: 110,
-    statBars: { speed: 84, handling: 83, shield: 69 },
     description: 'Faster turn-in and a lighter frame for tighter corners.',
   },
   {
     id: 'vortex-s2', name: 'VORTEX S2', className: 'VELOCITY CLASS',
     glbUrl: './assets/ships/vortex_s2.glb', primaryHex: 0xdbeafe, accentHex: 0x00e5ff,
     unlockCost: 500, speedMult: 1.11, accelMult: 1.18, steerMult: 1.18, shieldCapacity: 122,
-    statBars: { speed: 89, handling: 87, shield: 76 },
     description: 'A split hull with extra thrust to pull out of a drift.',
   },
   {
     id: 'feisar', name: 'FEISAR', className: 'HERITAGE CLASS',
     glbUrl: './assets/ships/feisar.glb', primaryHex: 0x2469ce, accentHex: 0xffc42e,
     unlockCost: 850, speedMult: 1.17, accelMult: 1.26, steerMult: 1.25, shieldCapacity: 140,
-    statBars: { speed: 94, handling: 93, shield: 88 },
     description: 'The original HexGL racer, upgraded with reinforced shields.',
   },
   {
     id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',
     glbUrl: './assets/ships/halo_gt.glb', primaryHex: 0xffa82b, accentHex: 0x49ffff,
     unlockCost: 1800, speedMult: 1.25, accelMult: 1.35, steerMult: 1.35, shieldCapacity: 160,
-    statBars: { speed: 100, handling: 100, shield: 100 },
     description: 'A ring drive and swept gold wings deliver the fastest launch in the fleet.',
   },
 ] as const;
+
+export function raceSpec(snap: { craftId: CraftId; tierBonuses: boolean }): CraftSpec {
+  return getCraftSpec(snap.tierBonuses ? snap.craftId : 'hex-mk1f');
+}
 
 export function getCraftSpec(id: CraftId): CraftSpec {
   return CRAFT_CATALOG.find((c) => c.id === id) ?? CRAFT_CATALOG[0]!;

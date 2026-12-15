@@ -18,7 +18,6 @@ export interface CraftSpec {
   readonly primaryHex: number;
   readonly accentHex: number;
   readonly unlockCost: number;
-  readonly statBars: { readonly speed: number; readonly handling: number; readonly shield: number };
   readonly speedMult: number;
   readonly accelMult: number;
   readonly steerMult: number;
@@ -152,6 +151,7 @@ export interface AudioSettings {
 }
 
 export interface SaveData {
+  slices?: import('../kernel/SliceSwitches').SlicePreferences;
   schemaVersion: number;
   selectedTrackId?: TrackId;
   selectedCraftId?: CraftId;
@@ -167,6 +167,7 @@ export interface SaveData {
 }
 
 export interface RaceSnapshot {
+  tierBonuses: boolean;
   phase: GamePhase;
   trackId: TrackId;
   craftId: CraftId;

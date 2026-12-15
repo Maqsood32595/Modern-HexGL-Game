@@ -67,6 +67,17 @@ for (const ref of root.cells) {
   validateManifestNode(ref.manifest, ref.id, 'parent', undefined);
 }
 
+for (const [id, spec] of Object.entries(root.slices)) {
+  if (!cellIds.has(spec.owner) || typeof spec.defaultOn !== 'boolean' || !spec.label || !spec.hint) {
+    throw new Error('Invalid player slice ' + id);
+  }
+  const seen = new Set([id]);
+  for (let key = spec.requires; key; key = root.slices[key].requires) {
+    if (!Object.hasOwn(root.slices, key) || seen.has(key)) throw new Error('Invalid slice dependency at ' + key);
+    seen.add(key);
+  }
+}
+
 for (const stageGroup of ['simulation', 'presentation']) {
   for (const stage of root.pipelines?.[stageGroup] || []) {
     if (!parentIds.has(stage.cell)) {

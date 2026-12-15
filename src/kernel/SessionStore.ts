@@ -1,3 +1,4 @@
+import { sanitizeSlices } from './SliceSwitches';
 import { DEFAULT_AUDIO_SETTINGS } from '../config/gameConfig';
 import type { SessionService, TypedEventBus } from '../contracts/kernel';
 import type { AudioSettings, SaveData } from '../contracts/simulation';
@@ -5,6 +6,7 @@ import type { AudioSettings, SaveData } from '../contracts/simulation';
 export function createDefaultSaveData(): SaveData {
   return {
     schemaVersion: 2,
+    slices: {},
     selectedTrackId: 'cityscape-reborn',
     selectedCraftId: 'hex-mk1f',
     selectedDifficulty: 'normal',
@@ -36,6 +38,7 @@ export class SessionStore implements SessionService {
     this.state = {
       ...defaults,
       ...next,
+      slices: sanitizeSlices(next.slices),
       schemaVersion: 2,
       unlockedCrafts: unlocked,
       leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 32) : [],

@@ -46,6 +46,7 @@ export class SnapshotBuffer implements SnapshotService {
     phase: 'BOOT',
     trackId: 'cityscape-reborn',
     craftId: 'hex-mk1f',
+    tierBonuses: true,
     difficulty: 'normal',
     position: 4,
     previousShip: createInitialShip(),

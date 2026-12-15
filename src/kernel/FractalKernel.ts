@@ -1,3 +1,4 @@
+import { sliceIds } from './SliceSwitches';
 import { PHYSICS_CONFIG } from '../config/gameConfig';
 import type { Cell, CellContext } from '../contracts/kernel';
 import type { GamePhase } from '../contracts/simulation';
@@ -136,6 +137,14 @@ export class FractalKernel {
       const phase = this.snapshots.current.phase;
       if (!currentlyHas && phase !== 'RACING' && phase !== 'COUNTDOWN') return;
       this.pause.setReason(reason, !currentlyHas);
+    });
+
+    this.commands.handle('app.setSlice', ({ id, enabled }) => {
+      // Race rules remain fixed for the entire run, including pauses.
+      if (this.snapshots.current.phase !== 'MENU' || !sliceIds.includes(id) || typeof enabled !== 'boolean') return;
+      if (this.session.getSaveData().slices?.[id] === enabled) return;
+      this.session.updateSaveData(d => { d.slices = { ...d.slices, [id]: enabled }; });
+      this.events.emit('slice.changed', { id, enabled });
     });
 
     this.commands.handle('app.updateSettings', (patch) => {
