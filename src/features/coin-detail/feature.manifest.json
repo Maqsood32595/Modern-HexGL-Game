@@ -1,0 +1,9 @@
+{
+  "id": "coin-detail",
+  "owner": "coin-detail",
+  "label": "Minted coins",
+  "hint": "Use metallic rims and raised chevrons when Flying coins is on.",
+  "group": "Rewards",
+  "defaultOn": true,
+  "requires": "coinProgression"
+}

@@ -166,6 +166,9 @@ export async function featureChecks(browser, url, test) {
       await click('btn-close-settings');
       await click('btn-endless');
       await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
+      if (available('coin-detail') && available('gold-tokens')) {
+        await expect(root).toHaveAttribute('data-coin-model','minted');
+      }
       await expect(byId('pad-guide')).toContainText('CENTER');
       await expect(byId('coin-feedback')).toContainText('COIN',{timeout:15000});
       await click('btn-pause');
