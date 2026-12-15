@@ -19,7 +19,8 @@
     "benchmark": "node tools/benchmark.mjs",
     "play": "vite --host 127.0.0.1 --open",
     "test:removal": "node tools/checkFeatureRemoval.mjs",
-    "package:portals": "npm run build && npm run budget && node tools/packagePortals.mjs"
+    "package:portals": "npm run build && npm run budget && node tools/packagePortals.mjs",
+    "benchmark:crossings": "node tests/piet/browser/crossings.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
