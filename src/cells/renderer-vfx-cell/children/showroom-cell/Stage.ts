@@ -100,12 +100,12 @@ export function buildStage() {
       box(metal,x+2.37,-1.748,z,.03,.04,7.9);
     }
   }
-  for (const x of [-8.2,-6.8,6.8,8.2]) {
+  for (const x of [-10.6,-9.2,9.2,10.6]) {
     box(dark,x,2,-5,.46,10,.65);
     box(cold,x,2,-4.65,.065,9,.08);
     box(hot,x,-1.7,0,.07,.035,14);
   }
-  for(const x of [-6.3,6.3]) {
+  for(const x of [-5.5,5.5]) {
     add(new T.CylinderGeometry(2.8,3,.42,56),dark,x,-1.36,-6.7);
     rim(cold,2.78,.024,-1.14,x,-6.7);
   }
@@ -145,7 +145,11 @@ export function buildStage() {
   const under = new T.PointLight(0x66bfff,12,6);
   under.position.set(0,-.72,1.6);
   group.add(key,rimLight,under,new T.HemisphereLight(0xc1ddff,0x556281,1.36));
-  return { group, shadow, dispose() {
+  const engineGlow = new T.SpriteMaterial({
+    map: radial, blending: T.AdditiveBlending, color: 0x59c6ff, depthWrite: false, opacity: .65,
+  });
+  return { group, shadow, engineGlow, dispose() {
+    engineGlow.dispose();
     group.traverse(m => { if (m instanceof T.Mesh) m.geometry.dispose(); });
     for(const mat of batches.keys()) mat.dispose();
     glow.dispose();
