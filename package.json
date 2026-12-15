@@ -15,7 +15,7 @@
     "test:memory": "playwright test tests/e2e/memory.spec.ts",
     "test:piet": "npm run test:piet:ram && node tools/piet_hexgl.mjs",
     "budget": "node tools/measureBundle.mjs",
-    "test:piet:ram": "vitest run --no-cache tests/integration",
+    "test:piet:ram": "vitest run --no-cache tests/integration tests/piet",
     "benchmark": "node tools/benchmark.mjs",
     "play": "vite --host 127.0.0.1 --open"
   },

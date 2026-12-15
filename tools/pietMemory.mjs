@@ -7,7 +7,7 @@ import { build } from 'vite';
 
 const types = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
-  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg',
+  '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg',
   '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 

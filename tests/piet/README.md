@@ -1,0 +1,12 @@
+# PIET regression suite
+
+Run `npm run test:piet` from the repository root. The suite boots an isolated kernel for each simulation and launches installed Chrome against an in-memory Vite build on an ephemeral loopback port. It does not require the dev server or a player's browser profile.
+
+- [Circuit replays](../integration/piet.test.ts) cover every combination of circuit, ship and class twice, plus 1,000 interrupted starts.
+- [Garage](../integration/garage.test.ts) and [race lifecycle](../integration/raceLifecycle.test.ts) check coin and shield rules, the shared starter grid and subsequent races.
+- [Continuous collection](endless.test.ts) drives two full tours starting from each of four circuits, checks the real pad sweeps, full shields, duplicate events, zero shield, ranking order and menu recovery.
+- [Switch isolation](switches.test.ts) tests each switch, its saved values, suspended dependencies, rule changes and malformed rankings.
+- [Chrome feature tests](browser/features.mjs) use independent browser contexts. The circuit transition check accelerates frame timestamps while the kernel keeps its 120 Hz simulation step. Purchases use a private test save. The fallback test simulates a browser without WebGPU.
+- [Chrome harness](../../tools/piet_hexgl.mjs) checks asset loading, render budgets, layout in four viewports, preview controls, and the browser cases above.
+
+Add new simulation checks as `*.test.ts` here. Add new Chrome cases under `browser/` and register them in the harness. Use `npm run test:piet:ram` for simulation checks alone. Use `npm run build` followed by `npm run test:e2e` for a second pass against the packaged files on disk.
