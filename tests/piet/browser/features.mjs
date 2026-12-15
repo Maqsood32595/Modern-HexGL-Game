@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { expect } from '@playwright/test';
 
 // The URL belongs to the volatile Vite twin. No user's Chrome profile is used.
@@ -105,6 +106,69 @@ export async function featureChecks(browser, url, test) {
     expect(brake.y).toBeGreaterThan(pause.y + pause.height);
     expect(errors).toEqual([]);
   });
+
+  const available = id => existsSync('src/features/' + id + '/feature.manifest.json');
+  if (available('dodge-traffic')) await test('Dodge replaces counters, saves passes, and restores collection mode',async () => {
+    const {page,byId,click,features,root,errors} = await open({viewport:{width:960,height:540}});
+    await page.addInitScript(() => {
+      const next = globalThis.requestAnimationFrame.bind(globalThis);
+      globalThis.requestAnimationFrame = fn => next(t => fn(t*24));
+    });
+    await page.goto(url);
+    await expect(byId('btn-diff-cycle')).toHaveText('CLASS: EASY');
+    for (const label of ['MEDIUM','HARD','EASY']) {
+      await click('btn-diff-cycle');
+      await expect(byId('btn-diff-cycle')).toHaveText('CLASS: ' + label);
+    }
+    await features();
+    await byId('feature-filter').selectOption('Endless');
+    await click('opt-dodge-traffic');
+    if (available('dodge-damage')) await expect(byId('opt-dodge-damage')).toBeChecked();
+    await click('btn-close-settings');
+    await expect(byId('endless-title')).toHaveText('DODGE');
+    await click('btn-endless');
+    await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
+    await expect(byId('pickup-bar')).toBeHidden();
+    await expect(byId('dodge-bar')).toBeVisible();
+    await expect(byId('dodged-count')).toHaveText(/^[1-9]\d*$/,{timeout:30000});
+    await click('btn-pause');
+    const score = await byId('dodged-count').textContent();
+    await expect(byId('dodge-best')).toHaveText('BEST ' + score);
+    await click('btn-pause-menu');
+    await page.reload();
+    await click('btn-open-leaderboard');
+    await click('rank-endless');
+    await expect(page.locator('.dodge-entry .lb-time')).toHaveText(score+' DODGED');
+    await click('btn-close-leaderboard');
+    await features();
+    await click('opt-dodge-traffic');
+    await click('btn-close-settings');
+    await click('btn-endless');
+    await expect(byId('pickup-bar')).toBeVisible();
+    await expect(byId('dodge-bar')).toBeHidden();
+    await expect(byId('speed-best')).toHaveText('BEST 0');
+    expect(errors).toEqual([]);
+  });
+
+  if (['endless-payouts','pickup-guide','pickup-feedback'].every(available)) {
+    await test('Setup B shows the approach guide and banks real pad rewards during flight',async () => {
+      const {page,byId,click,features,root,errors} = await open();
+      await page.goto(url);
+      await features();
+      await click('setup-B');
+      await expect(byId('opt-endless-payouts')).toBeChecked();
+      await click('btn-close-settings');
+      await click('btn-endless');
+      await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
+      await expect(byId('pad-guide')).toContainText('CENTER');
+      await expect(byId('coin-feedback')).toContainText('COIN',{timeout:15000});
+      await click('btn-pause');
+      await click('btn-pause-menu');
+      await page.reload();
+      await expect(byId('menu-credits')).toHaveText(/^[1-9]\d*$/);
+      expect(errors).toEqual([]);
+    });
+  }
 
   await test('Endless crosses every scene without stopping and restores the live ranking after reload', async () => {
     const {page, byId, click, root, errors} = await open({viewport:{width:920,height:540}});

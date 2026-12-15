@@ -15,9 +15,10 @@
     "test:memory": "playwright test tests/e2e/memory.spec.ts",
     "test:piet": "npm run test:piet:ram && node tools/piet_hexgl.mjs",
     "budget": "node tools/measureBundle.mjs",
-    "test:piet:ram": "vitest run --no-cache tests/integration tests/piet",
+    "test:piet:ram": "vitest run --no-cache --no-isolate --maxWorkers=2 tests/integration tests/piet src/features",
     "benchmark": "node tools/benchmark.mjs",
-    "play": "vite --host 127.0.0.1 --open"
+    "play": "vite --host 127.0.0.1 --open",
+    "test:removal": "node tools/checkFeatureRemoval.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
