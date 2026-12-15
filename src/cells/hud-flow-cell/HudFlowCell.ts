@@ -1,3 +1,4 @@
+import { SliceControlsCell, featureMarkup } from './children/slice-controls-cell';
 import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
@@ -18,6 +19,7 @@ export class HudFlowCell implements Cell {
   private root!: HTMLElement;
 
   private readonly childKernel = new ChildKernel<CellContext>(manifest.id, 'parent', manifest);
+  private readonly controls = new SliceControlsCell();
   private readonly garageChild = new GarageHangarChildCell();
   private readonly minimapChild = new MinimapTelemetryChildCell();
   private readonly leaderboardChild = new LeaderboardRetentionChildCell();
@@ -56,6 +58,7 @@ export class HudFlowCell implements Cell {
   private domCleanup: (() => void)[] = [];
 
   create(): void {
+    this.childKernel.register(this.controls);
     this.childKernel.register(this.garageChild);
     this.childKernel.register(this.minimapChild);
     this.childKernel.register(this.leaderboardChild);
@@ -182,8 +185,14 @@ export class HudFlowCell implements Cell {
       </div>
 
       <div class="overlay-screen centered hidden" data-testid="screen-settings">
-        <div class="glass-panel">
+        <div class="glass-panel options">
           <h2 class="brand-title">SETTINGS</h2>
+          <div class="tabs">
+            <button type="button" data-tab="general" data-testid="settings-general">GENERAL</button>
+            <button type="button" data-tab="features" data-testid="settings-features" title="Change game features from the main menu">GAME FEATURES</button>
+          </div>
+          ${featureMarkup}
+          <div class="general-settings">
           <div class="setting-row">
             <label for="opt-music">Music Volume</label>
             <input id="opt-music" data-testid="opt-music" type="range" min="0" max="1" step="0.05" value="0.65" />
@@ -208,7 +217,8 @@ export class HudFlowCell implements Cell {
             <label for="opt-reduced">Reduced Motion</label>
             <input id="opt-reduced" data-testid="opt-reduced" type="checkbox" />
           </div>
-          <div class="btn-stack" style="margin-top: 12px;">
+          </div>
+          <div class="btn-stack">
             <button type="button" class="btn-primary" data-testid="btn-close-settings" aria-label="Close settings">DONE</button>
           </div>
         </div>
@@ -259,8 +269,13 @@ export class HudFlowCell implements Cell {
     });
     bindClick('[data-testid="btn-close-leaderboard"]', () => this.leaderboardModal.classList.add('hidden'));
     bindClick('[data-testid="btn-menu-full-boost"]', () => this.ctx.commands.dispatch('app.requestReward', { type: 'fullBoost' }));
-    bindClick('[data-testid="btn-open-settings"]', () => this.settingsModal.classList.remove('hidden'));
-    bindClick('[data-testid="btn-pause-settings"]', () => this.settingsModal.classList.remove('hidden'));
+    this.controls.attach(this.settingsModal);
+    const openSettings = () => {
+      this.controls.show();
+      this.settingsModal.classList.remove('hidden');
+    };
+    bindClick('[data-testid="btn-open-settings"]', openSettings);
+    bindClick('[data-testid="btn-pause-settings"]', openSettings);
     bindClick('[data-testid="btn-close-settings"]', () => this.settingsModal.classList.add('hidden'));
     bindClick('[data-testid="btn-pause"]', () => this.ctx.commands.dispatch('app.togglePause', { reason: 'USER' }));
     bindClick('[data-testid="btn-mute"]', () => {

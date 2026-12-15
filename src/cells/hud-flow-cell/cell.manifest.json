@@ -66,6 +66,11 @@
       "id": "leaderboard-retention-cell",
       "manifest": "src/cells/hud-flow-cell/children/leaderboard-retention-cell/cell.manifest.json",
       "enabled": true
+    },
+    {
+      "id": "slice-controls-cell",
+      "manifest": "src/cells/hud-flow-cell/children/slice-controls-cell/cell.manifest.json",
+      "enabled": true
     }
   ]
 }
