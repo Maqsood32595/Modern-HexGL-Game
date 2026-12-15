@@ -1,0 +1,9 @@
+{
+  "id": "pickup-feedback",
+  "owner": "pickup-feedback",
+  "label": "Coin feedback",
+  "hint": "Show the coin value of each pickup and streak bonus.",
+  "group": "Rewards",
+  "defaultOn": true,
+  "requires": "coinProgression"
+}
