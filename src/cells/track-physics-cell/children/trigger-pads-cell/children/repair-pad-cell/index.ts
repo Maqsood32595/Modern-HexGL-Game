@@ -1,4 +1,4 @@
-import { getCraftSpec } from '../../../../../../config/gameConfig';
+import { raceSpec } from '../../../../../../config/gameConfig';
 import type { SubCell, TypedEventBus } from '../../../../../../contracts/kernel';
 import type { RaceSnapshot } from '../../../../../../contracts/simulation';
 import type { RepairPadDef } from '../../../../spline/TrackSpline';
@@ -17,7 +17,7 @@ export class RepairPadGrandchildCell implements SubCell<RepairPadContext> {
   }
 
   onHit(pad: RepairPadDef, snap: RaceSnapshot): void {
-    const maxShield = getCraftSpec(snap.craftId).shieldCapacity;
+    const maxShield = raceSpec(snap).shieldCapacity;
     const prev = snap.ship.shield;
     snap.ship.shield = Math.min(maxShield, prev + pad.shieldGain);
     const delta = snap.ship.shield - prev;
