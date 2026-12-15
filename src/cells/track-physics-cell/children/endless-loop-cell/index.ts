@@ -16,7 +16,10 @@ export class EndlessLoopCell implements SubCell {
     const index = TRACK_CATALOG.findIndex(track => track.id === snap.trackId);
     const next = TRACK_CATALOG[(index + 1) % TRACK_CATALOG.length]!;
     snap.ship.distance %= snap.trackLength;
-    snap.previousShip.distance = snap.ship.distance;
+    // Keep the last tick's travel for render interpolation. Negative samples
+    // wrap on the incoming circuit immediately before its start line.
+    snap.previousShip.distance = snap.rules.smoothTransitions ?
+      snap.previousShip.distance - snap.trackLength : snap.ship.distance;
     snap.lastLapTimeSec = snap.currentLapTimeSec;
     snap.currentLapTimeSec = 0;
     snap.lap++;

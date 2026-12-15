@@ -20,6 +20,16 @@ export class TrackPhysicsCell implements Cell {
   private ctx!: CellContext;
   private currentTrackId: TrackId = 'cityscape-reborn';
   private spline!: TrackSpline;
+  private readonly courses = new Map<TrackId,TrackSpline>();
+
+  private course(id:TrackId):TrackSpline {
+    let spline = this.courses.get(id);
+    if (!spline) {
+      spline = new TrackSpline(toTrackDefinition(id));
+      this.courses.set(id,spline);
+    }
+    return spline;
+  }
   private boostPads: BoostPadDef[] = [];
   private repairPads: RepairPadDef[] = [];
   private collision!: CollisionResolver;
@@ -48,7 +58,7 @@ export class TrackPhysicsCell implements Cell {
   private loadTrackGeometry(trackId: TrackId, emitReady: boolean): void {
     this.currentTrackId = trackId;
     const def = toTrackDefinition(trackId);
-    this.spline = new TrackSpline(def);
+    this.spline = this.course(trackId);
     this.boostPads = def.boostPadFractions.map((item, idx) => ({
       id: `pad-${trackId}-${idx}`,
       distance: item.fraction * this.spline.length,
@@ -101,6 +111,7 @@ export class TrackPhysicsCell implements Cell {
     }
     context.snapshots.current.trackId = this.currentTrackId;
     context.snapshots.current.trackLength = this.spline.length;
+    context.snapshots.course = id => this.course(id);
     context.snapshots.setTrackSampler((distance, out) => this.spline.sample(distance, out));
     context.snapshots.setMotionResolver((proposal) => this.resolveMotion(proposal));
 
@@ -320,6 +331,8 @@ export class TrackPhysicsCell implements Cell {
   dispose(): void {
     for (const u of this.unsubs) u();
     this.unsubs = [];
+    this.ctx.snapshots.course = undefined;
+    this.courses.clear();
     this.childKernel.disposeAll();
   }
 }
