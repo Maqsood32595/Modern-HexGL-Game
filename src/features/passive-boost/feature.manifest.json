@@ -1,0 +1,8 @@
+{
+  "id": "passive-boost",
+  "owner": "passive-boost",
+  "label": "Passive boost recharge",
+  "hint": "Refill the boost meter gradually while coasting.",
+  "group": "Race",
+  "defaultOn": true
+}
