@@ -72,6 +72,9 @@ export class GrandRivalFleetCell implements SubCell {
       const r = rivals[i]!;
       const mesh = this.ships[i]!;
       this.setHull(mesh, r.craftId);
+      const plume = mesh.children[1]!;
+      plume.scale.set(1, 1, r.plan?.boosting ? 6 : 1);
+      plume.position.z = r.plan?.boosting ? -3.95 : -2.86;
       const s = sampler(r.distance, this.sampleOut);
       this.tmpR.set(-s.binormal.x, -s.binormal.y, -s.binormal.z);
       this.tmpU.set(s.normal.x, s.normal.y, s.normal.z);
