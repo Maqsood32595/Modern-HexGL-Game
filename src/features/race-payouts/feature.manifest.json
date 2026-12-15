@@ -2,7 +2,7 @@
   "id": "race-payouts",
   "owner": "race-payouts",
   "label": "Race pickup coins",
-  "hint": "Earn 5 coins per speed pad and 3 per health pad in races.",
+  "hint": "Earn coins for each speed and health pad in Circuit.",
   "group": "Rewards",
   "defaultOn": false,
   "setupB": true,

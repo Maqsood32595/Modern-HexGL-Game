@@ -9,7 +9,7 @@ it.each([true,false])('Five in a row enabled=%s', async enabled => {
       expect(snap.pickupCoins).toBe(0);
       kernel.events.emit('pickups.changed',{kind:'speed',padId:pads[i]!.id});
     }
-    expect(snap.pickupCoins).toBe(enabled ? 10 : 0);
+    expect(snap.pickupCoins).toBe(enabled ? (snap.rules.coinRates ? 2 : 10) : 0);
     kernel.commands.dispatch('app.restartRace',{});
     expect(snap.pickupCoins).toBe(0);
   });

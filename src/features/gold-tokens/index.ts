@@ -31,11 +31,12 @@ export default {
 
     return {
       step() {
+        const reach = snap.rules.coinRates?.[snap.difficulty].reach ?? 2.6;
         const start = (snap.endless ? 0 : snap.lap-1) * snap.trackLength;
         for (const token of routes.get(snap.trackId)!) {
           const d = start + token.fraction*snap.trackLength + token.delta;
           if (snap.previousShip.distance < d && d <= snap.ship.distance &&
-              Math.abs(snap.ship.lateralOffset - token.offset) <= 2.6) award(1);
+              Math.abs(snap.ship.lateralOffset - token.offset) <= reach) award(1);
         }
       },
       frame() {

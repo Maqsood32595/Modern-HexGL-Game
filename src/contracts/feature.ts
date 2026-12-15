@@ -1,9 +1,20 @@
 import type { Scene } from 'three';
 import type { TypedEventBus } from './kernel';
-import type { RaceSnapshot, TrackSample } from './simulation';
+import type { DifficultyTier, RaceSnapshot, TrackSample } from './simulation';
+
+export interface CoinRates {
+  finish: number;
+  podium: readonly [number,number,number];
+  clean: number;
+  speed: number;
+  health: number;
+  streak: number;
+  reach: number;
+}
 
 // Removing a switch restores the stock rule.
 export const baseRules = () => ({
+  coinRates: undefined as Readonly<Record<DifficultyTier,CoinRates>> | undefined,
   drift: true, drafting: true, steeringAssist: true, boostRegen: true,
   wallDamage: true, nearMiss: true, padBoost: true, padRepair: true, pace: 1,
   smoothContact: false, smoothTransitions: false,

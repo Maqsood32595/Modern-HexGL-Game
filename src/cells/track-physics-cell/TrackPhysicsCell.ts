@@ -158,6 +158,10 @@ export class TrackPhysicsCell implements Cell {
           rival.craftId = rookie ? 'hex-mk1f' : opponents[i % opponents.length]!.id;
         });
       }),
+      context.events.on('ship.contact', () => {
+        const snap = context.snapshots.current;
+        if (snap.phase === 'RACING' && snap.rules.coinRates) this.progression.markDamageTaken();
+      }),
       context.events.on('race.started', () => this.resetRun()),
       context.events.on('reward.repairGranted', ({ amount }) => {
         const snap = this.ctx.snapshots.current;
@@ -245,10 +249,11 @@ export class TrackPhysicsCell implements Cell {
           d.bestLapSec = lapTime;
         });
       }
-      const creditMult = sliceEnabled(this.ctx.session.getSaveData().slices, 'coinProgression')
-        ? DIFFICULTY_PROFILES[snap.difficulty].creditMult : 0;
+      const pays = sliceEnabled(this.ctx.session.getSaveData().slices, 'coinProgression');
+      const rates = snap.rules.coinRates?.[snap.difficulty];
+      const creditMult = DIFFICULTY_PROFILES[snap.difficulty].creditMult;
       if (out.lapCompleted.cleanLap) {
-        snap.creditsEarned += Math.round(GAMEPLAY_CONFIG.cleanLapBonusCredits * creditMult);
+        if (pays) snap.creditsEarned += rates?.clean ?? Math.round(GAMEPLAY_CONFIG.cleanLapBonusCredits * creditMult);
         snap.score += 500;
       }
       this.ctx.events.emit('lap.completed', {
@@ -260,8 +265,11 @@ export class TrackPhysicsCell implements Cell {
       snap.currentLapTimeSec = 0;
 
       if (out.raceFinished) {
-        const podiumBonus = snap.position === 1 ? 400 : snap.position === 2 ? 200 : snap.position === 3 ? 100 : 0;
-        snap.creditsEarned += Math.round((GAMEPLAY_CONFIG.finishBaseCredits + podiumBonus) * creditMult);
+        if (pays) {
+          const podiumBonus = (rates?.podium ?? [400,200,100])[snap.position-1] ?? 0;
+          snap.creditsEarned += rates ? rates.finish + podiumBonus
+            : Math.round((GAMEPLAY_CONFIG.finishBaseCredits + podiumBonus) * creditMult);
+        }
         const raceTime = snap.elapsedTimeSec;
         const prevBestRace = snap.bestRaceSec;
         if (prevBestRace === null || raceTime < prevBestRace) {
@@ -298,8 +306,9 @@ export class TrackPhysicsCell implements Cell {
       this.ctx.events.emit('collision.ended', {});
     }
 
+    if (snap.phase === 'RACING' && ((snap.rules.coinRates && res.contact) ||
+        (snap.rules.wallDamage && res.shieldDrain > 0))) this.progression.markDamageTaken();
     if (snap.rules.wallDamage && res.shieldDrain > 0 && snap.phase === 'RACING') {
-      this.progression.markDamageTaken();
       const prevShield = snap.ship.shield;
       snap.ship.shield = Math.max(0, prevShield - res.shieldDrain);
       const delta = snap.ship.shield - prevShield;

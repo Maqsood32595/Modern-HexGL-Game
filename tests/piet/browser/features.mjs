@@ -108,6 +108,42 @@ export async function featureChecks(browser, url, test) {
   });
 
   const available = id => existsSync('src/features/' + id + '/feature.manifest.json');
+  if (available('circuit-totals')) await test('Circuit laps, misses and finish coins reconcile with the garage',async () => {
+    const {page,byId,click,features,root,errors}=await open({viewport:{width:940,height:540}});
+    await page.addInitScript(()=>{
+      const next=globalThis.requestAnimationFrame.bind(globalThis);
+      globalThis.requestAnimationFrame=fn=>next(t=>fn(t*24));
+    });
+    await page.goto(url);
+    await click('btn-diff-cycle');
+    await expect(byId('btn-diff-cycle')).toHaveText('CLASS: MEDIUM');
+    await features();
+    if (available('earned-coins')) await expect(byId('opt-earned-coins')).toBeChecked();
+    if (available('rail-damage')) await click('opt-rail-damage');
+    await click('btn-close-settings');
+    await click('btn-race-now');
+    await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
+    await expect(byId('speed-count')).toHaveText(/^\d+\/10$/);
+    await expect(byId('race-speed')).toHaveText(/^\d+\/30$/);
+    await expect(byId('race-health')).toHaveText(/^\d+\/6$/);
+    await expect(byId('circuit-report')).toBeVisible({timeout:120000});
+    for (const [kind,each] of [['speed',10],['health',2]]) {
+      const cells=await byId('result-'+kind).locator('td').allTextContents();
+      expect(cells).toHaveLength(5);
+      const got=cells.slice(0,3).reduce((total,value)=>total+Number(value.split('/')[0]),0);
+      expect(cells[3]).toBe(got+'/'+(each*3));
+      expect(Number(cells[4])).toBe(each*3-got);
+    }
+    const coins=Number(await byId('res-credits').textContent());
+    if (available('earned-coins')) {
+      expect(coins).toBeGreaterThanOrEqual(16);
+      expect(coins).toBeLessThanOrEqual(54);
+    }
+    await page.reload();
+    await expect(byId('menu-credits')).toHaveText(String(coins));
+    expect(errors).toEqual([]);
+  });
+
   if (available('dodge-traffic')) await test('Dodge replaces counters, saves passes, and restores collection mode',async () => {
     const {page,byId,click,features,root,errors} = await open({viewport:{width:960,height:540}});
     await page.addInitScript(() => {
