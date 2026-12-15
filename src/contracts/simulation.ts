@@ -166,7 +166,17 @@ export interface SaveData {
   settings: AudioSettings;
 }
 
+export interface PickupCounts {
+  speedPads: number;
+  healthPads: number;
+  speed: number;
+  health: number;
+  totalSpeed: number;
+  totalHealth: number;
+}
+
 export interface RaceSnapshot {
+  readonly pickups: PickupCounts;
   tierBonuses: boolean;
   phase: GamePhase;
   trackId: TrackId;

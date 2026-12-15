@@ -1,0 +1,29 @@
+{
+  "id": "pickup-counter-cell",
+  "level": "child",
+  "parentCell": "track-physics-cell",
+  "version": "1.0.0",
+  "entry": "./index.ts",
+  "scope": "application",
+  "owns": [
+    "circuitPickupCounts",
+    "runPickupTotals"
+  ],
+  "requires": [
+    "session",
+    "events",
+    "snapshots"
+  ],
+  "stages": [],
+  "provides": [],
+  "publishes": [
+    "pickups.changed"
+  ],
+  "subscribes": [
+    "track.ready",
+    "race.reset",
+    "track.boostPad",
+    "track.repairPad",
+    "lap.completed"
+  ]
+}
