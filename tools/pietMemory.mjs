@@ -4,6 +4,7 @@ import { extname, join } from 'node:path';
 import { URL } from 'node:url';
 import { once } from 'node:events';
 import { build } from 'vite';
+import { archive } from './portalArchive.mjs';
 
 const types = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
@@ -35,6 +36,7 @@ export async function memoryTwin() {
   await once(server, 'listening');
   return {
     url: `http://127.0.0.1:${server.address().port}/`,
+    archive:portal=>archive(assets,portal),
     dispose() {
       server.close();
       server.closeAllConnections();
