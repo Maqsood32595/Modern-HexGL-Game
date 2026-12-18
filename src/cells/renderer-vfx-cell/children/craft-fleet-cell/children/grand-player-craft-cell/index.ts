@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getCraftSpec } from '../../../../../../config/gameConfig';
 import type { SubCell } from '../../../../../../contracts/kernel';
 import type { CraftId } from '../../../../../../contracts/simulation';
+import { HullLettering } from '../../../../resources/HullLettering';
 import { engineLayout } from '../../../../../../shared/engineLayout';
 import { loadNormalizedGlbClone } from '../../../../resources/GlbAssetCache';
 import { buildBeveledCraftHull } from '../../../../resources/ProceduralCraftMesh';
@@ -11,6 +12,7 @@ export class GrandPlayerCraftCell implements SubCell {
   readonly manifest = manifest;
   readonly root = new THREE.Group();
 
+  readonly letters=new HullLettering();
   private readonly hullSlot = new THREE.Group();
   private readonly exhaust = new THREE.Group();
   private readonly plumeGeo = new THREE.CylinderGeometry(0.06, 0.3, 1, 16, 1, true);
@@ -86,11 +88,13 @@ export class GrandPlayerCraftCell implements SubCell {
     void loadNormalizedGlbClone(spec.glbUrl, 6.4).then((glbModel) => {
       if (this.disposed || gen !== this.loadGeneration || !glbModel) return;
       fallbackHull.visible = false;
+      this.letters.attach(glbModel,craftId);
       this.hullSlot.add(glbModel);
     });
   }
 
   private clearCurrentHull(): void {
+    this.letters.release();
     this.hullSlot.clear();
     for (const fn of this.proceduralCleanup) fn();
     this.proceduralCleanup = [];

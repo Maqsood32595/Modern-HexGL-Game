@@ -5,6 +5,7 @@ import { fleet, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import { engineLayout } from '../../../../shared/engineLayout';
+import { HullLettering } from '../../resources/HullLettering';
 import { loadNormalizedGlbClone } from '../../resources/GlbAssetCache';
 import manifest from './cell.manifest.json';
 import { buildStage } from './Stage';
@@ -20,6 +21,7 @@ export class ShowroomCell implements SubCell {
   private stage?: ReturnType<typeof buildStage>;
   private id: CraftId | null = null;
   private generation = 0;
+  private readonly letters=new HullLettering();
   private yaw = -1.04;
   private pitch = .305;
   private zoom = 1;
@@ -74,6 +76,7 @@ export class ShowroomCell implements SubCell {
   private select(id: CraftId | null): void {
     const token = ++this.generation;
     this.id = id;
+    this.letters.release();
     this.turntable.clear();
     if (this.gpu) this.gpu.domElement.hidden = !id;
     if (!id) {
@@ -105,6 +108,8 @@ export class ShowroomCell implements SubCell {
     void loadNormalizedGlbClone(getCraftSpec(id).glbUrl).then(model => {
       if (token !== this.generation) return;
       if (model && this.stage) {
+        this.letters.attach(model,id);
+        this.letters.update(this.ctx.snapshots.current.rules.hullName);
         this.turntable.add(model);
         const { offsets, y, z } = engineLayout(id);
         for (const x of sliceEnabled(prefs, 'engineGlow') ? offsets : []) {
@@ -214,6 +219,7 @@ export class ShowroomCell implements SubCell {
     for (const off of this.cleanup) off();
     this.releaseGpu();
     this.stage?.dispose();
+    this.letters.release();
     this.scene.clear();
   }
 }

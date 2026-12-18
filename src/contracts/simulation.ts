@@ -183,6 +183,7 @@ export interface SaveData {
   selectedDifficulty?: DifficultyTier;
   unlockedCrafts?: CraftId[];
   callsign?: string;
+  pilotNamed?:boolean;
   leaderboard?: LeaderboardEntry[];
   bestLapSec: number | null;
   bestRaceSec: number | null;

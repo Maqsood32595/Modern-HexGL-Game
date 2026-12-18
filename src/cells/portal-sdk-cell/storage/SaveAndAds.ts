@@ -55,6 +55,8 @@ export class SaveRepository {
         selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
         selectedDifficulty: parsed.selectedDifficulty && VALID_DIFFS.has(parsed.selectedDifficulty) ? parsed.selectedDifficulty : 'normal',
         unlockedCrafts: unlocked,
+        pilotNamed:typeof parsed.callsign==='string' && !!parsed.callsign.trim() &&
+          (parsed.pilotNamed??parsed.callsign.trim().toUpperCase()!=='ACE-01')===true,
         callsign:
           typeof parsed.callsign === 'string' && parsed.callsign.trim().length > 0
             ? parsed.callsign.trim().slice(0, 10).toUpperCase()

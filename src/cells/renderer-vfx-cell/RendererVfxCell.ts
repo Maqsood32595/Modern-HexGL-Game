@@ -403,6 +403,7 @@ export class RendererVfxCell implements Cell {
     this.tmpFwd.set(s.tangent.x, s.tangent.y, s.tangent.z);
     this.tmpBasis.makeBasis(this.tmpRight, this.tmpUp, this.tmpFwd);
 
+    this.craftFleetChild.playerCraft.letters.update(snap.rules.hullName);
     const playerRoot = this.craftFleetChild.playerCraft.root;
     const showcase=snap.phase==='MENU' && snap.rules.showcase;
     const motion=showcase && !this.ctx.session.getSaveData().settings.reducedMotion;

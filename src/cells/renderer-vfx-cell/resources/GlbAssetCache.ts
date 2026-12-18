@@ -1,3 +1,4 @@
+import { letteredTexture } from './HullLettering';
 import * as THREE from 'three';
 import { CRAFT_CATALOG } from '../../../config/gameConfig';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -57,6 +58,12 @@ export async function loadNormalizedGlbClone(
                 mat.vertexColors = true;
                 mat.metalness = 0.62;
                 mat.roughness = 0.28;
+              }
+              if (url.endsWith('/feisar.glb')&&mat.map) {
+                const original=mat.map, normal=mat.normalMap;
+                mat.map=letteredTexture(original,true);
+                if(normal)mat.normalMap=letteredTexture(normal,true,undefined,true);
+                original.dispose();normal?.dispose();
               }
               if (mat.name === 'Circuit paint' && mat.map) {
                 mat.map.anisotropy=8;

@@ -157,7 +157,7 @@ export class HudFlowCell implements Cell {
           </div>
           <div class="setting-row" style="padding-top:2px;">
             <label for="opt-callsign">Pilot Callsign</label>
-            <input id="opt-callsign" data-testid="opt-callsign" type="text" maxlength="10" value="ACE-01" class="callsign-input" />
+            <input id="opt-callsign" data-testid="opt-callsign" type="text" maxlength="10" placeholder="Optional" class="callsign-input" />
           </div>
           <div class="lb-list" data-testid="leaderboard-list"></div>
           <div class="btn-stack" style="margin-top: 12px;">
@@ -217,6 +217,10 @@ export class HudFlowCell implements Cell {
           </div>
           ${featureMarkup}
           <div class="general-settings">
+          <div class="setting-row">
+            <label for="pilot-name">Player name <small> · ships 4–8</small></label>
+            <input class="callsign-input" id="pilot-name" data-testid="pilot-name" type="text" autocomplete="off" maxlength="10" placeholder="Slipvolt Racing" />
+          </div>
           <div class="setting-row">
             <label for="opt-music">Music Volume</label>
             <input id="opt-music" data-testid="opt-music" type="range" min="0" max="1" step="0.05" value="0.65" />
@@ -332,9 +336,21 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-finish-menu"]', () => this.ctx.commands.dispatch('app.returnToMenu', {}));
 
     const optCallsign = q<HTMLInputElement>('[data-testid="opt-callsign"]');
-    const onCallsign = () => this.ctx.commands.dispatch('app.setCallsign', { callsign: optCallsign.value });
-    optCallsign.addEventListener('change', onCallsign);
-    this.domCleanup.push(() => optCallsign.removeEventListener('change', onCallsign));
+    const pilot=q<HTMLInputElement>('[data-testid="pilot-name"]');
+    const syncName=()=>{
+      const d=this.ctx.session.getSaveData();
+      pilot.value=optCallsign.value=d.pilotNamed?d.callsign??'':'';
+    };
+    for(const input of [optCallsign,pilot]){
+      const change=()=>{
+        this.ctx.commands.dispatch('app.setCallsign',{callsign:input.value});
+        syncName();
+      };
+      input.addEventListener('change',change);
+      this.domCleanup.push(()=>input.removeEventListener('change',change));
+    }
+    syncName();
+    this.unsubs.push(this.ctx.events.on('storage.loaded',syncName));
 
     const optMusic = q<HTMLInputElement>('[data-testid="opt-music"]');
     const optSfx = q<HTMLInputElement>('[data-testid="opt-sfx"]');
@@ -383,6 +399,7 @@ export class HudFlowCell implements Cell {
     if (typeof window !== 'undefined') {
       const onResize = () => this.syncVisibility(this.ctx.snapshots.current.phase);
       const onKey = (e: KeyboardEvent) => {
+        if (e.target instanceof HTMLInputElement && e.key!=='Escape') return;
         if (this.root.querySelector("dialog[open]") || e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
         if (this.garageChild.isOpen) {
           this.garageChild.key(e);
@@ -456,13 +473,11 @@ export class HudFlowCell implements Cell {
         const optQuality = this.root.querySelector<HTMLSelectElement>('[data-testid="opt-quality"]');
         const optShake = this.root.querySelector<HTMLInputElement>('[data-testid="opt-shake"]');
         const optReduced = this.root.querySelector<HTMLInputElement>('[data-testid="opt-reduced"]');
-        const optCallsign = this.root.querySelector<HTMLInputElement>('[data-testid="opt-callsign"]');
         if (optMusic) optMusic.value = String(s.musicVolume);
         if (optSfx) optSfx.value = String(s.sfxVolume);
         if (optQuality) optQuality.value = s.qualityTier;
         if (optShake) optShake.checked = s.cameraShake;
         if (optReduced) optReduced.checked = s.reducedMotion;
-        if (optCallsign && save.callsign) optCallsign.value = save.callsign;
         this.btnMuteEl.textContent = s.muted ? 'MUTE: ON' : 'MUTE: OFF';
         this.syncMenuStats();
       }),
