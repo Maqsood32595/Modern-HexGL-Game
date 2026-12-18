@@ -68,21 +68,22 @@ export class ChaseCamera {
       const s = sampler(0, this.sampleOut);
       const aspect = this.camera.aspect;
       const portrait = aspect < 1;
-      const yaw = 0.76 + (reducedMotion ? 0 : Math.sin(performance.now() * 0.00024) * 0.064);
-      const radius = portrait ? 10.4 : Math.max(10, 16 / aspect);
+      const show=snap.rules.showcase;
+      const yaw = (show?.81:0.76) + (reducedMotion ? 0 : Math.sin(performance.now() * 0.00024) * 0.064);
+      const radius = show?(portrait?10.45:Math.max(9.37,16.4/aspect)):portrait ? 10.4 : Math.max(10, 16 / aspect);
       const rear = Math.cos(yaw) * radius;
       const side = Math.sin(yaw) * radius;
       this.tmpPos.set(
         s.position.x - s.tangent.x * rear - s.binormal.x * side,
-        s.position.y + 1.15 + radius * 0.155,
+        s.position.y + 1.15 + radius * (show?.154:.155),
         s.position.z - s.tangent.z * rear - s.binormal.z * side,
       );
-      this.tmpLook.set(s.position.x, s.position.y + 1.15, s.position.z);
+      this.tmpLook.set(s.position.x, s.position.y + (show?1.39:1.15), s.position.z);
       this.camera.position.copy(this.tmpPos);
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(this.tmpLook);
       this.camera.fov = portrait ? 2 * Math.atan(0.41 / aspect) * 180 / Math.PI : 42;
-      this.camera.setViewOffset(aspect, 1, portrait ? 0 : -0.17 * aspect, portrait ? 0.16 : -0.076, aspect, 1);
+      this.camera.setViewOffset(aspect, 1, portrait ? (show?.027:0) : -(show?.138:.17)*aspect, portrait ? 0.16 : show?.022:-.076, aspect, 1);
       return;
     }
     if (this.camera.view?.enabled) {

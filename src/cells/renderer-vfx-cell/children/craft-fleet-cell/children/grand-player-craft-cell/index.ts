@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { getCraftSpec } from '../../../../../../config/gameConfig';
 import type { SubCell } from '../../../../../../contracts/kernel';
 import type { CraftId } from '../../../../../../contracts/simulation';
-import { engineLayout } from '../../../../resources/engineLayout';
+import { engineLayout } from '../../../../../../shared/engineLayout';
 import { loadNormalizedGlbClone } from '../../../../resources/GlbAssetCache';
 import { buildBeveledCraftHull } from '../../../../resources/ProceduralCraftMesh';
 import manifest from './cell.manifest.json';
@@ -59,6 +59,7 @@ export class GrandPlayerCraftCell implements SubCell {
       this.flames.push(flame);
       this.exhaust.add(flame, flare);
     }
+    this.root.name="player-hull";
     this.root.add(this.hullSlot, this.exhaust);
   }
 
@@ -94,10 +95,11 @@ export class GrandPlayerCraftCell implements SubCell {
     this.proceduralCleanup = [];
   }
 
-  updateEffects(speed: number, boosting: boolean): void {
-    const length = (0.94 + speed / 85 + (boosting ? 1.7 : 0)) * (0.96 + Math.random() * 0.08);
-    for (const flare of this.flares) flare.scale.setScalar(boosting ? 3 : 2.05);
-    for (const flame of this.flames) flame.scale.z = length;
+  updateEffects(speed: number, boosting: boolean, showcase=false): void {
+    this.glow.opacity=showcase?.37:1;
+    const length = showcase?.49:(0.94 + speed / 85 + (boosting ? 1.7 : 0)) * (0.96 + Math.random() * 0.08);
+    for (const flare of this.flares) flare.scale.setScalar(showcase?1.17:boosting ? 3 : 2.05);
+    for (const flame of this.flames) flame.scale.set(showcase?.62:1,showcase?.62:1,length);
   }
 
   dispose(): void {

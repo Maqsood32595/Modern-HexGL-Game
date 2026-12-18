@@ -4,7 +4,7 @@ import type { WebGPURenderer } from 'three/webgpu';
 import { fleet, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
-import { engineLayout } from '../../resources/engineLayout';
+import { engineLayout } from '../../../../shared/engineLayout';
 import { loadNormalizedGlbClone } from '../../resources/GlbAssetCache';
 import manifest from './cell.manifest.json';
 import { buildStage } from './Stage';

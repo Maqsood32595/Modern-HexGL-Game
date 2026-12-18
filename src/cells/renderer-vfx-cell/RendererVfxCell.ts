@@ -402,15 +402,22 @@ export class RendererVfxCell implements Cell {
     this.tmpBasis.makeBasis(this.tmpRight, this.tmpUp, this.tmpFwd);
 
     const playerRoot = this.craftFleetChild.playerCraft.root;
+    const showcase=snap.phase==='MENU' && snap.rules.showcase;
+    const motion=showcase && !this.ctx.session.getSaveData().settings.reducedMotion;
     playerRoot.quaternion.setFromRotationMatrix(this.tmpBasis);
     playerRoot.rotateY(-bank * (cShip.drifting ? 0.82 : 0.3));
     playerRoot.rotateZ(bank);
+    if (showcase){
+      playerRoot.rotateX(-.095);
+      playerRoot.rotateZ(.165+(motion?Math.sin(this.elapsedVisual*1.1)*.04:0));
+    }
     playerRoot.position.set(
       s.position.x + s.binormal.x * lat + s.normal.x * hover,
       s.position.y + s.binormal.y * lat + s.normal.y * hover,
       s.position.z + s.binormal.z * lat + s.normal.z * hover,
     );
 
+    if(showcase) playerRoot.position.y+=.24+(motion?Math.sin(this.elapsedVisual*1.5)*.095:0);
     this.hoverShadow.position.copy(playerRoot.position).addScaledVector(this.tmpUp, 0.09 - hover);
     this.hoverShadow.quaternion.setFromRotationMatrix(this.tmpBasis);
     this.hoverShadow.rotateY(-bank * (cShip.drifting ? 0.82 : 0.3));
@@ -429,6 +436,7 @@ export class RendererVfxCell implements Cell {
       settings.reducedMotion,
       dt,
       alpha,
+      showcase,
     );
 
     this.worldSetTime?.(this.elapsedVisual);
