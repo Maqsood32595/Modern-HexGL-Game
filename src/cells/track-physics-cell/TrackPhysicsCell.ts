@@ -165,7 +165,7 @@ export class TrackPhysicsCell implements Cell {
           snap.position = 1;
           return;
         }
-        const rookie = save.bestRaceSec === null || !sliceEnabled(save.slices, 'mixedGrid');
+        const rookie = (save.bestRaceSec === null&&!save.stars?.some(Boolean)) || !sliceEnabled(save.slices, 'mixedGrid');
         const opponents = fleet(snap.rules).filter(spec => spec.id !== snap.craftId);
         snap.rivals.forEach((rival, i) => {
           rival.craftId = rookie ? 'hex-mk1f' : opponents[i % opponents.length]!.id;
@@ -258,7 +258,7 @@ export class TrackPhysicsCell implements Cell {
       const prevBestLap = snap.bestLapSec;
       if (prevBestLap === null || lapTime < prevBestLap) {
         snap.bestLapSec = lapTime;
-        this.ctx.session.updateSaveData((d) => {
+        if(snap.career===undefined) this.ctx.session.updateSaveData((d) => {
           d.bestLapSec = lapTime;
         });
       }
@@ -280,14 +280,15 @@ export class TrackPhysicsCell implements Cell {
       if (out.raceFinished) {
         if (pays) {
           const podiumBonus = (rates?.podium ?? [400,200,100])[snap.position-1] ?? 0;
-          snap.creditsEarned += rates ? rates.finish + podiumBonus
+          const finish=rates ? rates.finish + podiumBonus
             : Math.round((GAMEPLAY_CONFIG.finishBaseCredits + podiumBonus) * creditMult);
+          snap.creditsEarned += Math.round(finish*snap.totalLaps/GAMEPLAY_CONFIG.totalLaps);
         }
         const raceTime = snap.elapsedTimeSec;
         const prevBestRace = snap.bestRaceSec;
         if (prevBestRace === null || raceTime < prevBestRace) {
           snap.bestRaceSec = raceTime;
-          this.ctx.session.updateSaveData((d) => {
+          if(snap.career===undefined) this.ctx.session.updateSaveData((d) => {
             d.bestRaceSec = raceTime;
           });
         }

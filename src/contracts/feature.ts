@@ -18,6 +18,7 @@ export const baseRules = () => ({
     name:string;lane:number;brake:number;bias:number;timing:number;reach:number;sprint:number;turnIn:number;
   }),
   landmarks: undefined as undefined | ((id:RaceSnapshot['trackId'],samples:TrackSample[])=>import('three').InstancedMesh),
+  event: undefined as undefined | ((n:number,save:Readonly<import('./simulation').SaveData>,rules:{frontier:boolean})=>{trackId:RaceSnapshot['trackId'];laps:number}|undefined),
   showcase:false,
   expandedFleet:false,
   frontier: false,
@@ -31,6 +32,8 @@ export const baseRules = () => ({
 });
 export type RaceRules = ReturnType<typeof baseRules>;
 export interface FeatureContext {
+  readonly session: import('./kernel').SessionService;
+  readonly commands: import('./kernel').TypedCommandBus;
   readonly snap: RaceSnapshot;
   readonly scene?: Scene;
   readonly hud?: HTMLElement;

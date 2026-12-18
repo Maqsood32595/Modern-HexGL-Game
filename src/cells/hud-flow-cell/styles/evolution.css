@@ -334,3 +334,27 @@ kbd + kbd { margin-left: -3px; }
   .pickup-bar span, .hud-top-bar [data-testid="hud-time"] { display: none; }
   .hud-top-bar.solo [data-testid="hud-pos"] { font-size: 9px; }
 }
+
+.extras:not(:empty){margin-top:9px;display:flex;gap:7px}
+.launch .extras button{flex:1;letter-spacing:.04em;text-transform:uppercase;min-height:36px;color:#bceeff;border:1px solid #7dcffa66;background:#0b2541e0;font:700 clamp(11px,1.6dvh,15px) Barlow,sans-serif}
+.launch .extras button:hover,.launch .extras button:focus-visible{color:white;background:#214f70}
+.launch .extras .gold{border-color:#ffcb6566;color:#ffdb86;background:#3a2d28bf}
+.drive-panel{margin:auto;box-sizing:border-box;color:#eef6ff;width:min(92vw,650px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;background:linear-gradient(145deg,#122844,#061125 68%);border:1px solid #70e3ff55;padding:clamp(16px,3vw,26px);font:500 16px/1.4 Barlow,sans-serif;border-radius:8px}
+.drive-panel::backdrop{background:#030917cd}
+.drive-panel h2{font:italic 800 32px/1 var(--display);margin:0 0 6px;text-transform:uppercase}
+.drive-panel p{margin:8px 0 16px;color:#c8ddf6}
+.drive-panel button{background:#142c49;border:1px solid #aedfff4d;padding:10px;color:#e1f6ff;min-height:41px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.drive-panel button:focus-visible,.drive-panel button:hover{border-color:#51eaff}
+.drive-panel button:disabled{opacity:.54;cursor:default}
+.drive-panel .back{float:right}
+.drive-panel strong,.event-note{color:#ffdb86}
+.drive-panel .actions{display:flex;gap:6px;margin:12px 0}
+.drive-panel .actions button{flex:1}
+.drive-panel .picked{background:#244462;border-color:#44eafa}
+.drive-panel .row{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;margin:6px 0;text-align:left;touch-action:pan-y}
+.drive-panel .row span{flex:1}
+.drive-panel .row small{display:block;font:500 14px/1.35 Barlow,sans-serif;color:#b9d1eb}
+.drive-panel .go{background:linear-gradient(95deg,#f66e34,#f33d24);color:white}
+.event-note{text-align:center;font:700 16px/1.5 Barlow,sans-serif}
+@media(max-height:420px) and (orientation:landscape){.extras:not(:empty){margin-top:5px}.launch .extras button{min-height:30px}.grid-panel .wordmark{width:63%;margin-bottom:1dvh}.grid-panel .course-facts{margin-top:2px}}
+@media(max-height:680px) and (orientation:portrait){.launch .track-sub,.launch .course-facts{display:none}.launch .extras button{min-height:33px}.launch .modes .launch-race{margin:6px 0}}

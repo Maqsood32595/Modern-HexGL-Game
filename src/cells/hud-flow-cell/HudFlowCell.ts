@@ -383,7 +383,7 @@ export class HudFlowCell implements Cell {
     if (typeof window !== 'undefined') {
       const onResize = () => this.syncVisibility(this.ctx.snapshots.current.phase);
       const onKey = (e: KeyboardEvent) => {
-        if (e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+        if (this.root.querySelector("dialog[open]") || e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
         if (this.garageChild.isOpen) {
           this.garageChild.key(e);
           return;
@@ -446,6 +446,7 @@ export class HudFlowCell implements Cell {
       this.ctx.events.on('track.selected', () => this.syncMenuStats()),
       this.ctx.events.on('track.ready', () => this.syncMenuStats()),
       this.ctx.events.on('craft.selected', () => this.syncMenuStats()),
+      this.ctx.events.on('progress.saved', () => this.syncMenuStats()),
       this.ctx.events.on('craft.unlocked', () => this.syncMenuStats()),
       this.ctx.events.on('difficulty.selected', () => this.syncMenuStats()),
       this.ctx.events.on('storage.loaded', (save) => {
@@ -476,7 +477,7 @@ export class HudFlowCell implements Cell {
       }),
       this.ctx.events.on('race.finished', ({ elapsedTimeSec, bestLapSec, creditsEarned }) => {
         const snap = this.ctx.snapshots.current;
-        this.leaderboardChild.recordFinish(elapsedTimeSec, bestLapSec);
+        if(snap.career===undefined) this.leaderboardChild.recordFinish(elapsedTimeSec, bestLapSec);
         this.minimapChild.syncFinishSubtitle();
         this.root.querySelector('[data-testid="res-time"]')!.textContent = formatRaceTime(elapsedTimeSec);
         this.root.querySelector('[data-testid="res-best-lap"]')!.textContent = bestLapSec ? formatRaceTime(bestLapSec) : '—';
