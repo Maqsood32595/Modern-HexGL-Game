@@ -151,7 +151,7 @@ export class GrandMountainsCell implements SubCell {
     const collarInst = new THREE.InstancedMesh(spireRingGeo, collarMat, spireCount);
     for (let i = 0; i < spireCount; i++) {
       const s = sampler(((i+.5) / spireCount) * trackLength);
-      const side = i % 2 === 0 ? 1 : -1;
+      const side = i === 0 ? -1 : i % 2 === 0 ? 1 : -1;
       const offset = 26 + rng() * 14;
       const px = s.position.x + s.binormal.x * side * offset;
       const py = s.position.y - 2 + rng() * 8;

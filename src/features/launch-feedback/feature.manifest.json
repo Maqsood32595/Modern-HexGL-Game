@@ -1,0 +1,8 @@
+{
+  "id": "launch-feedback",
+  "owner": "launch-feedback",
+  "label": "Playtest counters",
+  "hint": "Show totals for this browser and setup under General. No events leave the browser.",
+  "group": "Race",
+  "defaultOn": false
+}

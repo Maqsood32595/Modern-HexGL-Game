@@ -11,7 +11,7 @@ for(const entry of readdirSync('dist',{recursive:true,withFileTypes:true})) {
 mkdirSync('.local',{recursive:true});
 for(const portal of portals) {
   const {bytes,size,count}=archive(assets,portal);
-  const path='.local/hexgl-evolution-'+portal+'.zip';
+  const path='.local/slipvolt-racing-'+portal+'.zip';
   writeFileSync(path,bytes);
   console.log(path, count,'files,',size,'bytes unpacked,',bytes.length,'bytes zipped');
 }

@@ -17,7 +17,7 @@ export function checkFiles(files) {
     size+=files[name].length;
   }
   // Conservative project budget covering even a full, uncached download.
-  if (size>20_000_000) throw Error('Total files exceed the 20 MB project limit');
+  if (size>18_000_000) throw Error('Total files exceed the 18 MB project limit');
   return {size,count:names.length};
 }
 

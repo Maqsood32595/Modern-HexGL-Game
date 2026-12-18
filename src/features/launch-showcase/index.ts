@@ -22,10 +22,11 @@ export function turbine(id:CraftId){
   const shell=batch(n*40,metal,casing);
   const lamps=batch(n*40,light,casing);
   const r=n===1?(id==='halo-gt'?.69:.59):id==='hex-mk1f'?.38:.4;
+  const matrix=new T.Matrix4(),scale=new T.Vector3(),color=new T.Color();
   const place=(m:T.InstancedMesh,i:number,a:number,x:number,cy:number,cz:number,radius:number,w:number,h:number,d:number,c:number,tilt=0)=>{
-    const t=new T.Matrix4().makeRotationZ(a+tilt).scale(new T.Vector3(w,h,d));
+    const t=matrix.makeRotationZ(a+tilt).scale(scale.set(w,h,d));
     m.setMatrixAt(i,t.setPosition(x-Math.sin(a)*radius,cy+Math.cos(a)*radius,cz));
-    m.setColorAt(i,new T.Color(c));
+    if(m!==wake||!wake.instanceColor?.version)m.setColorAt(i,color.setHex(c));
   };
   offsets.forEach((x,k)=>{
     for(let i=0;i<40;i++){
@@ -47,6 +48,7 @@ export function turbine(id:CraftId){
           j<3?0xb9ffff:j<7?0x39cfff:0x4283ef);
       }
     });
+    if(wake.instanceColor&&!wake.instanceColor.version)wake.instanceColor.needsUpdate=true;
     wake.instanceMatrix.needsUpdate=true;
   }
   energize(0);
