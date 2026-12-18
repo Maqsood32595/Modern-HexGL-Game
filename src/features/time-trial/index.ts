@@ -31,7 +31,11 @@ export default {
     let trace:number[]=[];
     let best:number[]|undefined;
     const geo=new T.ConeGeometry(1.9,5.4,4).rotateX(Math.PI/2).scale(1,.28,1);
-    const ghost=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x51ffff,transparent:true,opacity:.34,depthWrite:false}));
+    const material=new T.MeshBasicMaterial({color:0x51ffff,transparent:true,opacity:.32,depthWrite:false});
+    const ghost=new T.Group();
+    const marker=new T.Mesh(geo,material);
+    let lastHull:T.Object3D|undefined;
+    ghost.add(marker);
     ghost.visible=false;
     scene?.add(ghost);
     const right=new T.Vector3(),up=new T.Vector3(),forward=new T.Vector3(),basis=new T.Matrix4();
@@ -57,12 +61,20 @@ export default {
         const state=snap.phase==='RACING'&&best?playback(best,snap.elapsedTimeSec*1000,snap.trackLength):undefined;
         ghost.visible=!!state;
         if(!state)return;
+        if(snap.rules.ghostHull){
+          const source=scene?.getObjectByName('pilot-model')?.children.find(o=>o.visible);
+          if(source&&source!==lastHull){
+            ghost.clear();
+            ghost.add(snap.rules.ghostHull(source,material));
+            lastHull=source;
+          }
+        }
         const s=sample(state.distance);
         right.copy(s.binormal).negate();up.copy(s.normal);forward.copy(s.tangent);
         ghost.position.copy(s.position).addScaledVector(right,-state.offset).addScaledVector(up,1.26);
         ghost.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,forward));
       },
-      dispose(){ui?.dispose();note?.remove();ghost.removeFromParent();geo.dispose();ghost.material.dispose();},
+      dispose(){ui?.dispose();note?.remove();ghost.removeFromParent();geo.dispose();material.dispose();},
     };
   },
 } satisfies GameFeature;

@@ -1,0 +1,8 @@
+{
+  "id": "ghost-hull",
+  "owner": "ghost-hull",
+  "label": "Ghost ship",
+  "hint": "Use a translucent copy of the equipped ship for your time trial replay. Turn off to use a simple marker.",
+  "group": "Race",
+  "defaultOn": true
+}

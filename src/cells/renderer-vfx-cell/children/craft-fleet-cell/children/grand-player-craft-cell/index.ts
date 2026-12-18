@@ -59,6 +59,7 @@ export class GrandPlayerCraftCell implements SubCell {
       this.flames.push(flame);
       this.exhaust.add(flame, flare);
     }
+    this.hullSlot.name="pilot-model";
     this.root.name="player-hull";
     this.root.add(this.hullSlot, this.exhaust);
   }
