@@ -160,7 +160,7 @@ export class TrackPhysicsCell implements Cell {
         if (save.selectedTrackId && save.selectedTrackId !== this.currentTrackId) {
           this.loadTrackGeometry(save.selectedTrackId, true);
         }
-        if (snap.endless) {
+        if (snap.endless||snap.solo) {
           snap.rivals.length = 0;
           snap.position = 1;
           return;
@@ -258,7 +258,7 @@ export class TrackPhysicsCell implements Cell {
       const prevBestLap = snap.bestLapSec;
       if (prevBestLap === null || lapTime < prevBestLap) {
         snap.bestLapSec = lapTime;
-        if(snap.career===undefined) this.ctx.session.updateSaveData((d) => {
+        if(!snap.solo&&snap.career===undefined) this.ctx.session.updateSaveData((d) => {
           d.bestLapSec = lapTime;
         });
       }
@@ -278,7 +278,7 @@ export class TrackPhysicsCell implements Cell {
       snap.currentLapTimeSec = 0;
 
       if (out.raceFinished) {
-        if (pays) {
+        if (pays&&!snap.solo) {
           const podiumBonus = (rates?.podium ?? [400,200,100])[snap.position-1] ?? 0;
           const finish=rates ? rates.finish + podiumBonus
             : Math.round((GAMEPLAY_CONFIG.finishBaseCredits + podiumBonus) * creditMult);
@@ -288,7 +288,7 @@ export class TrackPhysicsCell implements Cell {
         const prevBestRace = snap.bestRaceSec;
         if (prevBestRace === null || raceTime < prevBestRace) {
           snap.bestRaceSec = raceTime;
-          if(snap.career===undefined) this.ctx.session.updateSaveData((d) => {
+          if(!snap.solo&&snap.career===undefined) this.ctx.session.updateSaveData((d) => {
             d.bestRaceSec = raceTime;
           });
         }
