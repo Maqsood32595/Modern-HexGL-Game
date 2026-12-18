@@ -1,4 +1,4 @@
-// Generate the fleet hulls locally. The legacy fourth slot keeps its save ID.
+// Generate the optional hulls. The supplied WebGL racer is kept intact.
 import { Buffer } from 'node:buffer';
 import * as T from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -206,7 +206,6 @@ function buildHull(name,color,glow,span,style) {
 }
 
 buildHull('halo_gt',0xffa622,0x52efff,0,0);
-buildHull('feisar',0x2584ff,0xffd936,2.46,1);
 buildHull('talon',0x15dba7,0xbaff39,1.97,2);
 buildHull('dart',0xe23b56,0xffb440,2.08,3);
 buildHull('ray',0xad82ff,0x48fffa,3.04,4);

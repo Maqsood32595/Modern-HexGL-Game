@@ -60,10 +60,10 @@ const baseFleet: readonly CraftSpec[] = [
     description: 'A split hull with extra thrust to pull out of a drift.',
   },
   {
-    id: 'feisar', name: 'FALCON', className: 'ENDURANCE CLASS',
-    glbUrl: './assets/ships/feisar.glb', primaryHex: 0x2469ce, accentHex: 0xffc42e,
+    id: 'feisar', name: 'FEISAR', className: 'ENDURANCE CLASS',
+    glbUrl: './assets/ships/feisar.glb', primaryHex: 0x7cd4ff, accentHex: 0xff853c,
     unlockCost: 850, speedMult: 1.17, accelMult: 1.26, steerMult: 1.25, shieldCapacity: 140,
-    description: 'A wide delta wing and reinforced shields for close racing.',
+    description: 'The blue and white WebGL racer has reinforced shields for close passes.',
   },
   {
     id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',
