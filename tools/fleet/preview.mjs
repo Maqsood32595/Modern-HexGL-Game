@@ -1,4 +1,4 @@
-// Render only the four original team liveries. Never overwrite supplied previews.
+// Render team colours for slots four to eight. Leave the supplied first three untouched.
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ try{
   await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/tools/fleet/preview.html');
   await page.waitForFunction(()=>globalThis.previews);
   const assets=await page.evaluate(()=>globalThis.previews);
-  for(const id of ['halo-gt','talon','dart','ray']){
+  for(const id of ['feisar','halo-gt','talon','dart','ray']){
     writeFileSync('public/assets/ships/'+id+'.webp',Buffer.from(assets[id],'base64'));
   }
 }finally{await browser?.close();await server.close();}

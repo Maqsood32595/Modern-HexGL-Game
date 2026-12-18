@@ -15,9 +15,10 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
 
     this.unsubs.push(
       context.commands.handle('app.setCallsign', ({ callsign }) => {
-        const clean = callsign.trim().slice(0, 10).toUpperCase() || 'ACE-01';
+        const clean = Array.from(callsign.trim().toUpperCase()).slice(0, 10).join('');
         context.session.updateSaveData((d) => {
-          d.callsign = clean;
+          d.callsign = clean||'ACE-01';
+          d.pilotNamed=!!clean;
         });
         context.events.emit('leaderboard.updated', {
           count: context.session.getSaveData().leaderboard?.length ?? 0,

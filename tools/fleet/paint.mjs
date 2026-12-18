@@ -66,7 +66,10 @@ export function paint({name,number,base,ink,edge,trim,line}){
       slash(938,19,trim);
       box(trim,96,137,820,10);
       box(edge,60,21,224,6);
-      label('WEBGL',line,302,78,323,77);
+      box('#10253b',279,31,356,94);
+      box('#74e6ff',279,31,8,94);
+      label('SLIPVOLT',white,309,65,296,43);
+      label('RACING','#82eaff',372,105,168,20);
       label(name,line,644,70,117,27);
       box(edge,652,94,121,5);
       vents(89,72,5);

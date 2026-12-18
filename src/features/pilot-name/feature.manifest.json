@@ -1,0 +1,8 @@
+{
+  "id": "pilot-name",
+  "owner": "pilot-name",
+  "label": "Player name on hull",
+  "hint": "Print your player name on ships 4–8. Leave it blank for Slipvolt Racing.",
+  "group": "Garage",
+  "defaultOn": true
+}

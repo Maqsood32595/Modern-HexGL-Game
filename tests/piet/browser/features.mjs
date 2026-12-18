@@ -54,6 +54,34 @@ export async function featureChecks(browser, url, test) {
     expect(errors).toEqual([]);
   });
 
+  if(available('pilot-name'))await test('Changing the ship name persists through reload and clears back to the team name',async()=>{
+    const {page,byId,click,root,errors}=await open();
+    await page.goto(url);
+    await click('btn-open-settings');
+    await expect(byId('pilot-name')).toHaveValue('');
+    await byId('pilot-name').fill('Pilot 27');
+    await click('btn-close-settings');
+    await page.reload();
+    await click('btn-open-leaderboard');
+    await expect(byId('opt-callsign')).toHaveValue('PILOT 27');
+    await click('btn-close-leaderboard');
+    await click('btn-open-garage');
+    for(const id of ['feisar','halo-gt','talon','dart','ray']){
+      if(!await byId('craft-btn-'+id).count())continue;
+      await click('craft-btn-'+id);
+      await expect(root).toHaveAttribute('data-garage-model',id);
+    }
+    await click('btn-close-garage');
+    await click('btn-open-settings');
+    await byId('pilot-name').fill('');
+    await click('btn-close-settings');
+    await page.reload();
+    await click('btn-open-settings');
+    await expect(byId('pilot-name')).toHaveValue('');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   await test('Buy, equip and reload with fresh saved coins in an isolated profile', async () => {
     const {page, byId, click, features, errors, root} = await open();
     await page.addInitScript(() => {

@@ -24,7 +24,7 @@ const rim=new T.DirectionalLight(0x86baff,2.9);
 rim.position.set(-5,3,-6);
 scene.add(key,rim,new T.HemisphereLight(0xd7eaff,0x446cff,.72));
 const previews={};
-for(const id of ['halo-gt','talon','dart','ray']){
+for(const id of ['feisar','halo-gt','talon','dart','ray']){
   const model=await loadNormalizedGlbClone('./assets/ships/'+id.replace('-','_')+'.glb',6.4);
   if(!model)throw new Error(id);
   scene.add(model);

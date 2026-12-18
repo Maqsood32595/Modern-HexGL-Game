@@ -21,6 +21,7 @@ export const baseRules = () => ({
   event: undefined as undefined | ((n:number,save:Readonly<import('./simulation').SaveData>,rules:{frontier:boolean})=>{trackId:RaceSnapshot['trackId'];laps:number;description?:string;place?:number}|undefined),
   parts:[] as readonly number[],
   ghostHull:undefined as undefined|((source:import('three').Object3D,material:import('three').Material)=>import('three').Object3D),
+  hullName:undefined as string|undefined,
   solo:false,
   showcase:false,
   expandedFleet:false,
