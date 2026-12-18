@@ -1,0 +1,8 @@
+{
+  "id": "first-flight",
+  "owner": "first-flight",
+  "label": "Countdown tips",
+  "hint": "Show a short goal and controls during the countdown.",
+  "group": "Race",
+  "defaultOn": true
+}

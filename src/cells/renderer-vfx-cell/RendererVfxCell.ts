@@ -153,8 +153,7 @@ export class RendererVfxCell implements Cell {
 
     this.craftFleetChild.attachToScene(this.scene, this.chaseCam.camera);
     this.craftFleetChild.selectPlayerCraft(context.snapshots.current.craftId);
-    this.rebuildWorldForTrack(context.snapshots.current.trackId);
-
+    // Wait for the enabled slices before building the first track.
     const onResize = () => {
       const w = typeof window !== 'undefined' ? Math.max(320, window.innerWidth) : 1280;
       const h = typeof window !== 'undefined' ? Math.max(240, window.innerHeight) : 720;
@@ -186,6 +185,9 @@ export class RendererVfxCell implements Cell {
       context.events.on('endless.advanced', () => {
         if (!context.snapshots.current.rules.smoothTransitions) this.chaseCam.reset();
         this.craftFleetChild.thrusterVfx.resetRun();
+      }),
+      context.events.on('application.ready',()=>{
+        if(!this.builtTrackId)this.rebuildWorldForTrack(context.snapshots.current.trackId);
       }),
       context.events.on('course.changed',()=>{
         this.disposeWorlds();
@@ -263,14 +265,14 @@ export class RendererVfxCell implements Cell {
     // Keep the crossing itself free of world creation and disposal.
     if (snap.phase==='RACING' && snap.ship.distance<90) return;
     this.disposeWorlds(snap.trackId);
-          const world = this.buildWorld(id,this.preparedTier ?? this.qualityTier);
-      if (world) world.root.traverse(obj=>{
-        if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
-          for (const tex of [obj.material.map,obj.material.normalMap,obj.material.roughnessMap]) {
-            if (tex) this.renderer!.initTexture(tex);
-          }
+    const world = this.buildWorld(id,this.preparedTier ?? this.qualityTier);
+    if (world) world.root.traverse(obj=>{
+      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+        for (const tex of [obj.material.map,obj.material.normalMap,obj.material.roughnessMap]) {
+          if (tex) this.renderer!.initTexture(tex);
         }
-      });
+      }
+    });
   }
 
   private buildWorld(trackId:TrackId,tier:QualityTier): CircuitWorld | undefined {
