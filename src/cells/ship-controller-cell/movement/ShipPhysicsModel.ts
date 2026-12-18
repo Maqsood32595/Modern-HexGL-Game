@@ -33,7 +33,8 @@ export class ShipPhysicsModel {
     tuned: TunedPhysicsValues = DEFAULT_TUNED,
   ): void {
     this.padBonusTimer = 1.1 + (snap.rules.parts[3]??0)*.1;
-    snap.ship.speed = Math.min(tuned.boostMaxSpeed + 12, snap.ship.speed + speedBoost);
+    // A pad must never slow a ship already above its damaged cruise limit.
+    snap.ship.speed = Math.max(snap.ship.speed, Math.min(tuned.boostMaxSpeed + 12, snap.ship.speed + speedBoost));
     const prevBoost = snap.ship.boost;
     snap.ship.boost = clamp(prevBoost + reserveGain, 0, PHYSICS_CONFIG.boostCapacity);
     if (snap.ship.boost !== prevBoost) {

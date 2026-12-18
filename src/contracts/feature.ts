@@ -26,6 +26,7 @@ export const baseRules = () => ({
   showcase:false,
   expandedFleet:false,
   frontier: false,
+  damageLoss: undefined as undefined | ((s:RaceSnapshot,capacity:number)=>number),
   overdrive: 0,
   widen: undefined as undefined | ((cfg: import('../config/trackLayoutConfig').TrackConfigEntry) => import('../config/trackLayoutConfig').TrackConfigEntry['controlPoints']),
   coinRates: undefined as Readonly<Record<DifficultyTier,CoinRates>> | undefined,

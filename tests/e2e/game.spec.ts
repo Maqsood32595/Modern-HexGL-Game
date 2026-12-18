@@ -109,6 +109,10 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
     // 5. Continuous left steer into barrier -> shield drains -> crash -> instant zero-reload restart
     await page.keyboard.down('KeyA');
     await page.keyboard.down('Space');
+    if(await page.getByTestId('damage-speed').count()){
+      await expect(page.getByTestId('damage-speed')).toBeVisible({timeout:9000});
+      await expect(page.getByTestId('damage-speed')).toHaveText(/^(TOP SPEED −[1-9]\d*|SPEED LOSS <1)%$/);
+    }
     await page.waitForFunction(
       () => document.getElementById('hud-root')?.dataset.phase === 'CRASHED',
       null,

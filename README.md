@@ -47,11 +47,17 @@ Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in
 | Dart | 2,950 | 475 km/h | 174 |
 | Ray | 3,750 | 490 km/h | 185 |
 
-The speeds above use factory settings. The blue WebGL racer, Feisar, retains its original save slot and purchases. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
+The speeds above use factory settings. Feisar retains its original save slot and purchases. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
 
 **Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 
 **Time trial** starts a solo lap. Your fastest run on each track and difficulty supplies a ghost for the next attempt. The ghost uses your current hull and cannot collide. Career and solo times stay separate from the three-lap rankings.
+
+**Damage affects speed** makes rival contact drain shield once per impact. Rail scrapes still drain shield while you stay against the wall. At half shield, top speed falls by 7% on Easy, 11% on Medium and 15% on Hard. Acceleration drops by 10.5%, 16.5% and 22.5% respectively. Green repair pads restore shield and engine output. Steering remains responsive. Endless Collection and Dodge retain their existing scoring and damage rules.
+
+**Player name** in General settings also sets your callsign in Rankings. The 3D garage and race show the name on ships four through eight. Clearing the field or switching off **Player name on hull** restores the Slipvolt Racing lettering. Rivals, parked craft and static thumbnails keep the team colours.
+
+To rebuild the four new hulls and the five team previews with installed Chrome, run `node tools/buildFleet.mjs` and then `node tools/fleet/preview.mjs`. The original four GLBs remain unchanged.
 
 **Overdrive** charges as you draft, drift, pass cleanly or take speed pads. A full charge gives two seconds of free boost. A wall or ship impact clears the charge.
 
@@ -122,6 +128,10 @@ Setup A starts with finish rewards only. A perfect three-lap win pays 39, 54 or 
 | `slice/circuit-counts` | Pad boundaries, completed laps and missed pickups |
 | `slice/portal-budgets` | Packaging, distribution budgets and ZIP tests |
 | `slice/piet-playstyles` | Switch, browser and removal checks |
+| `slice/webgl-racer` | Restore the original Feisar model in slot four |
+| `slice/racing-liveries` | New hulls for ships five to eight and garage preview tools |
+| `slice/pilot-name` | Share the rankings name with the active ship |
+| `slice/race-damage` | Shield loss, speed penalties and repair feedback |
 | `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
 
 ### Remove one experiment
