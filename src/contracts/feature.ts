@@ -8,7 +8,6 @@ export interface CoinRates {
   clean: number;
   coinsPer20Pads: number;
   streak: number;
-  reach: number;
 }
 
 // Removing a switch restores the stock rule.

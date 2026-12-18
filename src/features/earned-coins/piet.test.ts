@@ -12,13 +12,13 @@ it.each([true,false])('Challenge economy enabled=%s', async enabled => {
 });
 
 const tiers = [
-  {difficulty:'normal', finish:15, podium:[15,8,4], clean:4, pads:23, streak:2, reach:2.15},
-  {difficulty:'hard',   finish:16, podium:[17,9,5], clean:4, pads:25, streak:2, reach:1.9},
-  {difficulty:'expert', finish:17, podium:[19,10,6],clean:4, pads:27, streak:2, reach:1.65},
+  {difficulty:'normal', finish:15, podium:[15,8,4], clean:4, pads:23, streak:2},
+  {difficulty:'hard',   finish:16, podium:[17,9,5], clean:4, pads:25, streak:2},
+  {difficulty:'expert', finish:17, podium:[19,10,6],clean:4, pads:27, streak:2},
 ] as const;
 
 for (const tier of tiers) {
-  const {difficulty, finish, podium, clean, pads, streak, reach}=tier;
+  const {difficulty, finish, podium, clean, pads, streak}=tier;
 
   it('pays only for contact-free laps, once per finish on '+difficulty, async ()=>{
     const {kernel,shipCell}=makeHeadlessKernel();
@@ -93,23 +93,4 @@ for (const tier of tiers) {
       } finally {kernel.dispose();}
     });
   }
-
-  if (sliceIds.includes('gold-tokens')) it('requires precise flying on '+difficulty,async ()=>{
-    const {kernel,trackCell}=makeHeadlessKernel();
-    try {
-      await kernel.boot();
-      const {commands,snapshots}=kernel;
-      commands.dispatch('app.selectDifficulty',{difficulty});
-      commands.dispatch('app.setSlice',{id:'gold-tokens',enabled:true});
-      commands.dispatch('app.startRace',{endless:true});
-      for(let i=0;i<360;i++) kernel.stepSimulation();
-      const snap=snapshots.current;
-      const mid=(trackCell.getBoostPads()[0]!.distance+trackCell.getBoostPads()[1]!.distance)/2;
-      for(const [delta,offset,total] of [[-16,reach+.1,0],[0,reach-.1,1],[16,0,2]] as const) {
-        Object.assign(snap.ship,{distance:mid+delta-.25,lateralOffset:offset,lateralVelocity:0,speed:100});
-        kernel.stepSimulation();
-        expect(snap.pickupCoins).toBe(total);
-      }
-    } finally {kernel.dispose();}
-  });
 }

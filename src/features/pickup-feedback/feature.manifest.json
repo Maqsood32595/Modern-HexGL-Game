@@ -2,7 +2,7 @@
   "id": "pickup-feedback",
   "owner": "pickup-feedback",
   "label": "Coin feedback",
-  "hint": "Show the coin value of each pickup and streak bonus.",
+  "hint": "Show how many coins you earn as you drive. Hiding the message keeps your earnings the same.",
   "group": "Rewards",
   "defaultOn": true,
   "requires": "coinProgression"

@@ -262,6 +262,13 @@ export async function featureChecks(browser, url, test) {
       await features();
       await click('setup-B');
       await expect(byId('opt-endless-payouts')).toBeChecked();
+      if(available('gold-tokens')){
+        await expect(byId('opt-gold-tokens')).toBeChecked();
+        await click('opt-gold-tokens');
+        await expect(byId('opt-endless-payouts')).toBeChecked();
+        await expect(byId('opt-coinProgression')).toBeChecked();
+        await click('opt-gold-tokens');
+      }
       await click('btn-close-settings');
       await click('btn-endless');
       await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});

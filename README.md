@@ -67,7 +67,7 @@ To rebuild the four new hulls and the five team previews with installed Chrome, 
 
 In a regular race the top counters show the pads hit out of the pads available on each lap. **Circuit pickup totals** adds a running race total and counts misses once you pass each pad. The finish report splits the results by lap. Misses cost the benefit of the pad with no score or clock penalty. In Endless the numbers keep climbing across all circuits. **Speed** counts speed pads, **Health** counts repair pads even at full shield and **Best** shows the highest speed pickup count. Each pad can count once per lap.
 
-**Rankings → Endless** keeps one live row per attempt and the best eight runs, ranked by speed pickups with health pickups breaking ties. Regular race coins, best times and circuit rankings stay separate.
+**Rankings → Endless** keeps one live row per attempt and the best eight runs, ranked by speed pickups with health pickups breaking ties. All modes share one coin balance. Circuit times and rankings stay separate.
 
 ![Pickup counters during an Endless run](docs/screens/endless.jpg)
 
@@ -77,27 +77,31 @@ Open **Settings → Game Features → Endless** and enable **Dodge traffic**. Th
 
 Turn off **Dodge score penalty** for a simple count of clean passes. **Dodge shield damage** is independent and removes 10–20 shield points per ship depending on closing speed, capped at the shield available. Green repair pads still work and the run continues at zero shield. Neither penalty applies to regular races or Endless Collection.
 
-Use **Rankings → Dodges** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Switch Dodge traffic off to return to the pickup board. Pickup effects and enabled coin rewards still work in Dodge.
+Use **Rankings → Dodges** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Switch Dodge traffic off to return to the pickup board. Pads still boost or repair the ship in Dodge. Only clean passes earn coins there.
 
 ## Game features
 
 For local playtests, turn on **Playtest counters** under **Settings → Game Features**. Open **General** to see runs by mode, first pickups, 30 seconds reached, finishes, crashes, retries and ship purchases. Counters are separate per setup on the current browser and off by default. They count runs, so they cannot tell you how many unique players returned. The game sends no playtest events to a server.
 
-Use **Settings → Game Features** from the main menu. Each switch is stored separately. Disabling the 3D garage restores still previews and suspends the other garage effects. Disabling race coins freezes earning and spending without affecting owned ships. Disabling upgrades gives all ships starter performance. A run keeps its rules through pauses.
+Use **Settings → Game Features** from the main menu. Each switch is stored separately. Disabling the 3D garage restores still previews and suspends the other garage effects. Turning off **Earn and spend coins** pauses rewards and purchases. You keep your balance and ships. Disabling upgrades gives all ships starter performance. A run keeps its rules through pauses.
 
 Use **Setup A** and **Setup B** to store two combinations. Reset affects the current setup and can be undone before the next change. The setups share your ships, credits and records. Difficulty is selected separately.
 
-**Challenge economy** is on in both setups under **Rewards**. Finish pay and clean laps bank when a circuit race ends. Touching a ship or wall disqualifies that lap from the clean bonus even if wall damage is off. Prices and previously banked coins stay the same.
+### Coins
 
-| Class | Finish | Podium bonus 1st / 2nd / 3rd | Clean lap | Speed / health pad | Five in a row | Flying coin reach |
-| --- | ---: | --- | ---: | --- | ---: | ---: |
-| Easy | 12 | 15 / 8 / 4 | 4 | 1 / 1 | 2 | 2.15 m |
-| Medium | 16 | 20 / 11 / 6 | 6 | 2 / 1 | 3 | 1.90 m |
-| Hard | 20 | 25 / 14 / 8 | 8 | 2 / 2 | 4 | 1.65 m |
+Both setups start with **Challenge economy** on. Finish a Circuit race, collect speed and health pads in Endless Collection, or pass ships cleanly in Dodge. Each difficulty pays a little more for the same driving. These are the default rewards.
 
-Setup A starts with finish rewards only. A perfect three-lap win pays 39, 54 or 69, so the first 250-coin upgrade takes at least seven, five or four such wins. Turning off **Challenge economy** restores the original higher rates, including a base finish of 300 on Easy.
+| Class | Circuit finish | Extra for 1st / 2nd / 3rd | Each clean lap | 20 Endless pickups | 20 clean passes |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Easy | 15 | 15 / 8 / 4 | 4 | 23 | 20 |
+| Medium | 16 | 17 / 9 / 5 | 4 | 25 | 21 |
+| Hard | 17 | 19 / 10 / 6 | 4 | 27 | 22 |
 
-- Setup B enables **Race pickup coins**, **Endless pickup coins**, **Five in a row** for streaks of five speed pads, and **Flying coins**. Each of the three trails per lap has three coins worth one each. These rewards bank immediately. **Minted coins** gives the flying coins a metallic finish and a raised emblem.
+Circuit pays at the finish. A three-lap win with no contact pays 42, 45 or 48 coins. A scrape or collision costs the clean bonus for that lap. In both continuous modes, every successful action pays immediately. The totals for 20 actions show how the extra coins add up. There is no streak requirement. Hitting a ship costs the pass and leaves banked coins alone.
+
+- **Show flying coins** controls the 3D coins at the finish, over paying pads and after clean passes. **Minted coins** changes their appearance. **Coin feedback** shows the amount earned. All three are visual settings.
+- **Endless pickup coins** and **Dodge coins** control payments for their respective modes. **Race pickup coins** and **Five in a row** are optional extras, off in both fresh setups. Existing preferences are preserved. Use **Reset** on a saved setup to try the new defaults.
+- Setup B starts with **Show flying coins** and **Rising speed** on. Turning off **Challenge economy** restores the earlier higher Circuit and pad payouts.
 - **Rising speed** increases the Endless speed limit by 3% per circuit to a maximum of 18% above the initial limit.
 - Both setups start with **Floating markers** and **Approach guide** on. The guide calls out a lane at 150 metres and extends the warning distance at extreme speeds. It hides during Dodge.
 
@@ -132,6 +136,9 @@ Setup A starts with finish rewards only. A perfect three-lap win pays 39, 54 or 
 | `slice/racing-liveries` | New hulls for ships five to eight and garage preview tools |
 | `slice/pilot-name` | Share the rankings name with the active ship |
 | `slice/race-damage` | Shield loss, speed penalties and repair feedback |
+| `slice/coin-balance` | Difficulty rates and default Endless pickup rewards |
+| `slice/dodge-payouts` | One payment per clean pass |
+| `slice/coin-visibility` | Show or hide coins independently of payment |
 | `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
 
 ### Remove one experiment
