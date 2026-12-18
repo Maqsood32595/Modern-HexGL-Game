@@ -2,7 +2,7 @@
   "id": "smooth-transitions",
   "owner": "smooth-transitions",
   "label": "Smooth scene changes",
-  "hint": "Prepare the four circuits during countdown and carry camera motion across the line.",
+  "hint": "Prepare the next circuit before the finish line and carry camera motion across the line.",
   "group": "Endless",
   "defaultOn": true,
   "requires": "endless"

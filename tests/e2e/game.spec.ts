@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
-  test('boots cleanly from dist/, renders WebGL, handles 4 tracks, garage, minimap, countdown, steering, boost, crash, restart, mute, settings & persistence', async ({ page }) => {
+  test('boots cleanly from dist/, renders WebGL, handles track selection, garage, minimap, countdown, steering, boost, crash, restart, mute, settings & persistence', async ({ page }) => {
     test.setTimeout(120_000);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];

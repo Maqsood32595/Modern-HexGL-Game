@@ -1,5 +1,5 @@
 import type { GameFeature } from '../../contracts/feature';
-import { CRAFT_CATALOG } from '../../config/gameConfig';
+import { fleet } from '../../config/gameConfig';
 import { touching } from '../../shared/utils/shipContact';
 import type { RivalSnapshot } from '../../contracts/simulation';
 
@@ -52,6 +52,7 @@ export default {
         const distance = ship.distance + lead + Math.random()*28;
         if (rivals.length >= 3 || distance + 115 >= snap.trackLength ||
             rivals.some(r => distance - r.distance < spacing)) return;
+        const CRAFT_CATALOG=fleet(snap.rules);
         const craft = CRAFT_CATALOG[Math.floor(Math.random()*CRAFT_CATALOG.length)]!;
         const lane = Math.floor(Math.random()*3) - 1;
         rivals.push({

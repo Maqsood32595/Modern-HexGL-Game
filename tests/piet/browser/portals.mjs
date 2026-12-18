@@ -16,12 +16,12 @@ export async function portalChecks(browser,twin,test) {
     const root={'index.html':new Uint8Array(1)};
     expect(()=>checkFiles({'nested/index.html':root['index.html']})).toThrow(/root/);
     expect(()=>checkFiles({...root,'é.glb':new Uint8Array()})).toThrow(/Unexpected/);
-    expect(()=>checkFiles({...root,'big.glb':new Uint8Array(20_000_000)})).toThrow(/exceed/);
+    expect(()=>checkFiles({...root,'big.glb':new Uint8Array(18_000_000)})).toThrow(/exceed/);
   });
   for(const portal of portals) await test('Launch '+portal+' from a memory archive',async ()=>{
     const {bytes,size,count}=twin.archive(portal);
     const files=unzipSync(bytes);
-    expect(size).toBeLessThanOrEqual(20_000_000);
+    expect(size).toBeLessThanOrEqual(18_000_000);
     expect(count).toBeLessThanOrEqual(1500);
     const playgama=portal==='playgama';
     expect(strFromU8(files['index.html']).includes(bridgeUrl)).toBe(playgama);

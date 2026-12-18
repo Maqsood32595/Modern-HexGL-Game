@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 
 // The URL belongs to the volatile Vite twin. No user's Chrome profile is used.
 export async function featureChecks(browser, url, test) {
+  const available = id => existsSync('src/features/' + id + '/feature.manifest.json');
   async function open(options = {}) {
     const context = await browser.newContext({ viewport:{width:1280,height:720}, ...options });
     const page = await context.newPage();
@@ -18,6 +19,40 @@ export async function featureChecks(browser, url, test) {
     };
     return {page, byId, click, features, errors, root:page.locator('#hud-root')};
   }
+
+  if (available('championships')&&available('time-trial')&&available('workshop')) await test('Buy a part, unlock a career event and replay a saved solo ghost on mobile',async()=>{
+    const {page,byId,click,root,errors}=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await page.addInitScript(()=>{
+      const key='hexgl_evolution_save_v1';
+      if(!globalThis.localStorage.getItem(key))globalThis.localStorage.setItem(key,JSON.stringify({credits:100}));
+      const raf=globalThis.requestAnimationFrame.bind(globalThis);
+      globalThis.requestAnimationFrame=fn=>raf(t=>fn(t*20));
+    });
+    await page.goto(url);
+    await click('btn-workshop');
+    await click('part-0');
+    await expect(byId('part-0')).toContainText('1/3');
+    await page.keyboard.press('Escape');
+    await expect(byId('menu-credits')).toHaveText('45');
+    await click('btn-career');
+    await expect(byId('event-1')).toBeDisabled();
+    await click('event-0');
+    await expect(root).toHaveAttribute('data-phase','RESULTS',{timeout:70000});
+    await expect(byId('career-next')).toBeVisible();
+    await click('btn-finish-menu');
+    await page.reload();
+    await click('btn-career');
+    await expect(byId('event-1')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await click('btn-trial');await click('trial-start');
+    await expect(root).toHaveAttribute('data-phase','RESULTS',{timeout:70000});
+    await click('btn-finish-menu');
+    await page.reload();await click('btn-trial');
+    await expect(byId('trial-panel')).toContainText('Beat your ghost');
+    await click('trial-start');
+    await expect(byId('hud-pos')).toHaveText('TIME TRIAL',{timeout:18000});
+    expect(errors).toEqual([]);
+  });
 
   await test('Buy, equip and reload with fresh saved coins in an isolated profile', async () => {
     const {page, byId, click, features, errors, root} = await open();
@@ -107,7 +142,6 @@ export async function featureChecks(browser, url, test) {
     expect(errors).toEqual([]);
   });
 
-  const available = id => existsSync('src/features/' + id + '/feature.manifest.json');
   if (available('circuit-totals')) await test('Circuit laps, misses and finish coins reconcile with the garage',async () => {
     const {page,byId,click,features,root,errors}=await open({viewport:{width:940,height:540}});
     await page.addInitScript(()=>{
