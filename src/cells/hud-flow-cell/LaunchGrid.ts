@@ -21,13 +21,15 @@ export const launchGrid = `
     <button type="button" class="prefs" data-testid="btn-open-settings" aria-label="Settings">${glyph('levels')}<span>SETTINGS</span></button>
   </div>
   <div class="grid-panel">
-    <h1 class="wordmark" aria-label="HexGL Evolution">
-      <svg viewBox="0 0 436 80" aria-hidden="true" fill="currentColor">
-        <g transform="translate(21 0) skewX(-15)">
-          <path d="M0 0h23v29h34V0h23v80H57V50H23v30H0zM88 0h74v19h-51v11h43v18h-43v13h51v19H88zM166 0h28l17 23 18-23h27l-31 39 32 41h-29l-18-24-18 24h-28l33-41zM272 0h66v19h-54l-5 5v32l5 5h32V49h-21V32h43v48h-66l-16-16V16zM346 0h23v60h47v20h-70z"/>
+    <h1 class="wordmark" aria-label="Slipvolt Racing">
+      <svg viewBox="0 0 511 78" aria-hidden="true" fill="currentColor">
+        <g transform="translate(21 2) skewX(-15)">
+          <path d="M65 0H12L0 12V39L9 47H43V57H0V74H52L64 62V36L55 28H21V17H65ZM72 0H93V56H130V74H72ZM137 0H158V74H137ZM167 0H221L231 10V42L221 52H188V74H167ZM188 17V35H210V17Z" fill-rule="evenodd"/>
+          <path fill="#ff7040" d="M234 0H257L273 49L290 0H315L285 74H260Z"/>
+          <path d="M325 0H370L381 11V63L370 74H325L314 63V11ZM335 18V56H360V18ZM389 0H410V56H445V74H389ZM420 0H488V18H465V74H444V18H420Z" fill-rule="evenodd"/>
         </g>
       </svg>
-      <span><i></i>EVOLUTION<i></i></span>
+      <span><i></i>RACING<i></i></span>
     </h1>
     <section class="circuit" aria-label="Circuit selector">
       <div class="circuit-head">
@@ -58,7 +60,7 @@ export const launchGrid = `
     <button type="button" class="launch-race" data-testid="btn-race-now">
       <span>START RACE</span>${glyph('start')}
     </button>
-    <button type="button" class="launch-race loop" data-testid="btn-endless" title="All four tracks • Keep playing for a personal best">
+    <button type="button" class="launch-race loop" data-testid="btn-endless" title="All active tracks • Keep playing for a personal best">
       <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M16 8C11 1 9 2 7 2A6 6 0 0 0 7 14C11 14 13 11 16 8S21 2 25 2A6 6 0 1 1 25 14C21 14 19 11 16 8Z"/></svg>
       <span data-testid="endless-title">ENDLESS</span>
     </button>

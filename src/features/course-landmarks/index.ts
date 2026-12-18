@@ -18,7 +18,7 @@ export function landmarks(id:TrackId,samples:TrackSample[]){
     frame.makeBasis(vec(s.binormal),vec(s.normal),vec(s.tangent).negate()).setPosition(vec(s.position));
     const edge=s.halfWidth+3;
     const j=(i-7)/3;
-    const section=j%39;
+    const section=(j+26)%39;
     // Corner markers sit outside the rails. The centre of every gate is open.
     if(Math.abs(s.curvature)>.004){
       const side=Math.sign(s.curvature);

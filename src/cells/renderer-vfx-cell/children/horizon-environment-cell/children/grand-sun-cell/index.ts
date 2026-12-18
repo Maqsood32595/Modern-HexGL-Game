@@ -20,7 +20,7 @@ export class GrandSunCell implements SubCell {
 
     // Camera-centred sky keeps the apparent distance to the sun infinite.
     const palettes = {
-      dawn: [0xffae83, 0x81589a, 0x162859, 0xfff8d9],
+      dawn: [0xff834d, 0x68438b, 0x0b1840, 0xfff8d9],
       warp: [0x1be3f4, 0x124370, 0x040c26, 0xb9ffff],
       orbital: [0xff9bed, 0x6651bb, 0x120c38, 0xefffff],
       edge: [0xff623b, 0xa42d5d, 0x2a153f, 0xffde92],
@@ -62,7 +62,7 @@ export class GrandSunCell implements SubCell {
         }
         void main(){
           vec3 dir = normalize(ray);
-          vec3 sun = normalize(vec3(-.42,.135,1.));
+          vec3 sun = normalize(vec3(-.78,.154,1.));
           float d = distance(dir, sun);
           float alt = max(0., dir.y);
           vec3 col = mix(haze, dusk, smoothstep(.01,.28,alt));
@@ -70,8 +70,8 @@ export class GrandSunCell implements SubCell {
           col += haze * (.36*exp(-4.*d) + .36*exp(-9.*alt));
           vec2 q=dir.xz / (alt+.07) * vec2(3.,5.) + time*.014;
           float clouds = noise(q)*.55 + noise(q*2.2)*.27 + noise(q*5.9)*.13 + noise(q*14.)*.05;
-          float wisps = smoothstep(.47,.83,clouds)*smoothstep(.04,.16,alt);
-          col = mix(col, mix(dusk, haze, .7), wisps*.58);
+          float wisps = smoothstep(.38,.77,clouds)*smoothstep(.04,.16,alt);
+          col = mix(col, mix(dusk, haze, .7), wisps*.7);
           float corona = exp(-max(0.,d-.067)*16.);
           col += disc * (corona*.58 + .07*exp(-abs(dir.y-sun.y)*150.)*exp(-d*3.));
           col += disc * (1.-smoothstep(.071,.073,d)) * 3.4;

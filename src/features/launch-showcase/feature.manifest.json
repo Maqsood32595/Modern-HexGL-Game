@@ -1,0 +1,8 @@
+{
+  "id": "launch-showcase",
+  "owner": "launch-showcase",
+  "label": "Live launch display",
+  "hint": "Show the hull, rotating turbine vanes and engine rings before launch. Reduced motion holds the ship still.",
+  "group": "Garage",
+  "defaultOn": true
+}

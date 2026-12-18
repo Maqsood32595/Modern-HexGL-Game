@@ -63,7 +63,8 @@ export class GrandMountainsCell implements SubCell {
 
       // Keep an open vista across the starting straight. Leave the skyline
       // tallest on either side of the sunset.
-      const horizon = z > 0 && Math.abs(x + z * 0.42) < z * 0.25;
+      const horizon = z > 0 && Math.abs(x + z * 0.68) < z * 0.54;
+      if (z>0 && x<0 && Math.hypot(x,z)<165)continue;
       const h = horizon ? 48 + rng() * 34 : tier === 0 ? 86 + rng() * 95 : tier === 1 ? 52 + rng() * 76 : 38 + rng() * 44;
       const baseCol =
         trackCfg.theme === 'warp'
@@ -149,7 +150,7 @@ export class GrandMountainsCell implements SubCell {
     const spireInst = new THREE.InstancedMesh(spireGeo, spireMat, spireCount);
     const collarInst = new THREE.InstancedMesh(spireRingGeo, collarMat, spireCount);
     for (let i = 0; i < spireCount; i++) {
-      const s = sampler((i / spireCount) * trackLength);
+      const s = sampler(((i+.5) / spireCount) * trackLength);
       const side = i % 2 === 0 ? 1 : -1;
       const offset = 26 + rng() * 14;
       const px = s.position.x + s.binormal.x * side * offset;

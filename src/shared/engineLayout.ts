@@ -1,4 +1,4 @@
-import type { CraftId } from '../../../contracts/simulation';
+import type { CraftId } from '../contracts/simulation';
 
 // Engine exits relative to the center of a 6.4-unit normalized hull.
 export function engineLayout(id: CraftId) {
