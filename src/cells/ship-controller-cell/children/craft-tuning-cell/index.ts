@@ -84,13 +84,15 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
     const snap = this.ctx.snapshots.current;
     const spec = raceSpec(snap);
     const diff = DIFFICULTY_PROFILES[snap.difficulty];
+    const parts=snap.rules.parts;
+    const thrust=1+(parts[0]??0)*.04,drive=1+(parts[1]??0)*.018,handling=1+(parts[2]??0)*.045;
     return {
-      normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace,
-      boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace,
-      normalAcceleration: PHYSICS_CONFIG.normalAcceleration * spec.accelMult * diff.playerSpeedMult,
-      boostAcceleration: PHYSICS_CONFIG.boostAcceleration * spec.accelMult * diff.playerSpeedMult,
-      maxLateralSpeed: PHYSICS_CONFIG.maxLateralSpeed * spec.steerMult,
-      steeringResponse: PHYSICS_CONFIG.steeringResponse * spec.steerMult,
+      normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,
+      boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,
+      normalAcceleration: PHYSICS_CONFIG.normalAcceleration * spec.accelMult * diff.playerSpeedMult * thrust,
+      boostAcceleration: PHYSICS_CONFIG.boostAcceleration * spec.accelMult * diff.playerSpeedMult * thrust,
+      maxLateralSpeed: PHYSICS_CONFIG.maxLateralSpeed * spec.steerMult * handling,
+      steeringResponse: PHYSICS_CONFIG.steeringResponse * spec.steerMult * handling,
       shieldCapacity: spec.shieldCapacity,
     };
   }

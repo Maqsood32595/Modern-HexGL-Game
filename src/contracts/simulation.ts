@@ -170,6 +170,7 @@ export interface DodgeEntry {
 
 export interface SaveData {
   ghosts?:Record<string,number[]>;
+  parts?:Partial<Record<CraftId,number[]>>;
   stars?: number[];
   dodgeRanks?: DodgeEntry[];
   setup?: import('../kernel/SliceSwitches').Setup;

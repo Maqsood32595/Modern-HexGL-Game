@@ -32,7 +32,7 @@ export class ShipPhysicsModel {
     events: TypedEventBus,
     tuned: TunedPhysicsValues = DEFAULT_TUNED,
   ): void {
-    this.padBonusTimer = 1.1;
+    this.padBonusTimer = 1.1 + (snap.rules.parts[3]??0)*.1;
     snap.ship.speed = Math.min(tuned.boostMaxSpeed + 12, snap.ship.speed + speedBoost);
     const prevBoost = snap.ship.boost;
     snap.ship.boost = clamp(prevBoost + reserveGain, 0, PHYSICS_CONFIG.boostCapacity);
@@ -89,9 +89,9 @@ export class ShipPhysicsModel {
 
     const prevBoost = ship.boost;
     if (!surge && input.boost && !input.brake && ship.boost > 0) {
-      ship.boost = Math.max(0, ship.boost - PHYSICS_CONFIG.boostConsumptionPerSec * dt);
+      ship.boost = Math.max(0, ship.boost - PHYSICS_CONFIG.boostConsumptionPerSec * (1-(snap.rules.parts[4]??0)*.05) * dt);
     } else if (!input.boost || input.brake) {
-      const recovery = (snap.rules.boostRegen ? PHYSICS_CONFIG.boostPassiveRegenPerSec : 0) + (ship.drafting ? 13 : 0) + (ship.drifting ? 21 : 0);
+      const recovery = (snap.rules.boostRegen ? PHYSICS_CONFIG.boostPassiveRegenPerSec : 0) + (ship.drafting ? 13+(snap.rules.parts[5]??0)*2 : 0) + (ship.drifting ? 21 : 0);
       ship.boost = Math.min(
         PHYSICS_CONFIG.boostCapacity,
         ship.boost + recovery * dt,
