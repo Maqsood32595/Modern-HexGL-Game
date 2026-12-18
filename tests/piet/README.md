@@ -17,3 +17,10 @@ Run `npm run test:piet` from the repository root. The suite boots an isolated ke
 - [Chrome harness](../../tools/piet_hexgl.mjs) checks asset loading, render budgets, layout in four viewports, preview controls, and the browser cases above.
 
 Add new simulation checks as `*.test.ts` here. Add new Chrome cases under `browser/` and register them in the harness. Use `npm run test:piet:ram` for simulation checks alone. Use `npm run build` followed by `npm run test:e2e` for a second pass against the packaged files on disk.
+
+## Slipvolt Racing
+
+- Run `npm run test:piet` for fixed-step races and in-memory Chrome checks. Every installed hull races on every installed track at all three difficulties.
+- Run `node tools/firstRace.mjs` for the first race download, the median and 95th percentile frame times and the list of downloaded models. Avoid other GPU workloads during timing.
+- The mobile browser flow spends coins, unlocks a career event, reloads the game and starts a time trial against the saved ghost.
+- Run `npm run test:removal -- --all` to check a disposable copy with all optional experiment folders removed.
