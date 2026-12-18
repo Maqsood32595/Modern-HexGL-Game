@@ -4,7 +4,7 @@
  *   Gate 1: Falsification probes (closed port check)
  *   Gate 2: Child-Grandchild Fractal Kernel manifests & optimized GLB/IBL assets
  *   Gate 3: Chrome Multi-Viewport Layout, Zero Overflow & Zero WebGL/Console Errors
- *   Gate 4: 4-Track Shader Switch, SVG Minimap & Draw-Call Ceiling (<= 55)
+ *   Gate 4: Multi-Track Shader Switch, SVG Minimap & Draw-Call Ceiling (<= 55)
  *   Gate 5: Hangar Garage, Difficulty Class Cycle, Leaderboard & Settings Interactive State
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -144,8 +144,8 @@ async function runPiet() {
       });
     }
 
-    gate('Gate 4: 4-Track Shader Switch, SVG Minimap & Render Budget');
-    await t('Switches cleanly across all 4 tracks within <= 55 draw calls and zero WebGL errors', async () => {
+    gate('Gate 4: Multi-Track Shader Switch, SVG Minimap & Render Budget');
+    await t('Switches cleanly across all tracks within <= 55 draw calls and zero WebGL errors', async () => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await ctx.newPage();
       const errs = [];
@@ -160,7 +160,7 @@ async function runPiet() {
       await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('[data-testid="menu-track-name"]');
       await page.waitForTimeout(700);
-      const expectedTracks = ['FRACTAL WARP CANYON', 'ORBITAL RING', 'EDGE OVERDRIVE', 'CITYSCAPE REBORN'];
+      const expectedTracks = ['FRACTAL WARP CANYON', 'ORBITAL RING', 'EDGE OVERDRIVE', ...(existsSync('src/features/frontier-circuits/circuits.ts')?['TIDEWAY','ION GLACIER','SOLAR FORGE','ZENITH SPIRE']:[]), 'CITYSCAPE REBORN'];
       for (const name of expectedTracks) {
         await page.click('[data-testid="btn-next-track"]');
         await page.waitForTimeout(450);

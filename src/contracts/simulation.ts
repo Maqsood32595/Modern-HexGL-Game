@@ -2,7 +2,8 @@ export type TrackId =
   | 'cityscape-reborn'
   | 'fractal-warp-canyon'
   | 'orbital-ring'
-  | 'edge-overdrive';
+  | 'edge-overdrive'
+  | 'tideway' | 'ion-glacier' | 'solar-forge' | 'zenith-spire';
 
 export type TrackTheme = 'dawn' | 'warp' | 'orbital' | 'edge';
 

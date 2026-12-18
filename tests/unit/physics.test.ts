@@ -38,8 +38,8 @@ function makeSimKernel() {
 }
 
 describe('Track physics, multi-craft stats, difficulty, pads & swept progression', () => {
-  it('builds seamless periodic closed splines with orthonormal frames for all 4 tracks', () => {
-    expect(TRACK_CATALOG.length).toBe(4);
+  it('builds seamless periodic closed splines with orthonormal frames for all tracks', () => {
+    expect(TRACK_CATALOG.length).toBeGreaterThanOrEqual(4);
     for (const trackCfg of TRACK_CATALOG) {
       const spline = new TrackSpline(trackCfg);
       expect(spline.length).toBeGreaterThan(2000);

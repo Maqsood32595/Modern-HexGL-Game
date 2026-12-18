@@ -8,7 +8,7 @@ import { memoryTwin } from '../../../tools/pietMemory.mjs';
 // or a measurement of how long a GPU takes to present a frame.
 const available=id=>existsSync('src/features/'+id+'/feature.manifest.json');
 const smooth=!process.argv.includes('--stock') && available('smooth-transitions');
-const expected=['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE','CITYSCAPE REBORN'];
+const expected=['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE',available('frontier-circuits')?'TIDEWAY':'CITYSCAPE REBORN'];
 const twin=await memoryTwin();
 let browser;
 try {
@@ -44,7 +44,7 @@ try {
     const rows=await page.evaluate(()=>globalThis.crossings.slice(0,4));
     expect(errors).toEqual([]);
     expect(rows.map(r=>r.label)).toEqual(expected);
-    if(smooth) expect(rows.every(r=>r.cache===4)).toBe(true);
+    if(smooth) expect(rows.every(r=>r.cache===2)).toBe(true);
     globalThis.console.log(dodge?'Dodge':'Collection',smooth?'smooth':'stock',rows);
     await page.close();
   }

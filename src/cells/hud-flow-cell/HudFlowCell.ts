@@ -1,7 +1,7 @@
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import { SliceControlsCell, featureMarkup } from './children/slice-controls-cell';
 import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
-import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
+import { getTrackConfig, circuits } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { GamePhase, QualityTier } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -286,6 +286,7 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-race-now"]', () => this.ctx.commands.dispatch('app.startRace', {}));
     const cycleTrack = (dir: -1 | 1) => {
       const curId = this.ctx.snapshots.current.trackId;
+      const TRACK_CATALOG=circuits(this.ctx.snapshots.current.rules);
       const idx = Math.max(0, TRACK_CATALOG.findIndex((t) => t.id === curId));
       const next = TRACK_CATALOG[(idx + dir + TRACK_CATALOG.length) % TRACK_CATALOG.length]!;
       this.ctx.commands.dispatch('app.selectTrack', { trackId: next.id });
@@ -441,6 +442,7 @@ export class HudFlowCell implements Cell {
       this.ctx.events.on('endless.advanced', ({trackId}) => {
         this.showToast('∞  ' + getTrackConfig(trackId).name.toUpperCase());
       }),
+      this.ctx.events.on('course.changed', () => this.syncMenuStats()),
       this.ctx.events.on('track.selected', () => this.syncMenuStats()),
       this.ctx.events.on('track.ready', () => this.syncMenuStats()),
       this.ctx.events.on('craft.selected', () => this.syncMenuStats()),
@@ -542,6 +544,8 @@ export class HudFlowCell implements Cell {
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
     this.root.querySelector('[data-testid="menu-track-name"]')!.textContent = trackCfg.name.toUpperCase();
     this.root.querySelector('[data-testid="menu-track-sub"]')!.textContent = trackCfg.subtitle;
+    const TRACK_CATALOG=circuits(this.ctx.snapshots.current.rules);
+    this.root.querySelector('.circuit-no em')!.textContent='/ '+String(TRACK_CATALOG.length).padStart(2,'0');
     const index = TRACK_CATALOG.indexOf(trackCfg) + 1;
     this.root.querySelector('[data-testid="menu-index"]')!.textContent = String(index).padStart(2, '0');
     this.root.querySelector('[data-testid="menu-distance"]')!.textContent = (this.ctx.snapshots.current.trackLength / 1000).toFixed(2) + ' KM';

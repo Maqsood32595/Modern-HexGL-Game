@@ -7,7 +7,8 @@ import { createDefaultSaveData } from '../../../kernel/SessionStore';
 
 const SAVE_KEY = 'hexgl_evolution_save_v1';
 
-const VALID_TRACKS = new Set<TrackId>(['cityscape-reborn', 'fractal-warp-canyon', 'orbital-ring', 'edge-overdrive']);
+import { TRACK_CATALOG } from '../../../config/trackLayoutConfig';
+const VALID_TRACKS = new Set<TrackId>(TRACK_CATALOG.map(t=>t.id));
 const VALID_CRAFTS = new Set(CRAFT_CATALOG.map(c => c.id));
 const VALID_DIFFS = new Set<DifficultyTier>(['normal', 'hard', 'expert']);
 
@@ -32,7 +33,7 @@ export class SaveRepository {
             .map(e => e && ({ ...e, craftId: migrate(e.craftId) }))
             .filter(e => e && typeof e.callsign === 'string' && VALID_TRACKS.has(e.trackId) &&
               VALID_CRAFTS.has(e.craftId) && VALID_DIFFS.has(e.difficulty) && Number.isFinite(e.timeSec) && e.timeSec > 0)
-            .slice(0, 32)
+            .slice(0, VALID_TRACKS.size*8)
         : [];
       const settings = { ...DEFAULT_AUDIO_SETTINGS };
       const saved = parsed.settings;

@@ -9,6 +9,7 @@ export interface TrackConfigEntry {
   readonly checkpointsCount: number;
   readonly barrierHex: number;
   readonly boostHex: number;
+  readonly customHaze?:boolean;
   readonly fogHex: number;
   readonly crystalHex: number;
   readonly showCloudSea: boolean;
@@ -17,7 +18,7 @@ export interface TrackConfigEntry {
   readonly repairPadFractions: readonly { readonly fraction: number; readonly offset: number }[];
 }
 
-export const TRACK_CATALOG: readonly TrackConfigEntry[] = [
+const core: readonly TrackConfigEntry[] = [
   {
     id: 'cityscape-reborn',
     name: 'Cityscape Reborn',
@@ -196,6 +197,10 @@ export const TRACK_CATALOG: readonly TrackConfigEntry[] = [
     ],
   },
 ] as const;
+
+const expansions=import.meta.glob<readonly TrackConfigEntry[]>('../features/*/circuits.ts',{eager:true,import:'default'});
+export const TRACK_CATALOG:readonly TrackConfigEntry[]=[...core,...Object.values(expansions).flat()];
+export const circuits=(rules:{frontier:boolean})=>rules.frontier ? TRACK_CATALOG : core;
 
 export const CITYSCAPE_TRACK_LAYOUT = TRACK_CATALOG[0]!;
 
