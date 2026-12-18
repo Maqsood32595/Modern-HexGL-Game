@@ -18,6 +18,7 @@ export const baseRules = () => ({
     name:string;lane:number;brake:number;bias:number;timing:number;reach:number;sprint:number;turnIn:number;
   }),
   landmarks: undefined as undefined | ((id:RaceSnapshot['trackId'],samples:TrackSample[])=>import('three').InstancedMesh),
+  expandedFleet:false,
   frontier: false,
   overdrive: 0,
   widen: undefined as undefined | ((cfg: import('../config/trackLayoutConfig').TrackConfigEntry) => import('../config/trackLayoutConfig').TrackConfigEntry['controlPoints']),

@@ -1,0 +1,8 @@
+{
+  "id": "falcon-fleet",
+  "owner": "falcon-fleet",
+  "label": "Extended garage",
+  "hint": "Unlock Talon, Dart and Ray with race coins. Switching this off keeps your purchases.",
+  "group": "Garage",
+  "defaultOn": true
+}

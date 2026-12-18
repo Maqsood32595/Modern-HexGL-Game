@@ -7,7 +7,7 @@ export type TrackId =
 
 export type TrackTheme = 'dawn' | 'warp' | 'orbital' | 'edge';
 
-export type CraftId = 'hex-mk1f' | 'phantom-x1' | 'vortex-s2' | 'feisar' | 'halo-gt';
+export type CraftId = 'hex-mk1f' | 'phantom-x1' | 'vortex-s2' | 'feisar' | 'halo-gt' | 'talon' | 'dart' | 'ray';
 
 export type DifficultyTier = 'normal' | 'hard' | 'expert';
 

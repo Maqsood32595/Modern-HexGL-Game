@@ -40,7 +40,7 @@ export const PHYSICS_CONFIG = {
   hoverBobFrequency: 3.8,
 } as const;
 
-export const CRAFT_CATALOG: readonly CraftSpec[] = [
+const baseFleet: readonly CraftSpec[] = [
   {
     id: 'hex-mk1f', name: 'HEX MKI-F', className: 'BALANCED CLASS',
     glbUrl: './assets/ships/hexmk1f.glb', primaryHex: 0x2674c4, accentHex: 0xff8a00,
@@ -60,18 +60,22 @@ export const CRAFT_CATALOG: readonly CraftSpec[] = [
     description: 'A split hull with extra thrust to pull out of a drift.',
   },
   {
-    id: 'feisar', name: 'FEISAR', className: 'HERITAGE CLASS',
+    id: 'feisar', name: 'FALCON', className: 'ENDURANCE CLASS',
     glbUrl: './assets/ships/feisar.glb', primaryHex: 0x2469ce, accentHex: 0xffc42e,
     unlockCost: 850, speedMult: 1.17, accelMult: 1.26, steerMult: 1.25, shieldCapacity: 140,
-    description: 'The original HexGL racer, upgraded with reinforced shields.',
+    description: 'A wide delta wing and reinforced shields for close racing.',
   },
   {
     id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',
     glbUrl: './assets/ships/halo_gt.glb', primaryHex: 0xffa82b, accentHex: 0x49ffff,
     unlockCost: 1800, speedMult: 1.25, accelMult: 1.35, steerMult: 1.35, shieldCapacity: 160,
-    description: 'A ring drive and swept gold wings deliver the fastest launch in the fleet.',
+    description: 'A ring drive and swept gold wings deliver a quicker launch.',
   },
 ] as const;
+
+const hangars=import.meta.glob<readonly CraftSpec[]>('../features/*/hulls.ts',{eager:true,import:'default'});
+export const CRAFT_CATALOG:readonly CraftSpec[]=[...baseFleet,...Object.values(hangars).flat()];
+export const fleet=(rules:{expandedFleet:boolean})=>rules.expandedFleet?CRAFT_CATALOG:baseFleet;
 
 export function raceSpec(snap: { craftId: CraftId; tierBonuses: boolean }): CraftSpec {
   return getCraftSpec(snap.tierBonuses ? snap.craftId : 'hex-mk1f');
