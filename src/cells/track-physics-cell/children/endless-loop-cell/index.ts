@@ -1,4 +1,4 @@
-import { TRACK_CATALOG } from '../../../../config/trackLayoutConfig';
+import { circuits } from '../../../../config/trackLayoutConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { TrackId } from '../../../../contracts/simulation';
 import manifest from './cell.manifest.json';
@@ -13,6 +13,7 @@ export class EndlessLoopCell implements SubCell {
   // distance past the line, speed, steering, reserves, shield and run time.
   crossLine(load: (id: TrackId) => void): void {
     const snap = this.ctx.snapshots.current;
+    const TRACK_CATALOG=circuits(snap.rules);
     const index = TRACK_CATALOG.findIndex(track => track.id === snap.trackId);
     const next = TRACK_CATALOG[(index + 1) % TRACK_CATALOG.length]!;
     snap.ship.distance %= snap.trackLength;

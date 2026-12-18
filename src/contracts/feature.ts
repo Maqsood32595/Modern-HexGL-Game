@@ -17,6 +17,7 @@ export const baseRules = () => ({
   pilot: undefined as undefined | ((track: RaceSnapshot['trackId'], slot:number)=>{
     name:string;lane:number;brake:number;bias:number;timing:number;reach:number;sprint:number;turnIn:number;
   }),
+  frontier: false,
   overdrive: 0,
   widen: undefined as undefined | ((cfg: import('../config/trackLayoutConfig').TrackConfigEntry) => import('../config/trackLayoutConfig').TrackConfigEntry['controlPoints']),
   coinRates: undefined as Readonly<Record<DifficultyTier,CoinRates>> | undefined,

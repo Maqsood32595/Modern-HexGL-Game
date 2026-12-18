@@ -21,8 +21,8 @@ describe('PIET | continuous collection', () => {
         commands.dispatch('app.selectTrack', {trackId: start.id});
         commands.dispatch('app.startRace', {endless:true});
         for (let i=0; i<360; i++) kernel.stepSimulation();
-        for (let lap=0; lap<8; lap++) {
-          const expected = TRACK_CATALOG[(TRACK_CATALOG.indexOf(start)+lap)%4]!;
+        for (let lap=0; lap<2*TRACK_CATALOG.length; lap++) {
+          const expected = TRACK_CATALOG[(TRACK_CATALOG.indexOf(start)+lap)%TRACK_CATALOG.length]!;
           expect(snap.trackId).toBe(expected.id);
           expect(snap.phase).toBe('RACING');
           expect(snap.rivals).toHaveLength(0);
@@ -50,7 +50,7 @@ describe('PIET | continuous collection', () => {
           expect(counts).toMatchObject({totalSpeed:speed,totalHealth:health});
           expect(session.getSaveData().endlessRanks).toEqual([expect.objectContaining({speed,health,circuits:lap+1})]);
         }
-        expect(order).toHaveLength(8);
+        expect(order).toHaveLength(2*TRACK_CATALOG.length);
         expect([started,finished,eliminated]).toEqual([1,0,0]);
         expect(session.getSaveData()).toMatchObject({credits:0, bestRaceSec:null,bestLapSec:null,leaderboard:[]});
         commands.dispatch('app.returnToMenu',{});

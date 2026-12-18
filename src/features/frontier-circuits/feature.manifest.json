@@ -1,0 +1,8 @@
+{
+  "id": "frontier-circuits",
+  "owner": "frontier-circuits",
+  "label": "Frontier circuits",
+  "hint": "Add Tideway, Ion Glacier, Solar Forge and Zenith Spire to races and endless runs.",
+  "group": "Race",
+  "defaultOn": true
+}

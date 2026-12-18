@@ -2,7 +2,7 @@ import { WallSparksCell } from './children/wall-sparks-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import * as THREE from 'three';
 import { QUALITY_PROFILES } from '../../config/gameConfig';
-import { getTrackConfig, TRACK_CATALOG } from '../../config/trackLayoutConfig';
+import { getTrackConfig, circuits } from '../../config/trackLayoutConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { QualityTier, TrackId, TrackSample } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -255,15 +255,15 @@ export class RendererVfxCell implements Cell {
 
   private prepareNext(): void {
     const snap = this.ctx.snapshots.current;
-    if (!snap.endless || !snap.rules.smoothTransitions || !this.renderer ||
-        this.worlds.size >= TRACK_CATALOG.length) return;
-    const first = TRACK_CATALOG.findIndex(t=>t.id===snap.trackId);
-    for (let i=1;i<TRACK_CATALOG.length;i++) {
-      const id = TRACK_CATALOG[(first+i)%TRACK_CATALOG.length]!.id;
-      if (this.worlds.has(id)) continue;
-      // One detached world per countdown frame. Initialize road textures
-      // before the first draw without changing the live camera or sampler.
-      const world = this.buildWorld(id,this.preparedTier ?? this.qualityTier);
+    if (!snap.endless || !snap.rules.smoothTransitions || !this.renderer) return;
+    const tracks=circuits(snap.rules);
+    const first=tracks.findIndex(t=>t.id===snap.trackId);
+    const id=tracks[(first+1)%tracks.length]!.id;
+    if (this.worlds.has(id)) return;
+    // Keep the crossing itself free of world creation and disposal.
+    if (snap.phase==='RACING' && snap.ship.distance<90) return;
+    this.disposeWorlds(snap.trackId);
+          const world = this.buildWorld(id,this.preparedTier ?? this.qualityTier);
       if (world) world.root.traverse(obj=>{
         if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
           for (const tex of [obj.material.map,obj.material.normalMap,obj.material.roughnessMap]) {
@@ -271,8 +271,6 @@ export class RendererVfxCell implements Cell {
           }
         }
       });
-      break;
-    }
   }
 
   private buildWorld(trackId:TrackId,tier:QualityTier): CircuitWorld | undefined {
@@ -296,7 +294,7 @@ export class RendererVfxCell implements Cell {
     root.add(horizonRes.group, propsRes.group);
     const haze = { dawn: 0xb89dbb, orbital: 0x9988de, edge: 0xeb686b, warp: 0x14567d };
     const world:CircuitWorld = {
-      root, fog:new THREE.FogExp2(haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245),
+      root, fog:new THREE.FogExp2(cfg.customHaze ? cfg.fogHex : haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245),
       setTime(t) { horizonRes.setTime(t); propsRes.setTime(t); },
       dispose() { horizonRes.dispose(); propsRes.dispose(); },
     };

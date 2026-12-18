@@ -48,7 +48,7 @@ export class SessionStore implements SessionService {
       unlockedCrafts: unlocked,
       dodgeRanks: Array.isArray(next.dodgeRanks) ? next.dodgeRanks.slice(0, 8) : [],
       endlessRanks: Array.isArray(next.endlessRanks) ? next.endlessRanks.slice(0, 8) : [],
-      leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 32) : [],
+      leaderboard: Array.isArray(next.leaderboard) ? next.leaderboard.slice(0, 64) : [],
       settings: {
         ...DEFAULT_AUDIO_SETTINGS,
         ...(next.settings || {}),

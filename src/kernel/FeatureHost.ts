@@ -54,7 +54,7 @@ export class FeatureHost {
       });
       if (instance) this.active.push(instance);
     }
-    if(previous.widen!==snap.rules.widen) ctx.events.emit('course.changed',{});
+    if(previous.widen!==snap.rules.widen||previous.frontier!==snap.rules.frontier) ctx.events.emit('course.changed',{});
   }
 
   step(dt: number): void { for (const f of this.active) f.step?.(dt); }

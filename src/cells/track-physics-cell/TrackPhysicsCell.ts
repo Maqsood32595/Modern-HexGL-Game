@@ -1,4 +1,4 @@
-import { getTrackConfig } from '../../config/trackLayoutConfig';
+import { getTrackConfig, circuits } from '../../config/trackLayoutConfig';
 import { EndlessRankingsCell } from './children/endless-rankings-cell';
 import { EndlessLoopCell } from './children/endless-loop-cell';
 import { PickupCounterCell } from './children/pickup-counter-cell';
@@ -121,10 +121,16 @@ export class TrackPhysicsCell implements Cell {
     this.unsubs.push(
       context.events.on('course.changed',()=>{
         this.courses.clear();
-        this.loadTrackGeometry(this.currentTrackId,false);
+        const allowed=circuits(context.snapshots.current.rules);
+        if(!allowed.some(t=>t.id===this.currentTrackId)){
+          this.loadTrackGeometry(allowed[0]!.id,false);
+          context.session.updateSaveData(d=>{d.selectedTrackId=this.currentTrackId;});
+          context.events.emit('track.selected',{trackId:this.currentTrackId});
+        }else this.loadTrackGeometry(this.currentTrackId,false);
       }),
       context.commands.handle('app.selectTrack', ({ trackId }) => {
         if (context.snapshots.current.phase !== 'MENU') return;
+        if(!circuits(context.snapshots.current.rules).some(t=>t.id===trackId)) return;
         this.loadTrackGeometry(trackId, true);
         context.session.updateSaveData((d) => {
           d.selectedTrackId = trackId;
