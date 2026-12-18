@@ -58,7 +58,10 @@ export async function loadNormalizedGlbClone(
                 mat.metalness = 0.62;
                 mat.roughness = 0.28;
               }
-              mat.envMapIntensity = 1.42;
+              if (mat.name === 'Circuit paint' && mat.map) {
+                mat.map.anisotropy=8;
+                mat.envMapIntensity=.8;
+              } else mat.envMapIntensity = 1.42;
               mat.needsUpdate = true;
             }
           }

@@ -21,7 +21,7 @@ export function turbine(id:CraftId){
   wake.frustumCulled=false;
   const shell=batch(n*40,metal,casing);
   const lamps=batch(n*40,light,casing);
-  const r=n===1?(id==='halo-gt'?.69:.59):id==='hex-mk1f'?.38:.4;
+  const r=n===1?(id==='halo-gt'?.69:.59):id==='hex-mk1f'?.38:id==='ray'?.47:id==='talon'?.44:.4;
   const matrix=new T.Matrix4(),scale=new T.Vector3(),color=new T.Color();
   const place=(m:T.InstancedMesh,i:number,a:number,x:number,cy:number,cz:number,radius:number,w:number,h:number,d:number,c:number,tilt=0)=>{
     const t=matrix.makeRotationZ(a+tilt).scale(scale.set(w,h,d));

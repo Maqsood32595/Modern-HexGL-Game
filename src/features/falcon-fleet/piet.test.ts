@@ -31,6 +31,14 @@ it('ships indexed GLBs below 140 kB per new hull',()=>{
     expect(b.readUInt32LE(8)).toBe(b.length);
     const model=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());
     expect(model.meshes[0].primitives).toHaveLength(5);
+    expect(model.images).toHaveLength(1);
+    const atlas=model.images[model.textures[0].extensions.EXT_texture_webp.source];
+    const offset=28+b.readUInt32LE(12)+model.bufferViews[atlas.bufferView].byteOffset;
+    expect(atlas.mimeType).toBe('image/webp');
+    expect(b.subarray(offset+8,offset+12).toString()).toBe('WEBP');
+    const painted=model.meshes[0].primitives[0];
+    expect(model.accessors[painted.attributes.TEXCOORD_0].count).toBe(model.accessors[painted.attributes.POSITION].count);
+    expect(model.materials[painted.material].pbrMetallicRoughness.baseColorTexture.index).toBe(0);
     for(const part of model.meshes[0].primitives) expect(model.accessors[part.indices].componentType).toBe(5123);
   }
 });
