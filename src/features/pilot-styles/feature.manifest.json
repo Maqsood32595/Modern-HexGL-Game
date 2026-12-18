@@ -1,0 +1,8 @@
+{
+  "id": "pilot-styles",
+  "owner": "pilot-styles",
+  "label": "Rival tactics",
+  "hint": "Six pilots take different lines and time their attacks differently. Requires competitive rivals.",
+  "group": "Race",
+  "defaultOn": true
+}

@@ -31,12 +31,12 @@ export default {
         const base = 100 * spec.speedMult * DIFFICULTY_PROFILES[difficulty].playerSpeedMult;
         recent += (ship.speed - recent) * Math.min(1,dt/1.6);
         for (let i=0;i<snap.rivals.length;i++) {
-          const r = snap.rivals[i]!, pilot = pilots[i]!, state = states[i]!;
+          const r = snap.rivals[i]!, style = snap.rules.pilot?.(snap.trackId,i), pilot = style ?? pilots[i]!, state = states[i]!;
           const gap = ship.distance - r.distance;
           const turn = clamp(sample(r.distance + r.speed*.38).curvature * 100,-1,1);
           const remaining = trackLength * snap.totalLaps - r.distance;
-          const attack = gap > -12 && gap < 120;
-          const sprint = remaining < base*2.2;
+          const attack = gap > -12 && gap < (style?.reach ?? 120);
+          const sprint = remaining < base*(style?.sprint ?? 2.2);
           const canPass = gap > 0 && gap < 52 && r.speed >= ship.speed - 12;
           if (now >= state.ready && state.reserve >= 34 && r.speed > base*.83 &&
               (sprint || canPass || (attack && Math.abs(turn)<.52) || gap>32)) {
@@ -47,7 +47,7 @@ export default {
           state.reserve = clamp(state.reserve + (boosting ? -26 : level.replenish)*dt,0,100);
 
           // Find an open passing lane early and hold it until the tail clears.
-          let lane = pilot.lane + turn * 2;
+          let lane = pilot.lane + turn * (style?.turnIn ?? 2);
           if (gap >= -14 && gap < 68) {
             if (!state.side) {
               const dx = r.lateralOffset - ship.lateralOffset;
