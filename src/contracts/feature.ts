@@ -18,7 +18,7 @@ export const baseRules = () => ({
     name:string;lane:number;brake:number;bias:number;timing:number;reach:number;sprint:number;turnIn:number;
   }),
   landmarks: undefined as undefined | ((id:RaceSnapshot['trackId'],samples:TrackSample[])=>import('three').InstancedMesh),
-  event: undefined as undefined | ((n:number,save:Readonly<import('./simulation').SaveData>,rules:{frontier:boolean})=>{trackId:RaceSnapshot['trackId'];laps:number}|undefined),
+  event: undefined as undefined | ((n:number,save:Readonly<import('./simulation').SaveData>,rules:{frontier:boolean})=>{trackId:RaceSnapshot['trackId'];laps:number;description?:string;place?:number}|undefined),
   parts:[] as readonly number[],
   solo:false,
   showcase:false,
