@@ -2,9 +2,8 @@
   "id": "race-payouts",
   "owner": "race-payouts",
   "label": "Race pickup coins",
-  "hint": "Earn coins for each speed and health pad in Circuit.",
+  "hint": "Optional extra coins for speed and health pads in Circuit.",
   "group": "Rewards",
   "defaultOn": false,
-  "setupB": true,
   "requires": "coinProgression"
 }

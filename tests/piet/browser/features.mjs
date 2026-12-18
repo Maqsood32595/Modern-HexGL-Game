@@ -199,7 +199,7 @@ export async function featureChecks(browser, url, test) {
     const coins=Number(await byId('res-credits').textContent());
     if (available('earned-coins')) {
       expect(coins).toBeGreaterThanOrEqual(16);
-      expect(coins).toBeLessThanOrEqual(54);
+      expect(coins).toBeLessThanOrEqual(45);
     }
     await page.reload();
     await expect(byId('menu-credits')).toHaveText(String(coins));

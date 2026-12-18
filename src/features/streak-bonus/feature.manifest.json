@@ -2,9 +2,8 @@
   "id": "streak-bonus",
   "owner": "streak-bonus",
   "label": "Five in a row",
-  "hint": "Earn a coin bonus for every five consecutive speed pads.",
+  "hint": "Optional bonus for five speed pads in a row in Circuit or Endless Collection.",
   "group": "Rewards",
   "defaultOn": false,
-  "setupB": true,
   "requires": "coinProgression"
 }
