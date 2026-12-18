@@ -2,9 +2,8 @@
   "id": "endless-payouts",
   "owner": "endless-payouts",
   "label": "Endless pickup coins",
-  "hint": "Earn coins for each speed and health pad in Endless.",
+  "hint": "Collect speed and health pads for coins in Endless Collection.",
   "group": "Rewards",
-  "defaultOn": false,
-  "setupB": true,
+  "defaultOn": true,
   "requires": "coinProgression"
 }

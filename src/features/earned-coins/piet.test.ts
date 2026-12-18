@@ -7,18 +7,18 @@ it.each([true,false])('Challenge economy enabled=%s', async enabled => {
   await trial('earned-coins',enabled,({kernel}) => {
     const snap = kernel.snapshots.current;
     expect(!!snap.rules.coinRates).toBe(enabled);
-    expect(snap.rules.coinRates?.normal.finish).toBe(enabled ? 12 : undefined);
+    expect(snap.rules.coinRates?.normal.finish).toBe(enabled ? 15 : undefined);
   });
 });
 
 const tiers = [
-  {difficulty:'normal', finish:12, podium:[15,8,4], clean:4, speed:1, health:1, streak:2, reach:2.15},
-  {difficulty:'hard',   finish:16, podium:[20,11,6],clean:6, speed:2, health:1, streak:3, reach:1.9},
-  {difficulty:'expert', finish:20, podium:[25,14,8],clean:8, speed:2, health:2, streak:4, reach:1.65},
+  {difficulty:'normal', finish:15, podium:[15,8,4], clean:4, pads:23, streak:2, reach:2.15},
+  {difficulty:'hard',   finish:16, podium:[17,9,5], clean:4, pads:25, streak:2, reach:1.9},
+  {difficulty:'expert', finish:17, podium:[19,10,6],clean:4, pads:27, streak:2, reach:1.65},
 ] as const;
 
 for (const tier of tiers) {
-  const {difficulty, finish, podium, clean, speed, health, streak, reach}=tier;
+  const {difficulty, finish, podium, clean, pads, streak, reach}=tier;
 
   it('pays only for contact-free laps, once per finish on '+difficulty, async ()=>{
     const {kernel,shipCell}=makeHeadlessKernel();
@@ -79,12 +79,17 @@ for (const tier of tiers) {
         for(const pad of trackCell.getBoostPads().slice(0,5))
           events.emit('pickups.changed',{kind:'speed',padId:pad.id});
         events.emit('pickups.changed',{kind:'health',padId:trackCell.getRepairPads()[0]!.id});
-        const expected=(sliceIds.includes(payouts)?5*speed+health:0)+(sliceIds.includes('streak-bonus')?streak:0);
+        const expected=(sliceIds.includes(payouts)?Math.floor(6*pads/20):0)+(sliceIds.includes('streak-bonus')?streak:0);
         expect(snap.pickupCoins).toBe(expected);
         expect(session.getSaveData().credits).toBe(expected);
+        // A health pickup is worth the same as a speed pickup. The first
+        // six above already include the optional streak, so add only health.
+        for(let i=6;i<20;i++) events.emit('pickups.changed',{kind:'health',padId:'repair-'+i});
+        const total=(sliceIds.includes(payouts)?pads:0)+(sliceIds.includes('streak-bonus')?streak:0);
+        expect(snap.pickupCoins).toBe(total);
         commands.dispatch('app.restartRace',{});
         expect(snap.pickupCoins).toBe(0);
-        expect(session.getSaveData().credits).toBe(expected);
+        expect(session.getSaveData().credits).toBe(total);
       } finally {kernel.dispose();}
     });
   }

@@ -3,9 +3,9 @@ import type { GameFeature } from '../../contracts/feature';
 export default {
   configure(rules,enabled) {
     rules.coinRates=enabled ? {
-      normal:{ finish:12, podium:[15,8,4],  clean:4, speed:1, health:1, streak:2, reach:2.15 },
-      hard:  { finish:16, podium:[20,11,6], clean:6, speed:2, health:1, streak:3, reach:1.9 },
-      expert:{ finish:20, podium:[25,14,8], clean:8, speed:2, health:2, streak:4, reach:1.65 },
+      normal:{ finish:15, podium:[15,8,4],  clean:4, coinsPer20Pads:23, streak:2, reach:2.15 },
+      hard:  { finish:16, podium:[17,9,5],  clean:4, coinsPer20Pads:25, streak:2, reach:1.9 },
+      expert:{ finish:17, podium:[19,10,6], clean:4, coinsPer20Pads:27, streak:2, reach:1.65 },
     } : undefined;
   },
 } satisfies GameFeature;

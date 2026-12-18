@@ -3,7 +3,7 @@ export default {
   mount({snap,on,award}) {
     let last = -1, lap = -1, total = 0, chain = 0;
     on('pickups.changed',({kind,padId}) => {
-      if (kind !== 'speed') return;
+      if (kind !== 'speed' || (snap.endless && snap.rules.dodgeMode)) return;
       const index = Number(padId.split('-').at(-1));
       const next = snap.lap === lap ? index === last+1 :
         snap.lap === lap+1 && last === total-1 && index === 0;

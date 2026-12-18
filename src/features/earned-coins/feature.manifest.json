@@ -2,7 +2,7 @@
   "id": "earned-coins",
   "owner": "earned-coins",
   "label": "Challenge economy",
-  "hint": "Easy, Medium, Hard pay 12, 16, 20 to finish. Earn extra for podiums and contact-free laps. Line up closer for flying coins at higher speeds.",
+  "hint": "Earn a little more on Medium and Hard. Finish a race for 15, 16 or 17 coins, plus podium and clean lap rewards.",
   "group": "Rewards",
   "defaultOn": true,
   "requires": "coinProgression"

@@ -6,8 +6,7 @@ export interface CoinRates {
   finish: number;
   podium: readonly [number,number,number];
   clean: number;
-  speed: number;
-  health: number;
+  coinsPer20Pads: number;
   streak: number;
   reach: number;
 }
