@@ -1,0 +1,9 @@
+{
+  "id": "dodge-payouts",
+  "owner": "dodge-payouts",
+  "label": "Dodge coins",
+  "hint": "Earn coins for clean passes. A ship you hit pays nothing.",
+  "group": "Rewards",
+  "defaultOn": true,
+  "requires": "coinProgression"
+}

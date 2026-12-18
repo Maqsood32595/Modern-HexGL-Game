@@ -240,6 +240,7 @@ export async function featureChecks(browser, url, test) {
     await expect(byId('dodge-label')).toHaveText(penalty ? 'SCORE' : 'DODGED');
     await click('btn-pause-menu');
     await page.reload();
+    if(available('dodge-payouts'))expect(Number(await byId('menu-credits').textContent())).toBeGreaterThanOrEqual(best);
     await click('btn-open-leaderboard');
     await click('rank-endless');
     await expect(page.locator('.dodge-entry .lb-time')).toHaveText(best+(penalty ? ' PTS' : ' DODGED'));
