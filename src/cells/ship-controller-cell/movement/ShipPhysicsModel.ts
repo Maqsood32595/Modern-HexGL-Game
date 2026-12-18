@@ -74,7 +74,8 @@ export class ShipPhysicsModel {
       const gap = rival.distance - ship.distance;
       return gap > 5 && gap < 38 && Math.abs(rival.lateralOffset - ship.lateralOffset) < 3.4;
     });
-    const wantsBoost = !input.brake && ((input.boost && ship.boost > 1.5) || this.padBonusTimer > 0);
+    const surge = snap.rules.overdrive > 0;
+    const wantsBoost = !input.brake && (surge || (input.boost && ship.boost > 1.5) || this.padBonusTimer > 0);
     ship.boosting = wantsBoost;
 
     if (wantsBoost !== this.wasBoosting) {
@@ -87,7 +88,7 @@ export class ShipPhysicsModel {
     }
 
     const prevBoost = ship.boost;
-    if (input.boost && !input.brake && ship.boost > 0) {
+    if (!surge && input.boost && !input.brake && ship.boost > 0) {
       ship.boost = Math.max(0, ship.boost - PHYSICS_CONFIG.boostConsumptionPerSec * dt);
     } else if (!input.boost || input.brake) {
       const recovery = (snap.rules.boostRegen ? PHYSICS_CONFIG.boostPassiveRegenPerSec : 0) + (ship.drafting ? 13 : 0) + (ship.drifting ? 21 : 0);
@@ -100,7 +101,7 @@ export class ShipPhysicsModel {
       events.emit('boost.changed', { boost: ship.boost });
     }
 
-    const targetMax = wantsBoost ? tuned.boostMaxSpeed : tuned.normalMaxSpeed + (ship.drafting ? 12 : 0);
+    const targetMax = wantsBoost ? tuned.boostMaxSpeed + (surge ? 18 : 0) : tuned.normalMaxSpeed + (ship.drafting ? 12 : 0);
     if (input.brake > 0) {
       ship.speed = Math.max(12, ship.speed - (ship.drifting ? 14 : PHYSICS_CONFIG.brakingDeceleration) * input.brake * dt);
     } else if (ship.speed < targetMax) {
