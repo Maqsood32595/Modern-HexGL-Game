@@ -1,3 +1,4 @@
+import { thrustFactor, speedFactor, steeringFactor } from '../../../../shared/upgradeStats';
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import { fleet, DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
@@ -86,9 +87,9 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
     const diff = DIFFICULTY_PROFILES[snap.difficulty];
     const parts=snap.rules.parts;
     const loss=snap.rules.damageLoss?.(snap,spec.shieldCapacity)??0;
-    const thrust=(1+(parts[0]??0)*.04)*(1-loss*1.5);
-    const drive=(1+(parts[1]??0)*.018)*(1-loss);
-    const handling=1+(parts[2]??0)*.045;
+    const thrust=thrustFactor(parts[0])*(1-loss*1.5);
+    const drive=speedFactor(parts[1])*(1-loss);
+    const handling=steeringFactor(parts[2]);
     return {
       normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,
       boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,

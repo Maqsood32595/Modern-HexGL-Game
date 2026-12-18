@@ -1,0 +1,87 @@
+.hangar .part-list,.hangar .part-detail { display:none }
+
+.hangar .shop-toggle{border-color:#67ccea70;background:#11365bba;color:#9eefff;min-height:34px}
+.hangar .shop-toggle svg{width:17px;height:17px}
+.hangar .shop-toggle:disabled{opacity:.5;cursor:default}
+.hangar .shop-toggle[aria-expanded=true]{color:#081929;background:#8defff;border-color:#baffff}
+.hangar.shop-open {
+  grid-template-areas:'head head head' 'parts stage info' 'fleet fleet fleet';
+  grid-template-columns:clamp(205px,19vw,330px) minmax(0,1fr) clamp(224px,23vw,390px);
+  grid-template-rows:clamp(56px,10dvh,108px) minmax(0,1fr) clamp(85px,18dvh,210px);
+  background:linear-gradient(90deg,#040f22fa,#05142bba 21%,transparent 40%,transparent 60%,#05142bf2 74%,#040f22fa),
+    linear-gradient(180deg,#050d20,transparent 28%,transparent 65%,#060e22fa 84%,#060d1f);
+}
+.shop-open .bay-details{display:none}
+.shop-open .part-list{grid-area:parts;min-height:0;display:flex;flex-direction:column;padding:2dvh 0;gap:1dvh}
+.shop-open .part-list-head{display:flex;align-items:center;justify-content:space-between;color:#bbcfe8;font:700 12px var(--display);letter-spacing:.16em}
+.shop-open .part-list-head button{font:500 24px/1 var(--display);width:34px;height:32px;color:white}
+.part-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#65bbdb55 transparent;display:flex;flex-direction:column;gap:clamp(4px,.8dvh,10px)}
+.shop-open .part-row{display:flex;align-items:center;gap:.75em;flex:1 0 clamp(44px,6.6dvh,78px);text-align:left;padding:0 .8em;border-left:3px solid #466079;background:#13243db8;font:700 clamp(13px,1.12vw,20px) Barlow,sans-serif}
+.part-row svg{color:#abcae7}
+.part-row b{margin-left:auto;color:#dbe8f6;font-size:.88em;font-weight:600}
+.part-row span{display:grid;gap:6px;flex:1}
+.part-row span:after{content:"";width:min(100%,80px);height:3px;background:linear-gradient(90deg,#69e9f9 var(--filled),#b6dff433 var(--filled));mask:repeating-linear-gradient(90deg,black 0 30%,transparent 30% 33.333%)}
+.shop-open .part-row[aria-pressed=true]{background:linear-gradient(105deg,#20547b,#123150);border-color:#61dffc;color:#fff}
+.part-row[aria-pressed=true] svg,.part-row[aria-pressed=true] b{color:#84ecff}
+.shop-open .part-detail{display:flex;flex-direction:column;align-self:center;min-width:0;min-height:0;max-height:100%;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:1.5dvh 0}
+.part-detail h3{font:italic 800 clamp(24px,min(3.25vw,5dvh),64px)/1 var(--display);text-transform:uppercase;margin:.25em 0 .2em}
+.part-detail p{margin:0 0 3dvh;color:#c5d6ee;font-size:clamp(14px,1.2vw,20px);line-height:1.36}
+.part-detail .tune-data{display:flex;align-items:center;justify-content:space-between;font-size:clamp(13px,1.12vw,18px);color:#cfdeee;gap:4px}
+.tune-data span{color:#97ecff;font-weight:700}
+.part-values{font:italic 800 clamp(26px,4.7dvh,53px) var(--display);margin:.4dvh 0 1.7dvh}
+.part-values span{color:#a2bddd;font:500 .75em Barlow,sans-serif}
+.part-values b{color:#6ceac8}
+.part-detail .rail{min-height:6px;margin-bottom:2.5dvh;flex-shrink:0}
+.hangar .part-preview{min-height:38px;font:700 clamp(11px,1.02vw,16px) Barlow,sans-serif;color:#abefff;border-color:#6fe0ffaa;letter-spacing:.07em;margin-bottom:1dvh}
+.part-preview[aria-pressed=true]{background:#105169}
+.hangar .part-detail .buy{font-size:clamp(17px,2.2vw,30px);height:6.8dvh;flex-shrink:0}
+.part-detail .buy span{font:700 .78em Barlow,sans-serif;letter-spacing:0;display:flex;align-items:center;gap:4px}
+.hangar .part-detail .buy svg{height:1em;width:1em}
+.shop-open .part-detail{text-shadow:0 2px 5px #050d20}
+.part-detail .bay-hint{color:#deedff}
+.shop-open .bay-tools{left:50%;transform:translateX(-50%);white-space:nowrap}
+@media(max-height:615px) and (orientation:landscape){
+ .hangar.shop-open{grid-template-rows:13dvh minmax(0,1fr) 20dvh;grid-template-columns:clamp(160px,23vw,210px) minmax(0,1fr) clamp(160px,25vw,230px)}
+ .shop-open .part-list-head,.part-detail p,.shop-open .drag-help{display:none}
+ .shop-open .part-row{flex-basis:39px;font-size:12px;padding:0 5px;gap:6px}
+ .shop-open .part-row svg{width:16px}
+ .part-detail h3{font-size:clamp(17px,5.1dvh,25px);margin:.25em 0 .45em}
+ .part-detail .bay-tier,.part-detail .tune-data{font-size:11px;letter-spacing:0}
+ .part-values{font-size:5.4dvh;margin:0 0 1dvh}
+ .part-detail .rail{margin-bottom:1.6dvh}
+ .hangar .part-preview{min-height:30px}
+ .hangar .part-detail .buy{min-height:32px}
+ .part-detail .bay-hint{font-size:10px}
+ .hangar .shop-toggle{min-height:28px}
+}
+@media(orientation:portrait){
+ .hangar.shop-open{grid-template-areas:'head head' 'stage stage' 'parts info' 'fleet fleet';grid-template-rows:8dvh minmax(0,1fr) 44dvh 11dvh;grid-template-columns:47% minmax(0,1fr);column-gap:3vw;
+ background:linear-gradient(180deg,#050d20,transparent 18%,#07122855 28%,#060e22f5 36%,#060d1f)}
+ .shop-open .part-list-head{display:none}
+ .shop-open .part-row{flex-basis:clamp(38px,4.65dvh,55px);font-size:clamp(12px,2.85vw,16px);padding:0 6px;gap:6px}
+ .shop-open .part-row svg{width:16px}
+ .shop-open .part-list{padding:1dvh 0}
+ .part-scroll{gap:4px}
+ .part-detail h3{font-size:clamp(20px,5vw,32px)}
+ .part-detail .bay-tier{font-size:11px;letter-spacing:.04em}
+ .part-detail p{font-size:13px;margin:0 0 1.8dvh}
+ .part-detail .tune-data{font-size:12px}
+ .part-values{font-size:clamp(20px,6vw,30px)}
+ .part-detail .rail{margin-bottom:1.8dvh}
+ .hangar .part-detail .buy{min-height:36px;height:5dvh}
+ .part-detail .bay-hint{font-size:11px}
+}
+@media(max-width:540px){
+ .hangar:has(.shop-toggle) .bay-head h2{display:none}
+ .hangar .bay-head{gap:7px}
+ .hangar .bay-head button{font-size:11px;gap:4px;letter-spacing:.025em;min-height:33px;padding:5px 7px}
+ .hangar .bay-head .balance{font-size:10px;gap:3px;letter-spacing:0}
+ .bay-head .balance svg{width:16px}
+ .shop-open .part-row span:after{width:52px}
+ .shop-open .part-row b{font-size:10px}
+}
+@media(max-width:366px){.hangar .bay-head button svg,.shop-open .part-row svg{display:none}.shop-open .part-row{font-size:11px}.part-detail p{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .shop-open .part-list{animation:parts-in .2s ease-out}
+ @keyframes parts-in{from{opacity:.3;transform:translateX(-1rem)}to{opacity:1;transform:translateX(0)}}
+}

@@ -29,9 +29,17 @@ export async function featureChecks(browser, url, test) {
       globalThis.requestAnimationFrame=fn=>raf(t=>fn(t*20));
     });
     await page.goto(url);
+    await click('btn-open-garage');
+    await expect(byId('tune-0')).toHaveAttribute('aria-valuenow','30');
     await click('btn-workshop');
     await click('part-0');
+    await expect(byId('garage-credits')).toHaveText('100');
+    await click('install-part');
     await expect(byId('part-0')).toContainText('1/3');
+    await expect(byId('garage-credits')).toHaveText('45');
+    await page.keyboard.press('Escape');
+    await expect(byId('tune-0')).toHaveAttribute('aria-valuenow','53');
+    await expect(byId('tune-1')).toHaveAttribute('aria-valuenow','30');
     await page.keyboard.press('Escape');
     await expect(byId('menu-credits')).toHaveText('45');
     await click('btn-career');
