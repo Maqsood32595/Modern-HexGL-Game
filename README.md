@@ -1,8 +1,8 @@
-# HexGL Evolution
+# Slipvolt Racing
 
-An anti-gravity racer for Chrome, built with Three.js, WebGL 2, TypeScript and the Fractal Kernel architecture. Race three rivals for coins, collect pickups across all four circuits, or chase a clean-pass record in endless traffic.
+An anti-gravity racer for Chrome, built with Three.js, WebGL 2, TypeScript and the Fractal Kernel architecture. Race three rivals for coins, collect pickups across eight circuits, or chase a clean-pass record in endless traffic.
 
-![The Evolution launch grid in Chrome](docs/screens/launch.png)
+![The opening grid in Chrome](docs/screens/launch.png)
 
 ## Play locally
 
@@ -41,14 +41,23 @@ Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in
 | HEX MKI-F | Free | 360 km/h | 100 |
 | Phantom X1 | 250 | 378 km/h | 110 |
 | Vortex S2 | 500 | 400 km/h | 122 |
-| Feisar | 850 | 421 km/h | 140 |
+| Falcon | 850 | 421 km/h | 140 |
 | Halo GT | 1,800 | 450 km/h | 160 |
+| Talon | 2,300 | 461 km/h | 166 |
+| Dart | 2,950 | 475 km/h | 174 |
+| Ray | 3,750 | 490 km/h | 185 |
 
-Acceleration and steering response also improve at each tier. Earlier Spectre R3 purchases transfer to Feisar.
+The speeds above use factory settings. Falcon uses the old fourth slot, so earlier purchases still work. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
 
-![The 3D garage and five unlockable tiers](docs/screens/garage.jpg)
+**Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 
-**Endless** starts on the selected circuit. Fly one lap each of Cityscape Reborn, Fractal Warp Canyon, Orbital Ring and Edge Overdrive in that order, wrapping back to the first. With **Smooth scene changes**, the game prepares the four scenes during the countdown and swaps them inside the optional **Transfer tunnel**. Zero shield never ends a run. Pause to return to the menu at any time.
+**Time trial** starts a solo lap. Your fastest run on each track and difficulty supplies a ghost for the next attempt. The ghost uses your current hull and cannot collide. Career and solo times stay separate from the three-lap rankings.
+
+**Overdrive** charges as you draft, drift, pass cleanly or take speed pads. A full charge gives two seconds of free boost. A wall or ship impact clears the charge.
+
+![The 3D garage with all eight ships](docs/screens/garage.jpg)
+
+**Endless** starts on the selected circuit. The full tour runs through Cityscape Reborn, Fractal Warp Canyon, Orbital Ring, Edge Overdrive, Tideway, Ion Glacier, Solar Forge and Zenith Spire. It then repeats. Switch off **Frontier circuits** for the original four. **Smooth scene changes** keeps the current scene and one upcoming scene in memory. Zero shield never ends a run. Pause to return to the menu at any time.
 
 In a regular race the top counters show the pads hit out of the pads available on each lap. **Circuit pickup totals** adds a running race total and counts misses once you pass each pad. The finish report splits the results by lap. Misses cost the benefit of the pad with no score or clock penalty. In Endless the numbers keep climbing across all circuits. **Speed** counts speed pads, **Health** counts repair pads even at full shield and **Best** shows the highest speed pickup count. Each pad can count once per lap.
 
@@ -65,6 +74,8 @@ Turn off **Dodge score penalty** for a simple count of clean passes. **Dodge shi
 Use **Rankings → Dodges** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Switch Dodge traffic off to return to the pickup board. Pickup effects and enabled coin rewards still work in Dodge.
 
 ## Game features
+
+For local playtests, turn on **Playtest counters** under **Settings → Game Features**. Open **General** to see runs by mode, first pickups, 30 seconds reached, finishes, crashes, retries and ship purchases. Counters are separate per setup on the current browser and off by default. They count runs, so they cannot tell you how many unique players returned. The game sends no playtest events to a server.
 
 Use **Settings → Game Features** from the main menu. Each switch is stored separately. Disabling the 3D garage restores still previews and suspends the other garage effects. Disabling race coins freezes earning and spending without affecting owned ships. Disabling upgrades gives all ships starter performance. A run keeps its rules through pauses.
 
@@ -123,14 +134,16 @@ For permanent removal, delete only the selected folder under `src/features` on a
 
 ## Portal test builds
 
-Run `npm run package:portals` to build and measure the game, then generate two local ZIPs. The build checks the root entry, allowed filenames, a 1,500 file ceiling, a 5 MB compressed transfer budget and a 20 MB unpacked project budget. The game, model and font notices ship inside each archive.
+Run `npm run package:portals` to build and measure the game, then generate two local ZIPs. The build checks the root entry, allowed filenames, a 1,500 file ceiling, a 5 MB compressed transfer budget and an 18 MB unpacked project budget. The game, model and font notices ship inside each archive.
 
-- `.local/hexgl-evolution-crazygames-basic.zip` uses the [CrazyGames Basic Launch](https://docs.crazygames.com/resources/basic-launch-metrics/) path with no ads or SDK script. Its full unpacked size is checked against the [mobile homepage size target](https://docs.crazygames.com/requirements/technical/).
-- `.local/hexgl-evolution-playgama.zip` loads the [Playgama Bridge](https://github.com/Playgama/bridge) CDN script before startup and includes a configuration for both orientations. See the [Playgama requirements](https://wiki.playgama.com/playgama/game-requirements/technical-requirements).
+- `.local/slipvolt-racing-crazygames-basic.zip` uses the [CrazyGames Basic Launch](https://docs.crazygames.com/resources/basic-launch-metrics/) path with no ads or SDK script. Its full unpacked size is checked against the [mobile homepage size target](https://docs.crazygames.com/requirements/technical/).
+- `.local/slipvolt-racing-playgama.zip` loads the [Playgama Bridge](https://github.com/Playgama/bridge) CDN script before startup and includes a configuration for both orientations. See the [Playgama requirements](https://wiki.playgama.com/playgama/game-requirements/technical-requirements).
 
 The ZIP checks run offline with a local Bridge substitute. Before publishing, verify the portal configuration, cloud storage, ads, pause and audio on the actual platform and review the redistribution terms for the supplied assets. Packaging does not submit anything.
 
 ## Verification
+
+Run `node tools/firstRace.mjs` for a fresh Chrome launch at desktop and phone viewport sizes. It sums the response bodies requested through the first race and checks the estimated transfer using gzip against a 2,000,000-byte target. This excludes portal SDKs. The frame sample is a local measurement, so check physical phones separately.
 
 | Command | Coverage |
 | --- | --- |
