@@ -1,0 +1,8 @@
+{
+  "id": "race-damage",
+  "owner": "race-damage",
+  "label": "Damage affects speed",
+  "hint": "Rival hits cost shield. Damage reduces speed and acceleration until you collect repairs. Endless modes keep their own rules.",
+  "group": "Race",
+  "defaultOn": true
+}

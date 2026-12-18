@@ -63,7 +63,7 @@ const baseFleet: readonly CraftSpec[] = [
     id: 'feisar', name: 'FEISAR', className: 'ENDURANCE CLASS',
     glbUrl: './assets/ships/feisar.glb', primaryHex: 0x7cd4ff, accentHex: 0xff853c,
     unlockCost: 850, speedMult: 1.17, accelMult: 1.26, steerMult: 1.25, shieldCapacity: 140,
-    description: 'The blue and white WebGL racer has reinforced shields for close passes.',
+    description: 'Reinforced shields help you keep your speed after a hit.',
   },
   {
     id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',

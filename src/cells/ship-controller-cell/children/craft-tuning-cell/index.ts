@@ -85,7 +85,10 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
     const spec = raceSpec(snap);
     const diff = DIFFICULTY_PROFILES[snap.difficulty];
     const parts=snap.rules.parts;
-    const thrust=1+(parts[0]??0)*.04,drive=1+(parts[1]??0)*.018,handling=1+(parts[2]??0)*.045;
+    const loss=snap.rules.damageLoss?.(snap,spec.shieldCapacity)??0;
+    const thrust=(1+(parts[0]??0)*.04)*(1-loss*1.5);
+    const drive=(1+(parts[1]??0)*.018)*(1-loss);
+    const handling=1+(parts[2]??0)*.045;
     return {
       normalMaxSpeed: PHYSICS_CONFIG.normalMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,
       boostMaxSpeed: PHYSICS_CONFIG.boostMaxSpeed * spec.speedMult * diff.playerSpeedMult * snap.rules.pace * drive,
