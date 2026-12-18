@@ -179,7 +179,7 @@ async function runPiet() {
     });
 
     gate('Gate 5: Garage Hangar, Difficulty Class & Ranks Flows');
-    await t('Opens Garage (5 crafts), cycles Difficulty, opens Ranks & Settings without errors', async () => {
+    await t('Opens every ship in the Garage, cycles Difficulty, opens Ranks & Settings without errors', async () => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await ctx.newPage();
       const errs = [];
@@ -193,8 +193,10 @@ async function runPiet() {
 
       await page.click('[data-testid="btn-open-garage"]');
       const craftCount = await page.locator('.craft-card').count();
-      assert(craftCount === 5, `Expected 5 craft cards in Garage, got ${craftCount}`);
-      for (const id of ['hex-mk1f','phantom-x1','vortex-s2','feisar','halo-gt']) {
+      const roster=['hex-mk1f','phantom-x1','vortex-s2','feisar','halo-gt'];
+      if(existsSync('src/features/falcon-fleet/hulls.ts'))roster.push('talon','dart','ray');
+      assert(craftCount === roster.length, `Expected ${roster.length} craft cards in Garage, got ${craftCount}`);
+      for (const id of roster) {
         await page.getByTestId('craft-btn-' + id).click();
         await page.waitForSelector('#hud-root[data-garage-model="' + id + '"]');
         assert(await page.getByTestId('garage-action').isDisabled(), 'Unexpected free purchase of ' + id);

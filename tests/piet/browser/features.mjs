@@ -168,7 +168,7 @@ export async function featureChecks(browser, url, test) {
     await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
     await expect(byId('pickup-bar')).toBeHidden();
     await expect(byId('dodge-bar')).toBeVisible();
-    if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','4');
+    if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','2');
     await expect(byId('dodged-count')).toHaveText(/^[1-9]\d*$/,{timeout:30000});
     await click('btn-pause');
     const score = Number(await byId('dodged-count').textContent());
@@ -231,10 +231,12 @@ export async function featureChecks(browser, url, test) {
     let speed = Number(await byId('speed-count').textContent());
     let health = Number(await byId('health-count').textContent());
     const firstPath = await byId('race-minimap-path').getAttribute('d');
-    for (const name of ['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE','CITYSCAPE REBORN']) {
+    const tour=['FRACTAL WARP CANYON','ORBITAL RING','EDGE OVERDRIVE',
+      ...(available('frontier-circuits')?['TIDEWAY','ION GLACIER','SOLAR FORGE','ZENITH SPIRE']:[]),'CITYSCAPE REBORN'];
+    for (const name of tour) {
       await expect(byId('hud-pos')).toHaveText(name,{timeout:60000});
       await expect(root).toHaveAttribute('data-phase','RACING');
-      if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','4');
+      if (available('smooth-transitions')) await expect(root).toHaveAttribute('data-scene-cache','2');
       expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(55);
       const nextSpeed = Number(await byId('speed-count').textContent());
       const nextHealth = Number(await byId('health-count').textContent());
@@ -253,7 +255,7 @@ export async function featureChecks(browser, url, test) {
     await click('rank-endless');
     await expect(page.locator('.endless-entry')).toHaveCount(1);
     await expect(page.locator('.endless-entry .lb-time')).toHaveText(total+' SPEED');
-    await expect(page.locator('.endless-entry .lb-meta')).toContainText('4 laps');
+    await expect(page.locator('.endless-entry .lb-meta')).toContainText(tour.length+' laps');
     expect(errors).toEqual([]);
   });
 }
