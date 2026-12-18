@@ -1,0 +1,8 @@
+{
+  "id": "time-trial",
+  "owner": "time-trial",
+  "label": "Time trial",
+  "hint": "Race one lap against a replay of your best run on this track and difficulty.",
+  "group": "Race",
+  "defaultOn": true
+}

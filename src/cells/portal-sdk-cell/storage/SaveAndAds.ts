@@ -59,6 +59,12 @@ export class SaveRepository {
           typeof parsed.callsign === 'string' && parsed.callsign.trim().length > 0
             ? parsed.callsign.trim().slice(0, 10).toUpperCase()
             : 'ACE-01',
+        ghosts:Object.fromEntries(Object.entries(parsed.ghosts??{}).filter(([k,v])=>{
+          const [track,diff]=k.split('/');
+          return VALID_TRACKS.has(track as TrackId)&&VALID_DIFFS.has(diff as DifficultyTier)&&k===track+'/'+diff&&
+            Array.isArray(v)&&v.length===130&&v.every((x,i)=>Number.isSafeInteger(x)&&
+              (i%2?Math.abs(x)<=2000:x>=0&&x<=3600000&&(i===0||x>v[i-2]!)));
+        })),
         stars:Array.isArray(parsed.stars)?parsed.stars.slice(0,40).map(n=>Number.isInteger(n)&&n>=0&&n<=3?n:0):[],
         leaderboard,
         dodgeRanks: Array.isArray(parsed.dodgeRanks) ? parsed.dodgeRanks

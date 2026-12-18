@@ -477,7 +477,7 @@ export class HudFlowCell implements Cell {
       }),
       this.ctx.events.on('race.finished', ({ elapsedTimeSec, bestLapSec, creditsEarned }) => {
         const snap = this.ctx.snapshots.current;
-        if(snap.career===undefined) this.leaderboardChild.recordFinish(elapsedTimeSec, bestLapSec);
+        if(!snap.solo&&snap.career===undefined) this.leaderboardChild.recordFinish(elapsedTimeSec, bestLapSec);
         this.minimapChild.syncFinishSubtitle();
         this.root.querySelector('[data-testid="res-time"]')!.textContent = formatRaceTime(elapsedTimeSec);
         this.root.querySelector('[data-testid="res-best-lap"]')!.textContent = bestLapSec ? formatRaceTime(bestLapSec) : '—';
@@ -631,7 +631,7 @@ export class HudFlowCell implements Cell {
       this.lapPillEl.textContent = lapStr;
     }
 
-    const posStr = snap.endless ? getTrackConfig(snap.trackId).name.toUpperCase() : `POS ${snap.position}/${snap.rivals.length + 1}`;
+    const posStr = snap.solo?'TIME TRIAL':snap.endless ? getTrackConfig(snap.trackId).name.toUpperCase() : `POS ${snap.position}/${snap.rivals.length + 1}`;
     if (posStr !== this.lastRenderedPos) {
       this.lastRenderedPos = posStr;
       this.posPillEl.textContent = posStr;

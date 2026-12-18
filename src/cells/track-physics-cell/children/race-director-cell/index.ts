@@ -16,14 +16,16 @@ export class RaceDirectorCell implements SubCell {
     const { commands, events, snapshots } = ctx;
     const snap = snapshots.current;
     this.cleanup.push(
-      commands.handle('app.startRace', ({ endless = false,career }) => {
+      commands.handle('app.startRace', ({ endless = false,career,solo=false }) => {
         if (snap.phase !== 'MENU') return;
         if (endless && !sliceEnabled(ctx.session.getSaveData().slices, 'endless')) return;
+        if(solo && (endless||career!==undefined||!snap.rules.solo)) return;
+        snap.solo=solo;
         const event=career===undefined?undefined:snap.rules.event?.(career,ctx.session.getSaveData(),snap.rules);
         if(career!==undefined && (!event||endless))return;
         if(event) commands.dispatch('app.selectTrack',{trackId:event.trackId});
         snap.career=career;
-        snap.totalLaps=event?.laps??GAMEPLAY_CONFIG.totalLaps;
+        snap.totalLaps=solo?1:event?.laps??GAMEPLAY_CONFIG.totalLaps;
         snap.endless = endless;
         this.begin('menu');
       }),
@@ -31,6 +33,7 @@ export class RaceDirectorCell implements SubCell {
         if (snap.phase !== 'MENU') this.begin('restart');
       }),
       commands.handle('app.returnToMenu', () => {
+        snap.solo=false;
         snap.career=undefined;
         snap.totalLaps=GAMEPLAY_CONFIG.totalLaps;
         snap.endless = false;
@@ -75,8 +78,8 @@ export class RaceDirectorCell implements SubCell {
     this.ctx.resources.clearRaceScope();
     this.ctx.snapshots.resetRaceState();
     const s=this.ctx.snapshots.current,d=this.ctx.session.getSaveData();
-    s.bestLapSec=s.career!==undefined?null:d.bestLapSec;
-    s.bestRaceSec=s.career!==undefined?null:d.bestRaceSec;
+    s.bestLapSec=s.solo||s.career!==undefined?null:d.bestLapSec;
+    s.bestRaceSec=s.solo||s.career!==undefined?null:d.bestRaceSec;
     this.ctx.events.emit('race.reset', { reason });
   }
 

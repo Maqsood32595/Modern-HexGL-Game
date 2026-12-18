@@ -169,6 +169,7 @@ export interface DodgeEntry {
 }
 
 export interface SaveData {
+  ghosts?:Record<string,number[]>;
   stars?: number[];
   dodgeRanks?: DodgeEntry[];
   setup?: import('../kernel/SliceSwitches').Setup;
@@ -208,6 +209,7 @@ export interface RaceSnapshot {
   /** Clean passes in the current run, independent of collision penalties. */
   dodges: number;
   dodgeScore: number;
+  solo?:boolean;
   career?:number;
   endless: boolean;
   tierBonuses: boolean;
