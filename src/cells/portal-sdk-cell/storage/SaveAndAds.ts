@@ -65,6 +65,10 @@ export class SaveRepository {
             Array.isArray(v)&&v.length===130&&v.every((x,i)=>Number.isSafeInteger(x)&&
               (i%2?Math.abs(x)<=2000:x>=0&&x<=3600000&&(i===0||x>v[i-2]!)));
         })),
+        parts:Object.fromEntries([...VALID_CRAFTS].flatMap(id=>{
+          const parts=parsed.parts?.[id];
+          return Array.isArray(parts)?[[id,parts.slice(0,8).map(n=>Number.isInteger(n)&&n>=0&&n<=3?n:0)]]:[];
+        })),
         stars:Array.isArray(parsed.stars)?parsed.stars.slice(0,40).map(n=>Number.isInteger(n)&&n>=0&&n<=3?n:0):[],
         leaderboard,
         dodgeRanks: Array.isArray(parsed.dodgeRanks) ? parsed.dodgeRanks

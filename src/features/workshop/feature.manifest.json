@@ -1,0 +1,8 @@
+{
+  "id": "workshop",
+  "owner": "workshop",
+  "label": "Ship upgrades",
+  "hint": "Spend coins on improvements for the equipped ship. Disable to race with stock parts.",
+  "group": "Garage",
+  "defaultOn": true
+}

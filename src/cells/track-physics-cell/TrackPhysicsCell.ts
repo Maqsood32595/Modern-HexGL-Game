@@ -324,7 +324,7 @@ export class TrackPhysicsCell implements Cell {
         (snap.rules.wallDamage && res.shieldDrain > 0))) this.progression.markDamageTaken();
     if (snap.rules.wallDamage && res.shieldDrain > 0 && snap.phase === 'RACING') {
       const prevShield = snap.ship.shield;
-      snap.ship.shield = Math.max(0, prevShield - res.shieldDrain);
+      snap.ship.shield = Math.max(0, prevShield - res.shieldDrain*(1-(snap.rules.parts[6]??0)*.06));
       const delta = snap.ship.shield - prevShield;
       if (delta !== 0) {
         this.ctx.events.emit('shield.changed', { shield: snap.ship.shield, delta });
