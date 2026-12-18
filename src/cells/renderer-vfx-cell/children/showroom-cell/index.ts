@@ -1,7 +1,7 @@
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
 import * as T from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
-import { CRAFT_CATALOG, getCraftSpec } from '../../../../config/gameConfig';
+import { fleet, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import { engineLayout } from '../../resources/engineLayout';
@@ -98,6 +98,7 @@ export class ShowroomCell implements SubCell {
     }
     if (sliceEnabled(prefs, 'webgpu') && !this.gpu && !this.gpuPending) void this.tryWebGpu();
     this.resetView();
+    const CRAFT_CATALOG=fleet(this.ctx.snapshots.current.rules);
     const index = CRAFT_CATALOG.findIndex(c => c.id === id);
     const ds = this.ctx.rootElement.dataset;
     ds.garageModel = 'loading';

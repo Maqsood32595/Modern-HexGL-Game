@@ -1,5 +1,5 @@
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
-import { DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
+import { fleet, DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import manifest from './cell.manifest.json';
@@ -31,7 +31,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
 
     this.unsubs.push(
       context.commands.handle('app.selectCraft', ({ craftId }) => {
-        if (context.snapshots.current.phase !== 'MENU') return;
+        if (context.snapshots.current.phase !== 'MENU'||!fleet(context.snapshots.current.rules).some(c=>c.id===craftId)) return;
         const save = context.session.getSaveData();
         const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
         const isUnlocked = unlockedList.includes(craftId);
@@ -47,7 +47,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         context.events.emit('craft.selected', { craftId, unlocked: true });
       }),
       context.commands.handle('app.unlockCraft', ({ craftId }) => {
-        if (context.snapshots.current.phase !== 'MENU') return;
+        if (context.snapshots.current.phase !== 'MENU'||!fleet(context.snapshots.current.rules).some(c=>c.id===craftId)) return;
         const spec = getCraftSpec(craftId);
         const save = context.session.getSaveData();
         const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];

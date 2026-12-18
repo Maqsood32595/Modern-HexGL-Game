@@ -3,7 +3,7 @@ import { EndlessRankingsCell } from './children/endless-rankings-cell';
 import { EndlessLoopCell } from './children/endless-loop-cell';
 import { PickupCounterCell } from './children/pickup-counter-cell';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
-import { CRAFT_CATALOG, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, raceSpec } from '../../config/gameConfig';
+import { fleet, DIFFICULTY_PROFILES, GAMEPLAY_CONFIG, raceSpec } from '../../config/gameConfig';
 import type { Cell, CellContext, CellHierarchyNode } from '../../contracts/kernel';
 import type { CollisionResult, DifficultyTier, MotionProposal, TrackId } from '../../contracts/simulation';
 import { ChildKernel } from '../../kernel/ChildKernel';
@@ -166,7 +166,7 @@ export class TrackPhysicsCell implements Cell {
           return;
         }
         const rookie = save.bestRaceSec === null || !sliceEnabled(save.slices, 'mixedGrid');
-        const opponents = CRAFT_CATALOG.filter(spec => spec.id !== snap.craftId);
+        const opponents = fleet(snap.rules).filter(spec => spec.id !== snap.craftId);
         snap.rivals.forEach((rival, i) => {
           rival.craftId = rookie ? 'hex-mk1f' : opponents[i % opponents.length]!.id;
         });
