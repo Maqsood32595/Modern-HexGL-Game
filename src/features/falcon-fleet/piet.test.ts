@@ -14,8 +14,18 @@ it.each([true,false])('offers the right number of distinct hulls (%s)',async ena
 });
 
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+it('keeps the supplied WebGL racer and both of its original texture maps in slot four',()=>{
+  const id=fleet({expandedFleet:true})[3]!;
+  expect(id.name).toBe('FEISAR');
+  const b=readFileSync('public/'+id.glbUrl);
+  expect(createHash('sha256').update(b).digest('hex')).toBe('04d269eab378110eb3888adcd7be5c6c705572903ac7238e5d13fd4ffc0205e4');
+  const json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());
+  expect(json.images.length).toBe(2);
+  expect(json.materials[0].normalTexture.index).toBe(1);
+});
 it('ships indexed GLBs below 140 kB per new hull',()=>{
-  for(const id of ['feisar','talon','dart','ray','halo_gt']){
+  for(const id of ['talon','dart','ray','halo_gt']){
     const b=readFileSync('public/assets/ships/'+id+'.glb');
     expect(b.length).toBeLessThan(140000);
     expect(b.readUInt32LE(8)).toBe(b.length);

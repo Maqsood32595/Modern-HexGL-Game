@@ -41,13 +41,13 @@ Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in
 | HEX MKI-F | Free | 360 km/h | 100 |
 | Phantom X1 | 250 | 378 km/h | 110 |
 | Vortex S2 | 500 | 400 km/h | 122 |
-| Falcon | 850 | 421 km/h | 140 |
+| Feisar | 850 | 421 km/h | 140 |
 | Halo GT | 1,800 | 450 km/h | 160 |
 | Talon | 2,300 | 461 km/h | 166 |
 | Dart | 2,950 | 475 km/h | 174 |
 | Ray | 3,750 | 490 km/h | 185 |
 
-The speeds above use factory settings. Falcon uses the old fourth slot, so earlier purchases still work. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
+The speeds above use factory settings. The blue WebGL racer, Feisar, retains its original save slot and purchases. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
 
 **Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 
