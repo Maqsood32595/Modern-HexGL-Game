@@ -1,0 +1,8 @@
+{
+  "id": "passing-lanes",
+  "owner": "passing-lanes",
+  "label": "Passing lanes",
+  "hint": "Wider straights, a higher chase view and precise steering on release.",
+  "group": "Race",
+  "defaultOn": true
+}

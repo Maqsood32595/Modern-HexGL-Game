@@ -116,7 +116,8 @@ export class ShipPhysicsModel {
     const slip = clamp(snap.track.curvature * ship.speed ** 2 * 0.043, -9, 9);
     const center = assist * ship.lateralOffset * (1 - Math.abs(steering));
     const targetLatVel = steering * tuned.maxLateralSpeed * (ship.drifting ? 1.35 : 1) - slip - center;
-    const response = tuned.steeringResponse * (ship.drifting ? 0.58 : 1);
+    const returning = snap.rules.widen && Math.abs(steering) < .1;
+    const response = tuned.steeringResponse * (ship.drifting ? 0.58 : returning ? 1.45 : 1);
     ship.lateralVelocity = damp(ship.lateralVelocity, targetLatVel, response, dt);
 
     const targetBank = clamp(ship.lateralVelocity / tuned.maxLateralSpeed, -1, 1) * PHYSICS_CONFIG.maxBankRad;

@@ -14,6 +14,7 @@ export interface CoinRates {
 
 // Removing a switch restores the stock rule.
 export const baseRules = () => ({
+  widen: undefined as undefined | ((cfg: import('../config/trackLayoutConfig').TrackConfigEntry) => import('../config/trackLayoutConfig').TrackConfigEntry['controlPoints']),
   coinRates: undefined as Readonly<Record<DifficultyTier,CoinRates>> | undefined,
   drift: true, drafting: true, steeringAssist: true, boostRegen: true,
   wallDamage: true, nearMiss: true, padBoost: true, padRepair: true, pace: 1,

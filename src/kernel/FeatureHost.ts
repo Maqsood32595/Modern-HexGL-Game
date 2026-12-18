@@ -25,6 +25,7 @@ export class FeatureHost {
     this.unmount();
     const prefs = ctx.session.getSaveData().slices;
     const snap = ctx.snapshots.current;
+    const previous=snap.rules;
     snap.rules = baseRules();
     for (const [file, spec] of Object.entries(features)) {
       const implementation = modules[file.replace('feature.manifest.json','index.ts')];
@@ -53,6 +54,7 @@ export class FeatureHost {
       });
       if (instance) this.active.push(instance);
     }
+    if(previous.widen!==snap.rules.widen) ctx.events.emit('course.changed',{});
   }
 
   step(dt: number): void { for (const f of this.active) f.step?.(dt); }

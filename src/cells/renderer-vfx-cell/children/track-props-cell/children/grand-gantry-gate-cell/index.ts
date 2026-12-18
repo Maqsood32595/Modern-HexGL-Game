@@ -33,6 +33,7 @@ export class GrandGantryGateCell implements SubCell {
     const startSample = sampler(0);
     const archGroup = new THREE.Group();
     applySampleBasis(startSample);
+    archGroup.scale.x = Math.max(1,startSample.halfWidth / 13.5);
     archGroup.quaternion.copy(dummy.quaternion);
     archGroup.position.set(startSample.position.x, startSample.position.y, startSample.position.z);
 

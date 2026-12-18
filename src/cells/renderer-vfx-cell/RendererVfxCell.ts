@@ -187,6 +187,10 @@ export class RendererVfxCell implements Cell {
         if (!context.snapshots.current.rules.smoothTransitions) this.chaseCam.reset();
         this.craftFleetChild.thrusterVfx.resetRun();
       }),
+      context.events.on('course.changed',()=>{
+        this.disposeWorlds();
+        this.rebuildWorldForTrack(context.snapshots.current.trackId);
+      }),
       context.events.on('track.ready', ({ trackId }) => {
         if (this.builtTrackId !== trackId) {
           this.rebuildWorldForTrack(trackId);
