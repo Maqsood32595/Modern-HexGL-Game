@@ -126,7 +126,7 @@ export class MinimapTelemetryChildCell implements SubCell<CellContext> {
     const cfg = getTrackConfig(snap.trackId);
     const subEl = this.ctx.rootElement.querySelector('[data-testid="res-subtitle"]');
     if (subEl) {
-      subEl.textContent = `${cfg.name.toUpperCase()} · ${snap.totalLaps} LAPS · POS ${snap.position}/${snap.rivals.length + 1}`;
+      subEl.textContent = `${cfg.name.toUpperCase()} · ${snap.totalLaps} ${snap.totalLaps===1?'LAP':'LAPS'} · POS ${snap.position}/${snap.rivals.length + 1}`;
     }
   }
 }

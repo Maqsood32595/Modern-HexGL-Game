@@ -70,6 +70,7 @@ export const launchGrid = `
       <button type="button" data-testid="btn-open-garage">${glyph('hangar')} GARAGE</button>
       <button type="button" data-testid="btn-open-leaderboard">${glyph('trophy')} RANKINGS</button>
     </div>
+    <div class="extras"></div>
   </div>
   <div class="craft-tag">${glyph('hangar')}<span data-testid="menu-craft-name"></span></div>
   <footer class="grid-footer">

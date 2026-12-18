@@ -27,7 +27,7 @@ export function overlay(kernel: ReturnType<typeof makeHeadlessKernel>['kernel'],
     append: (node:HTMLElement) => elements.add(node),
   } as unknown as HTMLElement;
   const context:FeatureContext = {
-    snap:kernel.snapshots.current, hud, reducedMotion:()=>false,
+    session:kernel.session,commands:kernel.commands,snap:kernel.snapshots.current, hud, reducedMotion:()=>false,
     on:(key,fn)=>kernel.events.on(key,fn), emit:(key,data)=>kernel.events.emit(key,data),
     sample:d=>kernel.snapshots.getTrackSampler()!(d),
     award:()=>{ throw Error('Overlay must not mint rewards'); },

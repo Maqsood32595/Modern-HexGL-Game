@@ -1,0 +1,8 @@
+{
+  "id": "championships",
+  "owner": "championships",
+  "label": "Career ladder",
+  "hint": "Race in four cups. Finish events, earn stars and unlock the next race.",
+  "group": "Race",
+  "defaultOn": true
+}

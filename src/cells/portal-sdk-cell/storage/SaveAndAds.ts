@@ -59,6 +59,7 @@ export class SaveRepository {
           typeof parsed.callsign === 'string' && parsed.callsign.trim().length > 0
             ? parsed.callsign.trim().slice(0, 10).toUpperCase()
             : 'ACE-01',
+        stars:Array.isArray(parsed.stars)?parsed.stars.slice(0,40).map(n=>Number.isInteger(n)&&n>=0&&n<=3?n:0):[],
         leaderboard,
         dodgeRanks: Array.isArray(parsed.dodgeRanks) ? parsed.dodgeRanks
           .filter(row => row && typeof row.callsign === 'string' && VALID_CRAFTS.has(row.craftId) &&

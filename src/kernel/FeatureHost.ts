@@ -35,7 +35,7 @@ export class FeatureHost {
       implementation.configure?.(snap.rules,enabled);
       if (!enabled || !implementation.mount) continue;
       const instance = implementation.mount({
-        snap, scene: this.scene, hud: typeof document !== 'undefined' ? ctx.rootElement : undefined,
+        snap, session:ctx.session, commands:ctx.commands, scene: this.scene, hud: typeof document !== 'undefined' ? ctx.rootElement : undefined,
         emit: (key, data) => ctx.events.emit(key, data),
         on: (key, handler) => {
           const off = ctx.events.on(key, handler);

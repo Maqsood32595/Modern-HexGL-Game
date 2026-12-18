@@ -21,6 +21,7 @@ export interface GameEvents {
   'garage.viewport': { left: number; top: number; width: number; height: number };
   'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
   'garage.model': { craftId: CraftId; ready: boolean };
+  'progress.saved': Record<string,never>;
   'application.ready': { timestamp: number };
   'ship.contact': { offset: number; distance: number; side: -1 | 1; impulse: number };
   'traffic.hit': { damage: number; lostPoints: number };
@@ -82,7 +83,7 @@ export interface GameCommands {
   'app.unlockCraft': { craftId: CraftId };
   'app.selectDifficulty': { difficulty: DifficultyTier };
   'app.setCallsign': { callsign: string };
-  'app.startRace': { endless?: boolean };
+  'app.startRace': { endless?: boolean; career?:number };
   'app.restartRace': Record<string, never>;
   'app.returnToMenu': Record<string, never>;
   'app.togglePause': { reason?: PauseReason };
