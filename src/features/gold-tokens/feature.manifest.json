@@ -1,8 +1,8 @@
 {
   "id": "gold-tokens",
   "owner": "gold-tokens",
-  "label": "Flying coins",
-  "hint": "Collect gold trails between pads. Each coin goes straight to your garage.",
+  "label": "Show flying coins",
+  "hint": "Show 3D coins at rewards. Hiding them keeps your earnings the same.",
   "group": "Rewards",
   "defaultOn": false,
   "setupB": true,

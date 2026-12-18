@@ -2,7 +2,7 @@
   "id": "coin-detail",
   "owner": "coin-detail",
   "label": "Minted coins",
-  "hint": "Use metallic rims and raised chevrons when Flying coins is on.",
+  "hint": "Give visible coins a metallic rim and a raised emblem.",
   "group": "Rewards",
   "defaultOn": true,
   "requires": "coinProgression"

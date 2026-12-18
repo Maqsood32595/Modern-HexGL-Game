@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceIds } from '../../src/kernel/SliceSwitches';
 import { TRACK_CATALOG } from '../../src/config/trackLayoutConfig';
 import { makeHeadlessKernel } from '../integration/memoryTwin';
 
@@ -48,11 +49,15 @@ describe('PIET | continuous collection', () => {
           expect(speed-startSpeed).toBeLessThanOrEqual(expected.boostPadFractions.length);
           expect(health-startHealth).toBeLessThanOrEqual(expected.repairPadFractions.length);
           expect(counts).toMatchObject({totalSpeed:speed,totalHealth:health});
+          const expectedCoins=!sliceIds.includes('endless-payouts') ? 0
+            : snap.rules.coinRates ? Math.floor((speed+health)*23/20) : speed*5+health*3;
+          expect(snap.pickupCoins).toBe(expectedCoins);
+          expect(session.getSaveData().credits).toBe(expectedCoins);
           expect(session.getSaveData().endlessRanks).toEqual([expect.objectContaining({speed,health,circuits:lap+1})]);
         }
         expect(order).toHaveLength(2*TRACK_CATALOG.length);
         expect([started,finished,eliminated]).toEqual([1,0,0]);
-        expect(session.getSaveData()).toMatchObject({credits:0, bestRaceSec:null,bestLapSec:null,leaderboard:[]});
+        expect(session.getSaveData()).toMatchObject({credits:snap.pickupCoins, bestRaceSec:null,bestLapSec:null,leaderboard:[]});
         commands.dispatch('app.returnToMenu',{});
         expect(snap.trackId).toBe(start.id);
         expect(snap.endless).toBe(false);

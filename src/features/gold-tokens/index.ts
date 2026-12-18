@@ -1,60 +1,62 @@
 import type { GameFeature } from '../../contracts/feature';
 import * as T from 'three';
 import { colored, markerBatch } from '../../shared/markerGeometry';
-import { circuitPads } from '../../shared/pickups';
-import { TRACK_CATALOG } from '../../config/trackLayoutConfig';
+import { circuitPads, upcoming } from '../../shared/pickups';
+import { sliceEnabled } from '../../kernel/SliceSwitches';
 
-// Pick gaps in three sections of each layout, far enough from pad triggers.
-const routes = new Map(TRACK_CATALOG.map(track => {
-  const pads = circuitPads(track.id);
-  const route = [0, .34, .68].flatMap((fraction, group) => {
-    const i = pads.findIndex(p => p.fraction >= fraction);
-    const a = pads[i]!, b = pads[i+1]!;
-    return [-16,0,16].map(delta => ({
-      fraction:(a.fraction+b.fraction)/2, offset:group===0 ? 0 : group===1 ? -5 : 5, delta,
-    }));
-  });
-  return [track.id, route];
-}));
-
+// Presentation only. The race, pad and traffic handlers own all payouts.
 export default {
-  mount({snap,scene,sample,award,reducedMotion}) {
-    const coins = scene && markerBatch([
+  mount({snap,scene,sample,on,session,reducedMotion}) {
+    if (!scene) return;
+    const prefs=session.getSaveData().slices;
+    const showRacePads=sliceEnabled(prefs,'race-payouts');
+    const showEndlessPads=sliceEnabled(prefs,'endless-payouts');
+    let lastPass=-1;
+    on('pickup.paid',({source})=>{
+      if(source==='dodge-payouts') lastPass=snap.elapsedTimeSec;
+    });
+    const coins = markerBatch([
       colored(new T.CylinderGeometry(.91,.91,.24,20).rotateX(Math.PI/2),0xf5a410),
       colored(new T.TorusGeometry(.84,.115,6,24),0xffeb76),
       colored(new T.BoxGeometry(.46,1,.31).rotateZ(-.35),0xfff9ad),
     ],9);
-    if (coins) {
-      coins.mesh.name = 'Flying coins';
-      scene!.add(coins.mesh);
-    }
-
+    coins.mesh.name = 'Flying coins';
+    scene.add(coins.mesh);
     return {
-      step() {
-        const reach = snap.rules.coinRates?.[snap.difficulty].reach ?? 2.6;
-        const start = (snap.endless ? 0 : snap.lap-1) * snap.trackLength;
-        for (const token of routes.get(snap.trackId)!) {
-          const d = start + token.fraction*snap.trackLength + token.delta;
-          if (snap.previousShip.distance < d && d <= snap.ship.distance &&
-              Math.abs(snap.ship.lateralOffset - token.offset) <= reach) award(1);
-        }
-      },
+      reset(){lastPass=-1; coins.show(0);},
       frame() {
-        if (!coins) return;
-        let n = 0;
-        if (snap.phase === 'RACING' || snap.phase === 'PAUSED') {
-          for (const token of routes.get(snap.trackId)!) {
-            const d = token.fraction*snap.trackLength + token.delta;
-            const ahead = d - snap.ship.distance%snap.trackLength;
-            if (ahead > 0 && ahead < 165) {
-              const yaw = reducedMotion() ? 0 : snap.elapsedTimeSec*2.4 + token.delta*.04;
-              coins.place(n++,sample(d),token.offset,1.8,1.18,yaw);
+        if (snap.phase !== 'RACING' && snap.phase !== 'PAUSED') {
+          coins.show(0);
+          return;
+        }
+        const yaw=reducedMotion()?0:snap.elapsedTimeSec*2.4;
+        let n=0;
+        if(snap.endless && snap.rules.dodgeMode){
+          // Show the coin after the pass so it never points at oncoming ships.
+          const age=snap.elapsedTimeSec-lastPass;
+          if(age>=0 && age<.6){
+            const height=3.4+(reducedMotion()?0:age*3);
+            const d=(snap.ship.distance+6)%snap.trackLength;
+            coins.place(n++,sample(d),snap.ship.lateralOffset,height,.8,yaw);
+          }
+        }else{
+          if(snap.endless?showEndlessPads:showRacePads){
+            for(const pad of circuitPads(snap.trackId)){
+              const distance=upcoming(snap,pad);
+              if(distance<=3 || distance>165 || n===6)continue;
+              coins.place(n++,sample(pad.fraction*snap.trackLength),pad.offset,1.32,.85,yaw);
             }
+          }
+          if(!snap.endless && !snap.solo && snap.lap===snap.totalLaps &&
+             snap.totalLaps*snap.trackLength-snap.ship.distance<165){
+            // The finish pays in every lane.
+            const finish=sample(snap.trackLength-1);
+            for(const lane of [-6,0,6])coins.place(n++,finish,lane,2,1.1,yaw);
           }
         }
         coins.show(n);
       },
-      dispose() { coins?.dispose(); },
+      dispose(){coins.dispose();},
     };
   },
 } satisfies GameFeature;
