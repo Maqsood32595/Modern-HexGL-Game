@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 
+import { CRAFT_CATALOG } from '../../config/gameConfig';
+import { upgradePercent, upgradeValue } from '../../shared/upgradeStats';
 import { install } from './index';
 import { createDefaultSaveData } from '../../kernel/SessionStore';
 import { makeHeadlessKernel } from '../../../tests/integration/memoryTwin';
@@ -32,4 +34,14 @@ it('switching off the workshop restores factory tuning without losing purchases'
     expect(speeds[0]).toBeCloseTo(speeds[1]!*1.04);
     expect(k.session.getSaveData().parts?.['hex-mk1f']?.[0]).toBe(1);
   }finally{k.dispose();}
+});
+
+it('starts every hull at 30% and reaches full power at level three',()=>{
+  expect([0,1,2,3].map(upgradePercent)).toEqual([30,53,77,100]);
+  for(const hull of CRAFT_CATALOG)for(let slot=0;slot<8;slot++){
+    const stats=[0,1,2,3].map(level=>upgradeValue(hull,slot,level));
+    if(slot===4)stats.reverse();
+    expect(new Set(stats).size).toBe(4);
+    expect(stats).toEqual([...stats].sort((a,b)=>a-b));
+  }
 });

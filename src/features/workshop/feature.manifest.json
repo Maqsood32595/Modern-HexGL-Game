@@ -2,7 +2,7 @@
   "id": "workshop",
   "owner": "workshop",
   "label": "Ship upgrades",
-  "hint": "Spend coins on improvements for the equipped ship. Disable to race with stock parts.",
+  "hint": "Open Workshop inside the Garage to upgrade your equipped ship. Turn off to use stock parts.",
   "group": "Garage",
   "defaultOn": true
 }

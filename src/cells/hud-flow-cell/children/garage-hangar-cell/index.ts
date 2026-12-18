@@ -1,7 +1,8 @@
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
-import { fleet as available, DIFFICULTY_PROFILES, getCraftSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
+import { fleet as available, DIFFICULTY_PROFILES, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId, CraftSpec, DifficultyTier } from '../../../../contracts/simulation';
+import { upgradePercent, upgradeValue } from '../../../../shared/upgradeStats';
 import manifest from './cell.manifest.json';
 import './garage.css';
 
@@ -39,13 +40,9 @@ export const garageMarkup = `
     <nav aria-label="Choose a ship to inspect" class="fleet" data-testid="garage-grid"></nav>
   </section>`;
 
-function specs(c: CraftSpec) {
-  return [
-    Math.round(c.speedMult * PHYSICS_CONFIG.normalMaxSpeed * 3.6),
-    Math.round(c.accelMult * PHYSICS_CONFIG.normalAcceleration * 10)/10,
-    Math.round(c.steerMult * PHYSICS_CONFIG.maxLateralSpeed * 10)/10,
-    c.shieldCapacity,
-  ];
+const slots = [1,0,2,6] as const;
+function specs(c:CraftSpec,parts:readonly number[]) {
+  return slots.map(slot=>slot===6 ? c.shieldCapacity : upgradeValue(c,slot,parts[slot]??0));
 }
 
 export class GarageHangarChildCell implements SubCell<CellContext> {
@@ -134,6 +131,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       () => this.viewport.removeEventListener('pointermove',move),
       () => this.viewport.removeEventListener('lostpointercapture',up),
       () => this.viewport.removeEventListener('wheel',wheel),
+      this.ctx.events.on('progress.saved',()=>{if(this.isOpen)this.refresh();}),
       this.ctx.events.on('garage.model',({craftId,ready}) => {
         if (!this.isOpen || this.catalog[this.current]!.id !== craftId) return;
         this.ready = ready;
@@ -172,10 +170,12 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     if (direction) {
       event.preventDefault();
       this.inspect(this.current + direction);
-      this.el('[aria-pressed="true"]').focus();
+      this.el('.fleet [aria-pressed="true"]').focus();
     } else if (event.code === 'Escape') {
       event.preventDefault();
-      this.close();
+      const workshop=this.root.querySelector<HTMLButtonElement>('[data-testid="btn-workshop"][aria-expanded="true"]');
+      if(workshop)workshop.click();
+      else this.close();
     }
   }
 
@@ -227,28 +227,37 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     });
     const shop = sliceEnabled(save.slices, 'coinProgression');
     const upgrades = sliceEnabled(save.slices, 'tierBonuses');
-    const baseline = specs(upgrades ? equipped : this.catalog[0]!);
-    const caps = specs(this.catalog[this.catalog.length-1]!);
+    const enabled=sliceEnabled(save.slices,'workshop');
+    const parts=enabled ? save.parts?.[selected.id]??[] : [];
+    const baseline = specs(upgrades ? equipped : this.catalog[0]!,enabled?save.parts?.[equipped.id]??[]:[]);
+    const toggle=this.root.querySelector<HTMLButtonElement>('[data-testid="btn-workshop"]');
+    if(toggle){
+      toggle.disabled=!active||!this.ready;
+      toggle.title=active?'Upgrade this ship':'Equip this ship to upgrade it';
+    }
     const labels = ['Top speed','Acceleration','Steering','Shield'];
     const units = ['km/h','m/s²','m/s','HP'];
     this.el('.bay-sheet').innerHTML = `
       <div class="bay-tier">TIER ${number(this.current+1)} <i></i> ${upgrades ? selected.className : 'STARTER STATS'}</div>
       <h3 data-testid="garage-name">${selected.name}</h3>
       <p>${selected.description}</p>
-      <div class="stats">${specs(upgrades ? selected : this.catalog[0]!).map((value,i)=>{
+      <div class="stats">${specs(upgrades ? selected : this.catalog[0]!,parts).map((value,i)=>{
+        const level=parts[slots[i]!]??0;
+        const pct=upgradePercent(level);
+        const protection=slots[i]===6 && level ? ' · −'+upgradeValue(selected,6,level)+'% damage' : '';
         const delta = Math.round((value-baseline[i]!)*10)/10;
         return `<div class="spec">
-          <div>${labels[i]} <strong>${value} <small>${units[i]}</small></strong>
+          <div>${labels[i]} <b class="tune-pct">${pct}%</b> <strong>${value} <small>${units[i]}${protection}</small></strong>
           ${delta ? `<span class="${delta > 0 ? 'gain' : 'loss'}">${delta > 0 ? '+' : ''}${delta}</span>` : ''}</div>
-          <div class="rail"><i style="width:${100*value/caps[i]!}%"></i></div>
+          <div class="rail" role="meter" aria-label="${labels[i]} upgrade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" data-testid="tune-${slots[i]}"><i style="width:${pct}%"></i></div>
         </div>`;
       }).join('')}</div>`;
     const action = this.el<HTMLButtonElement>('.buy');
     action.disabled = !this.ready || active || (!owned && (!shop || missing > 0));
     action.innerHTML = active ? check + ' EQUIPPED' : owned ? 'EQUIP SHIP' :
       `${missing>0 ? locked : ''} UNLOCK ${coin} ${selected.unlockCost.toLocaleString('en-US')}`;
-    this.el('.bay-hint').textContent = !owned && !shop ? 'Turn on Race coins in Settings to unlock' : !owned && missing > 0 ? `Earn ${missing.toLocaleString('en-US')} more coins to unlock`
-      : active ? 'Ready for the next race' : owned ? 'Owned · Equip for the next race' : 'Unlock permanently with race coins';
+    this.el('.bay-hint').textContent = !owned && !shop ? 'Enable coin purchases in Settings' : !owned && missing > 0 ? `Earn ${missing.toLocaleString('en-US')} more coins to unlock`
+      : active ? 'Ready for the next race' : owned ? 'Equip to use the Workshop' : 'Unlock permanently with race coins';
   }
 
   dispose(): void {
