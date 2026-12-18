@@ -1,0 +1,8 @@
+{
+  "id": "course-landmarks",
+  "owner": "course-landmarks",
+  "label": "Track architecture",
+  "hint": "Add suspended bridges, ice spires, cooling fins and orbital arches.",
+  "group": "Race",
+  "defaultOn": true
+}

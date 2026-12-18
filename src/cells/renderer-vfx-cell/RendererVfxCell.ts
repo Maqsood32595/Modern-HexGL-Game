@@ -292,11 +292,18 @@ export class RendererVfxCell implements Cell {
 
     const root = new THREE.Group();
     root.add(horizonRes.group, propsRes.group);
+    const structures=this.ctx.snapshots.current.rules.landmarks?.(trackId,samples);
+    if(structures) root.add(structures);
     const haze = { dawn: 0xb89dbb, orbital: 0x9988de, edge: 0xeb686b, warp: 0x14567d };
     const world:CircuitWorld = {
       root, fog:new THREE.FogExp2(cfg.customHaze ? cfg.fogHex : haze[cfg.theme], cfg.theme === 'warp' ? 0.0034 : 0.00245),
       setTime(t) { horizonRes.setTime(t); propsRes.setTime(t); },
-      dispose() { horizonRes.dispose(); propsRes.dispose(); },
+      dispose() { horizonRes.dispose(); propsRes.dispose();
+        if(structures){
+          structures.geometry.dispose();
+          for(const m of [structures.material].flat()) m.dispose();
+          structures.dispose();
+        } },
     };
     this.worlds.set(trackId,world);
     return world;
