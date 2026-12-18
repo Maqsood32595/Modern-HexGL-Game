@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<base href="/">
+<title>Slipvolt model previews</title>
+<script type="module">
+import * as T from 'three';
+import {loadNormalizedGlbClone} from '/src/cells/renderer-vfx-cell/resources/GlbAssetCache.ts';
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setSize(460,230);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.88;
+const scene=new T.Scene();
+const tex=await new T.TextureLoader().loadAsync('/assets/textures/dawnclouds_equirect.jpg');
+tex.mapping=T.EquirectangularReflectionMapping;
+tex.colorSpace=T.SRGBColorSpace;
+scene.environment=tex;
+scene.environmentIntensity=.61;
+const cam=new T.OrthographicCamera(-4.2,4.2,2.1,-2.1,.1,100);
+cam.position.set(12,7,6);
+cam.lookAt(0,0,0);
+const key=new T.DirectionalLight(0xfff3df,2.6);
+key.position.set(1,6,8);
+const rim=new T.DirectionalLight(0x86baff,2.9);
+rim.position.set(-5,3,-6);
+scene.add(key,rim,new T.HemisphereLight(0xd7eaff,0x446cff,.72));
+const previews={};
+for(const id of ['halo-gt','talon','dart','ray']){
+  const model=await loadNormalizedGlbClone('./assets/ships/'+id.replace('-','_')+'.glb',6.4);
+  if(!model)throw new Error(id);
+  scene.add(model);
+  renderer.render(scene,cam);
+  previews[id]=renderer.domElement.toDataURL('image/webp',.92).split(',')[1];
+  scene.remove(model);
+}
+window.previews=previews;
+</script>

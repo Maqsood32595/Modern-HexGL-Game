@@ -69,7 +69,7 @@ const baseFleet: readonly CraftSpec[] = [
     id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',
     glbUrl: './assets/ships/halo_gt.glb', primaryHex: 0xffa82b, accentHex: 0x49ffff,
     unlockCost: 1800, speedMult: 1.25, accelMult: 1.35, steerMult: 1.35, shieldCapacity: 160,
-    description: 'A ring drive and swept gold wings deliver a quicker launch.',
+    description: 'A single ring drive and swept wings deliver a quicker launch.',
   },
 ] as const;
 
