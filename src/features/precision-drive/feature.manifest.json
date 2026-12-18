@@ -1,0 +1,8 @@
+{
+  "id": "precision-drive",
+  "owner": "precision-drive",
+  "label": "Overdrive",
+  "hint": "Draft, drift, pass cleanly or hit speed pads to charge a free burst. Contact breaks the charge.",
+  "group": "Race",
+  "defaultOn": true
+}
