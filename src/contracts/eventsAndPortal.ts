@@ -28,6 +28,7 @@ export interface GameEvents {
   'endless.advanced': { trackId: TrackId; completed: number };
   'pickup.paid': { amount: number; source: string };
   'pickups.changed': { kind: 'speed' | 'health'; padId: string };
+  'course.changed': Record<string, never>;
   'track.ready': { trackId: TrackId; length: number; checkpoints: number; boostPads: number; repairPads: number };
   'track.selected': { trackId: TrackId };
   'craft.selected': { craftId: CraftId; unlocked: boolean };

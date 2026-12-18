@@ -1,3 +1,4 @@
+import { getTrackConfig } from '../../config/trackLayoutConfig';
 import { EndlessRankingsCell } from './children/endless-rankings-cell';
 import { EndlessLoopCell } from './children/endless-loop-cell';
 import { PickupCounterCell } from './children/pickup-counter-cell';
@@ -25,7 +26,9 @@ export class TrackPhysicsCell implements Cell {
   private course(id:TrackId):TrackSpline {
     let spline = this.courses.get(id);
     if (!spline) {
-      spline = new TrackSpline(toTrackDefinition(id));
+      const def=toTrackDefinition(id);
+      const widen=this.ctx?.snapshots.current.rules.widen;
+      spline = new TrackSpline(widen ? {...def,controlPoints:widen(getTrackConfig(id))} : def);
       this.courses.set(id,spline);
     }
     return spline;
@@ -116,6 +119,10 @@ export class TrackPhysicsCell implements Cell {
     context.snapshots.setMotionResolver((proposal) => this.resolveMotion(proposal));
 
     this.unsubs.push(
+      context.events.on('course.changed',()=>{
+        this.courses.clear();
+        this.loadTrackGeometry(this.currentTrackId,false);
+      }),
       context.commands.handle('app.selectTrack', ({ trackId }) => {
         if (context.snapshots.current.phase !== 'MENU') return;
         this.loadTrackGeometry(trackId, true);

@@ -91,7 +91,7 @@ export class ChaseCamera {
     }
 
     const s = sampler(dist, this.sampleOut);
-    const lookSample = sampler(dist + CAMERA_CONFIG.lookAheadDistance);
+    const lookSample = sampler(dist + CAMERA_CONFIG.lookAheadDistance + (snap.rules.widen ? 4 : 0));
 
     // Dynamic FOV (smooth boost attack/decay + speed curve)
     const targetBoost = !reducedMotion && cur.boosting ? 1 : 0;
@@ -113,7 +113,7 @@ export class ChaseCamera {
     const followDist = CAMERA_CONFIG.followDistance + this.boostFactor * 0.65 + Math.max(0, 1 / this.camera.aspect - 1) * 3.5;
     const followLat = lat * (this.camera.aspect < 1 ? 1 : .86);
     const lookLat = lat * (this.camera.aspect < 1 ? .96 : .55);
-    const followHeight = CAMERA_CONFIG.followHeight - this.boostFactor * 0.25;
+    const followHeight = CAMERA_CONFIG.followHeight + (snap.rules.widen ? 1.05 + speedRatio*.45 : -this.boostFactor * 0.25);
 
     this.tmpPos.set(
       s.position.x + s.binormal.x * followLat - s.tangent.x * followDist + s.normal.x * followHeight,
