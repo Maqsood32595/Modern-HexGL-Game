@@ -47,7 +47,13 @@ Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in
 | Dart | 2,950 | 475 km/h | 174 |
 | Ray | 3,750 | 490 km/h | 185 |
 
-The speeds above use factory settings. Feisar retains its original save slot and purchases. Open **Workshop** to upgrade the equipped ship. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Switching off the Workshop restores factory tuning and preserves purchases.
+The speeds above use factory settings. Feisar retains its original save slot and purchases. Select the equipped ship and open **Workshop** at the top left of the Garage. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Select a part to preview it for free. **Show installed** returns to your current ship. Only **Upgrade** spends coins. Select **Workshop** again or press Escape to close the drawer. A second Escape returns to the menu.
+
+Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The percentage shows how far you have upgraded the part. Ships keep their own factory performance. Hull armour reduces incoming damage while shield capacity stays the same.
+
+**Visible upgrades** shows installed parts in the 3D Garage and during races. Turn it off to keep the performance benefits with the original appearance. Switching off **Ship upgrades** restores factory tuning and preserves purchases.
+
+![Thrusters installed in the Garage Workshop](docs/screens/workshop.jpg)
 
 **Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 
@@ -139,6 +145,8 @@ Circuit pays at the finish. A three-lap win with no contact pays 42, 45 or 48 co
 | `slice/coin-balance` | Difficulty rates and default Endless pickup rewards |
 | `slice/dodge-payouts` | One payment per clean pass |
 | `slice/coin-visibility` | Show or hide coins independently of payment |
+| `slice/garage-workshop` | Garage upgrade drawer and installed stat levels |
+| `slice/upgrade-visuals` | Three-dimensional part previews and installed equipment |
 | `slice/<feature-id>` | One branch for each folder under [src/features](src/features) |
 
 ### Remove one experiment

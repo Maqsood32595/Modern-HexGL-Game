@@ -50,6 +50,10 @@ export function workshopDrawer(ctx:FeatureContext,prices:readonly number[],insta
   detail.setAttribute('aria-live','polite');
   bay.querySelector('.bay-showcase')!.before(list);
   bay.querySelector('.bay-details')!.after(detail);
+  const badge=doc.createElement('span');
+  badge.className='part-badge';
+  badge.dataset.testid='part-badge';
+  bay.querySelector('.bay-showcase')!.append(badge);
   let slot=0,open=false,preview=false;
   let lookingAt:CraftId|null=null;
   const rows=Array.from(list.querySelectorAll<HTMLButtonElement>('.part-row'));
@@ -58,6 +62,7 @@ export function workshopDrawer(ctx:FeatureContext,prices:readonly number[],insta
     open=preview=false;
     bay!.classList.remove('shop-open');
     toggle.setAttribute('aria-expanded','false');
+    badge.textContent='';
     emit('garage.fitting',null);
     if(!bay!.classList.contains('hidden'))toggle.focus();
   }
@@ -110,6 +115,8 @@ export function workshopDrawer(ctx:FeatureContext,prices:readonly number[],insta
       draw();
       detail.querySelector<HTMLButtonElement>('.part-preview')?.focus({preventScroll:true});
     };
+    badge.textContent=preview?'PREVIEW · LEVEL '+next:installed?'INSTALLED · LEVEL '+level:'';
+    badge.classList.toggle('fitted',installed);
     emit('garage.fitting',{part:slot,preview,installed});
   }
   toggle.onclick=()=>{
@@ -125,5 +132,5 @@ export function workshopDrawer(ctx:FeatureContext,prices:readonly number[],insta
   rows.forEach((row,i)=>{row.onclick=()=>{slot=i;preview=true;draw();};});
   list.querySelector('button')!.onclick=close;
   on('garage.preview',({craftId})=>{close();lookingAt=craftId;});
-  return {dispose(){close();toggle.remove();list.remove();detail.remove();}};
+  return {dispose(){close();toggle.remove();list.remove();detail.remove();badge.remove();}};
 }

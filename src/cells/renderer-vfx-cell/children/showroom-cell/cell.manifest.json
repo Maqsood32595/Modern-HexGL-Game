@@ -23,6 +23,7 @@
   ],
   "subscribes": [
     "garage.preview",
+    "garage.fitting",
     "garage.viewport",
     "garage.orbit",
     "setup.changed",

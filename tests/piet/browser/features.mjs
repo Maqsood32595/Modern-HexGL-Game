@@ -62,6 +62,51 @@ export async function featureChecks(browser, url, test) {
     expect(errors).toEqual([]);
   });
 
+  if(available('workshop'))await test('Preview, install, switch ships and restore only purchased upgrades',async()=>{
+    const {page,byId,click,root,errors}=await open({viewport:{width:844,height:390}});
+    await page.addInitScript(()=>{
+      const key='hexgl_evolution_save_v1';
+      if(!globalThis.localStorage.getItem(key))globalThis.localStorage.setItem(key,JSON.stringify({
+        credits:505,unlockedCrafts:['hex-mk1f','phantom-x1'],
+      }));
+    });
+    await page.goto(url);
+    await click('btn-open-garage');
+    for(const slot of [0,1,2,6])await expect(byId('tune-'+slot)).toHaveAttribute('aria-valuenow','30');
+    await click('btn-workshop');
+    await click('part-1');
+    if(available('upgrade-visuals')){
+      await expect(byId('part-badge')).toContainText('PREVIEW');
+      await click('preview-part');
+      await expect(byId('part-badge')).toBeHidden();
+    }
+    await expect(byId('garage-credits')).toHaveText('505');
+    for(const [level,pct,coins] of [[1,53,450],[2,77,310],[3,100,0]]){
+      await click('install-part');
+      await expect(byId('garage-credits')).toHaveText(String(coins));
+      await expect(byId('part-1')).toContainText(level+'/3');
+      await expect(byId('tune-1')).toHaveAttribute('aria-valuenow',String(pct));
+    }
+    await expect(byId('install-part')).toBeDisabled();
+    await click('craft-btn-phantom-x1');
+    await expect(root).toHaveAttribute('data-garage-model','phantom-x1');
+    await expect(byId('workshop-panel')).toBeHidden();
+    await expect(byId('tune-1')).toHaveAttribute('aria-valuenow','30');
+    await expect(byId('btn-workshop')).toBeDisabled();
+    await click('garage-action');
+    await click('btn-workshop');
+    await expect(byId('part-1')).toContainText('0/3');
+    await expect(byId('install-part')).toBeDisabled();
+    await click('btn-workshop');
+    await page.reload();
+    await click('btn-open-garage');
+    await click('craft-btn-hex-mk1f');
+    await expect(byId('tune-1')).toHaveAttribute('aria-valuenow','100');
+    await expect(byId('garage-credits')).toHaveText('0');
+    await expect(byId('garage-sheet')).toContainText('379');
+    expect(errors).toEqual([]);
+  });
+
   if(available('pilot-name'))await test('Changing the ship name persists through reload and clears back to the team name',async()=>{
     const {page,byId,click,root,errors}=await open();
     await page.goto(url);

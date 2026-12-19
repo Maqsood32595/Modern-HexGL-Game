@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getCraftSpec } from '../../../../../../config/gameConfig';
 import type { SubCell } from '../../../../../../contracts/kernel';
 import type { CraftId } from '../../../../../../contracts/simulation';
+import { FittedParts } from '../../../../../../shared/FittedParts';
 import { HullLettering } from '../../../../resources/HullLettering';
 import { engineLayout } from '../../../../../../shared/engineLayout';
 import { loadNormalizedGlbClone } from '../../../../resources/GlbAssetCache';
@@ -12,6 +13,7 @@ export class GrandPlayerCraftCell implements SubCell {
   readonly manifest = manifest;
   readonly root = new THREE.Group();
 
+  readonly fittings=new FittedParts();
   readonly letters=new HullLettering();
   private readonly hullSlot = new THREE.Group();
   private readonly exhaust = new THREE.Group();
@@ -94,6 +96,7 @@ export class GrandPlayerCraftCell implements SubCell {
   }
 
   private clearCurrentHull(): void {
+    this.fittings.release();
     this.letters.release();
     this.hullSlot.clear();
     for (const fn of this.proceduralCleanup) fn();

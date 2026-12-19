@@ -1,0 +1,8 @@
+{
+  "id": "upgrade-visuals",
+  "owner": "upgrade-visuals",
+  "label": "Visible upgrades",
+  "hint": "Show fitted parts on your ship in the 3D Garage and on the track. Preview parts before buying.",
+  "group": "Garage",
+  "defaultOn": true
+}

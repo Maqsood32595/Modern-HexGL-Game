@@ -5,6 +5,7 @@ import { fleet, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import { engineLayout } from '../../../../shared/engineLayout';
+import { FittedParts } from '../../../../shared/FittedParts';
 import { HullLettering } from '../../resources/HullLettering';
 import { loadNormalizedGlbClone } from '../../resources/GlbAssetCache';
 import manifest from './cell.manifest.json';
@@ -21,6 +22,8 @@ export class ShowroomCell implements SubCell {
   private stage?: ReturnType<typeof buildStage>;
   private id: CraftId | null = null;
   private generation = 0;
+  private readonly fittings=new FittedParts();
+  private focus?:{yaw:number;pitch:number};
   private readonly letters=new HullLettering();
   private yaw = -1.04;
   private pitch = .305;
@@ -40,9 +43,26 @@ export class ShowroomCell implements SubCell {
     this.ctx = ctx;
     this.cleanup.push(
       ctx.events.on('garage.preview', ({craftId}) => this.select(craftId)),
+      ctx.events.on('garage.fitting', selection=>{
+        if(!this.id||this.still)return;
+        const {rules}=ctx.snapshots.current;
+        if(!rules.fittings)return;
+        const settings=ctx.session.getSaveData().settings;
+        this.fittings.sync(this.turntable,this.id,rules.fittings,rules.parts,selection?.preview?selection.part:-1);
+        if(!selection){this.focus=undefined;return;}
+        const part=selection.part;
+        this.idle=false;
+        const yaw=[-2.60,-2.3,-1.95,-.67,-2.13,-1.39,-.77,-1.82][part]!;
+        const pitch=[.28,.83,.39,.72,.58,.69,.52,.92][part]!;
+        const delta=yaw-this.yaw;
+        this.focus={yaw:this.yaw+Math.atan2(Math.sin(delta),Math.cos(delta)),pitch};
+        if(settings.reducedMotion){this.yaw=this.focus.yaw;this.pitch=pitch;this.focus=undefined;}
+        else if(selection.installed)this.fittings.highlight();
+      }),
       ctx.events.on('garage.viewport', rect => { this.viewport = rect; }),
       ctx.events.on('garage.orbit', input => {
         if (!this.active) return;
+        this.focus=undefined;
         if (input.reset) {
           this.resetView();
           return;
@@ -76,6 +96,8 @@ export class ShowroomCell implements SubCell {
   private select(id: CraftId | null): void {
     const token = ++this.generation;
     this.id = id;
+    this.focus=undefined;
+    this.fittings.release();
     this.letters.release();
     this.turntable.clear();
     if (this.gpu) this.gpu.domElement.hidden = !id;
@@ -111,6 +133,9 @@ export class ShowroomCell implements SubCell {
         this.letters.attach(model,id);
         this.letters.update(this.ctx.snapshots.current.rules.hullName);
         this.turntable.add(model);
+        const {rules}=this.ctx.snapshots.current;
+        const parts=sliceEnabled(prefs,'workshop')?this.ctx.session.getSaveData().parts?.[id]:undefined;
+        this.fittings.sync(this.turntable,id,rules.fittings,parts??[]);
         const { offsets, y, z } = engineLayout(id);
         for (const x of sliceEnabled(prefs, 'engineGlow') ? offsets : []) {
           const glow = new T.Sprite(this.stage.engineGlow);
@@ -187,6 +212,13 @@ export class ShowroomCell implements SubCell {
     camera.position.set(0,distance*Math.sin(this.pitch),distance*Math.cos(this.pitch));
     camera.lookAt(0,0,0);
     const reduced = !this.animate || this.ctx.session.getSaveData().settings.reducedMotion;
+    if(this.focus){
+      const t=1-Math.exp(-10*dt);
+      this.yaw+=(this.focus.yaw-this.yaw)*t;
+      this.pitch+=(this.focus.pitch-this.pitch)*t;
+      if(Math.abs(this.focus.yaw-this.yaw)+Math.abs(this.focus.pitch-this.pitch)<.001)this.focus=undefined;
+    }
+    this.fittings.frame(dt);
     if (!reduced) this.time += dt;
     if (!reduced && this.idle) this.yaw += dt*.115;
     this.stage.shadow.rotation.y = this.turntable.rotation.y = this.yaw;
@@ -218,6 +250,7 @@ export class ShowroomCell implements SubCell {
     this.generation++;
     for (const off of this.cleanup) off();
     this.releaseGpu();
+    this.fittings.release();
     this.stage?.dispose();
     this.letters.release();
     this.scene.clear();
