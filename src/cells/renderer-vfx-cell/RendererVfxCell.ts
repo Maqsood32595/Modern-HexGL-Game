@@ -405,6 +405,7 @@ export class RendererVfxCell implements Cell {
 
     this.craftFleetChild.playerCraft.letters.update(snap.rules.hullName);
     const playerRoot = this.craftFleetChild.playerCraft.root;
+    this.craftFleetChild.playerCraft.fittings.sync(playerRoot,snap.craftId,snap.rules.fittings,snap.rules.parts);
     const showcase=snap.phase==='MENU' && snap.rules.showcase;
     const motion=showcase && !this.ctx.session.getSaveData().settings.reducedMotion;
     playerRoot.quaternion.setFromRotationMatrix(this.tmpBasis);

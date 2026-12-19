@@ -56,7 +56,7 @@
 }
 @media(orientation:portrait){
  .hangar.shop-open{grid-template-areas:'head head' 'stage stage' 'parts info' 'fleet fleet';grid-template-rows:8dvh minmax(0,1fr) 44dvh 11dvh;grid-template-columns:47% minmax(0,1fr);column-gap:3vw;
- background:linear-gradient(180deg,#050d20,transparent 18%,#07122855 28%,#060e22f5 36%,#060d1f)}
+ background:linear-gradient(180deg,#050d20,transparent 18%,#07122818 31%,#060e22f5 40%,#060d1f)}
  .shop-open .part-list-head{display:none}
  .shop-open .part-row{flex-basis:clamp(38px,4.65dvh,55px);font-size:clamp(12px,2.85vw,16px);padding:0 6px;gap:6px}
  .shop-open .part-row svg{width:16px}
@@ -85,3 +85,6 @@
  .shop-open .part-list{animation:parts-in .2s ease-out}
  @keyframes parts-in{from{opacity:.3;transform:translateX(-1rem)}to{opacity:1;transform:translateX(0)}}
 }
+.part-badge:not(:empty){position:absolute;left:50%;top:4%;transform:translateX(-50%);color:#9cfcff;border:1px solid #76f4fa85;background:#08213edb;padding:6px 12px;font:700 clamp(10px,1.6dvh,16px) Barlow,sans-serif;letter-spacing:.1em;white-space:nowrap;pointer-events:none}
+.part-badge.fitted{color:#8effcd;border-color:#72ffbf80}
+@media(max-height:480px){.part-badge:not(:empty){top:2%;padding:3px 8px}}
