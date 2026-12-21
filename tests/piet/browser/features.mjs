@@ -47,6 +47,12 @@ export async function featureChecks(browser, url, test) {
     await click('event-0');
     await expect(root).toHaveAttribute('data-phase','RESULTS',{timeout:70000});
     await expect(byId('career-next')).toBeVisible();
+    if (available('winner-advance') && (await byId('res-subtitle').textContent()).includes('POS 1/')) {
+      await expect(byId('career-next')).toContainText('FRACTAL WARP CANYON');
+      await click('btn-stay');
+      await expect(byId('next-seconds')).toHaveCount(0);
+      await expect(byId('career-next')).toBeVisible();
+    } else await expect(byId('next-seconds')).toHaveCount(0);
     await click('btn-finish-menu');
     await page.reload();
     await click('btn-career');
@@ -54,6 +60,7 @@ export async function featureChecks(browser, url, test) {
     await page.keyboard.press('Escape');
     await click('btn-trial');await click('trial-start');
     await expect(root).toHaveAttribute('data-phase','RESULTS',{timeout:70000});
+    await expect(byId('next-seconds')).toHaveCount(0);
     await click('btn-finish-menu');
     await page.reload();await click('btn-trial');
     await expect(byId('trial-panel')).toContainText('Beat your ghost');

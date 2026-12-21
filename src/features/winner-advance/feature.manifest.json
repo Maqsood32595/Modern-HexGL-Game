@@ -1,0 +1,8 @@
+{
+  "id": "winner-advance",
+  "owner": "winner-advance",
+  "label": "Next race after a win",
+  "hint": "Finish first to start the next race in 7 seconds. Tap Stay to keep reading your results.",
+  "group": "Race",
+  "defaultOn": true
+}

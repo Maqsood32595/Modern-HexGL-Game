@@ -55,6 +55,8 @@ Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The
 
 ![Thrusters installed in the Garage Workshop](docs/screens/workshop.jpg)
 
+**Next race after a win** starts the next active circuit seven seconds after a first-place finish. Quick races wrap from the last circuit to the first. Career follows the next unlocked event and stops at the final event. Press **Next** to race immediately or **Stay** to keep reading. **Race Again** and **Main Menu** cancel the countdown. Disable automatic starts under **Settings → Game Features → Race**.
+
 **Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 
 **Time trial** starts a solo lap. Your fastest run on each track and difficulty supplies a ghost for the next attempt. The ghost uses your current hull and cannot collide. Career and solo times stay separate from the three-lap rankings.
