@@ -79,11 +79,11 @@ In a regular race the top counters show the pads hit out of the pads available o
 
 ### Dodge traffic
 
-Open **Settings → Game Features → Endless** and enable **Dodge traffic**. The Endless launch button changes to **Dodge**. **Score** and **Best** replace the pickup counts. A clean pass earns one point. **Dodge score penalty** starts enabled. The first touch of each ship costs one point, down to zero. That ship can never earn a point, even if you pull away and pass it later. Hitting a ship at 10 points leaves you at 9. Passing that same ship leaves you at 9. A clean pass of another ship returns you to 10.
+Choose **Dodge** on the main menu. **Endless** starts a separate pickup run. Both buttons stay visible in either setup. **Score** and **Best** replace the pickup counts. A clean pass earns one point. **Dodge score penalty** starts enabled. The first touch of each ship costs one point, down to zero. That ship can never earn a point, even if you pull away and pass it later. Hitting a ship at 10 points leaves you at 9. Passing that same ship leaves you at 9. A clean pass of another ship returns you to 10.
 
 Turn off **Dodge score penalty** for a simple count of clean passes. **Dodge shield damage** is independent and removes 10–20 shield points per ship depending on closing speed, capped at the shield available. Green repair pads still work and the run continues at zero shield. Neither penalty applies to regular races or Endless Collection.
 
-Use **Rankings → Dodges** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Switch Dodge traffic off to return to the pickup board. Pads still boost or repair the ship in Dodge. Only clean passes earn coins there.
+Use **Rankings → Dodge** to see the top eight local attempts by the highest score reached in each run. A collision never erases a personal best. Choose **Rankings → Endless** to see pickup records. Pads still boost or repair the ship in Dodge. Only clean passes earn coins there.
 
 ## Game features
 

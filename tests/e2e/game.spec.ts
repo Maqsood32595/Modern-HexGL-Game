@@ -34,6 +34,7 @@ test.describe('HexGL Fractal — Chrome E2E & Mobile Verification', () => {
     expect(desktopLayout.sh).toBeLessThanOrEqual(desktopLayout.ch);
     expect(desktopLayout.phase).toBe('MENU');
     await expect(page.getByTestId('btn-endless')).toBeVisible();
+    await expect(page.getByTestId('btn-dodge')).toBeVisible();
     expect(desktopLayout.canvasW).toBeGreaterThan(800);
     expect(desktopLayout.canvasH).toBeGreaterThan(500);
     expect(desktopLayout.minimapD.startsWith('M')).toBe(true);

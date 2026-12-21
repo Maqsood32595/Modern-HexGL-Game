@@ -1,8 +1,45 @@
 import { expect, it } from 'vitest';
-import { trial } from '../../../tests/piet/featureTwin';
+import { makeHeadlessKernel } from '../../../tests/integration/memoryTwin';
+
+async function run(dodge:boolean, check:(twin: ReturnType<typeof makeHeadlessKernel>)=>void) {
+  const twin = makeHeadlessKernel();
+  const {kernel} = twin;
+  try {
+    await kernel.boot();
+    kernel.commands.dispatch('app.startRace',{endless:true,dodge});
+    for (let i=0;i<360;i++) kernel.stepSimulation();
+    check(twin);
+  } finally { kernel.dispose(); }
+}
+
+it('chooses a fresh mode on every launch and keeps it on restart in either setup', async () => {
+  const {kernel} = makeHeadlessKernel();
+  try {
+    await kernel.boot();
+    const {commands,snapshots,session} = kernel;
+    const s = snapshots.current;
+    for (const setup of ['A','B'] as const) {
+      commands.dispatch('app.useSetup',{setup});
+      const before = {...session.getSaveData().slices};
+      for (const [endless,dodge] of [[true,true],[true,false],[true,true],[false,false]] as const) {
+        commands.dispatch('app.startRace',{endless,dodge});
+        for (let run=0;run<2;run++) {
+          if (run) commands.dispatch('app.restartRace',{});
+          expect(s.phase).toBe('COUNTDOWN');
+          for (let i=0;i<362;i++) kernel.stepSimulation();
+          expect(s.rules.dodgeMode).toBe(dodge);
+          if (endless) expect(s.rivals.length > 0).toBe(dodge);
+        }
+        commands.dispatch('app.returnToMenu',{});
+        expect(s.rules.dodgeMode).toBe(false);
+        expect(session.getSaveData().slices).toEqual(before);
+      }
+    }
+  } finally {kernel.dispose();}
+});
 
 it.each([true,false])('Dodge traffic enabled=%s', async enabled => {
-  await trial('dodge-traffic',enabled,({kernel}) => {
+  await run(enabled,({kernel}) => {
     const snap = kernel.snapshots.current;
     kernel.stepSimulation();
     expect(snap.rules.dodgeMode).toBe(enabled);
@@ -40,11 +77,11 @@ it.each([true,false])('Dodge traffic enabled=%s', async enabled => {
     kernel.commands.dispatch('app.restartRace',{});
     expect(snap.dodges).toBe(0);
     expect(save.dodgeRanks![0]!.dodges).toBe(2);
-  },true);
+  });
 });
 
 it('maintains a single live record across all circuits, including zero shield and disabled bumps', async () => {
-  await trial('dodge-traffic',true,({kernel,shipCell}) => {
+  await run(true,({kernel,shipCell}) => {
     const snap = kernel.snapshots.current;
     snap.rules.shipContact = false;
     snap.ship.shield = 0;
@@ -77,11 +114,11 @@ it('maintains a single live record across all circuits, including zero shield an
     expect(snap.dodgeScore).toBe(score);
     expect(kernel.session.getSaveData().dodgeRanks).toEqual([expect.objectContaining({dodges:best,circuits:4})]);
     expect(kernel.session.getSaveData().endlessRanks).toEqual([]);
-  }, true);
+  });
 },15000);
 
 it.each([0,10])('charges one hit per ship, preserves Endless at zero and allows repairs with damage %i',async scale => {
-  await trial('dodge-traffic',true,({kernel,trackCell}) => {
+  await run(true,({kernel,trackCell}) => {
     const snap = kernel.snapshots.current;
     snap.rules.trafficDamage = scale;
     snap.rules.shipContact = false;
@@ -102,5 +139,5 @@ it.each([0,10])('charges one hit per ship, preserves Endless at zero and allows 
     snap.ship.lateralOffset = pad.lateralOffset;
     kernel.stepSimulation();
     expect(snap.ship.shield).toBeGreaterThan(5);
-  },true);
+  });
 });

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { LocalPortalAdapter, SaveRepository } from '../../src/cells/portal-sdk-cell';
-import { sliceEnabled, sliceIds, slices } from '../../src/kernel/SliceSwitches';
+import { sliceEnabled, switchIds, slices } from '../../src/kernel/SliceSwitches';
 import { makeHeadlessKernel } from '../integration/memoryTwin';
 
 describe('PIET | switch isolation and storage', () => {
-  it.each(sliceIds)('can turn %s off and back on without mutating another preference', async id => {
+  it.each(switchIds)('can turn %s off and back on without mutating another preference', async id => {
     const {kernel} = makeHeadlessKernel();
     try {
       await kernel.boot();
@@ -75,8 +75,7 @@ describe('PIET | switch isolation and storage', () => {
       commands.dispatch('app.setSlice',{id:'tierBonuses',enabled:false});
       commands.dispatch('app.setSlice',{id:'mixedGrid',enabled:false});
       commands.dispatch('app.selectCraft',{craftId:'halo-gt'});
-      commands.dispatch('app.setSlice',{id:'endless',enabled:false});
-      commands.dispatch('app.startRace',{endless:true});
+      commands.dispatch('app.startRace',{dodge:true});
       expect(snap.phase).toBe('MENU');
       commands.dispatch('app.startRace',{});
       expect(snap.craftId).toBe('halo-gt');
@@ -89,7 +88,6 @@ describe('PIET | switch isolation and storage', () => {
       commands.dispatch('app.returnToMenu',{});
       commands.dispatch('app.setSlice',{id:'tierBonuses',enabled:true});
       expect(snap.ship.shield).toBe(160);
-      commands.dispatch('app.setSlice',{id:'endless',enabled:true});
       commands.dispatch('app.setSlice',{id:'endlessRanks',enabled:false});
       commands.dispatch('app.startRace',{endless:true});
       for (let tick=0;tick<1200;tick++) kernel.stepSimulation();

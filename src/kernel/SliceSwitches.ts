@@ -12,6 +12,7 @@ export interface SliceSpec {
   defaultOn: boolean;
   requires?: string;
   setupB?: boolean;
+  launchMode?: boolean;
 }
 export const slices: Record<SliceId, SliceSpec> = { ...manifest.slices };
 export const features = import.meta.glob<SliceSpec & {id:string}>('../features/*/feature.manifest.json', {
@@ -22,10 +23,12 @@ for (const spec of Object.values(features)) {
   slices[spec.id] = spec;
 }
 export const sliceIds = Object.keys(slices);
+// A run chooses its mode at launch. Discard legacy mode preferences from both setups.
+export const switchIds = sliceIds.filter(id => !slices[id]!.launchMode);
 
 export function setupDefaults(slot: Setup): SlicePreferences {
   const prefs: SlicePreferences = {};
-  for (const id of sliceIds) {
+  for (const id of switchIds) {
     const spec = slices[id]!;
     if (slot === 'B' && spec.setupB !== undefined) prefs[id] = spec.setupB;
   }
@@ -34,7 +37,7 @@ export function setupDefaults(slot: Setup): SlicePreferences {
 
 export function sanitizeSlices(input?: SlicePreferences): SlicePreferences {
   const clean: SlicePreferences = {};
-  for (const id of sliceIds) {
+  for (const id of switchIds) {
     const value = input?.[id];
     if (typeof value === 'boolean') clean[id] = value;
   }
@@ -42,6 +45,7 @@ export function sanitizeSlices(input?: SlicePreferences): SlicePreferences {
 }
 
 export function slicePreference(prefs: SlicePreferences | undefined, id: SliceId): boolean {
+  if (slices[id]?.launchMode) return true;
   return prefs?.[id] ?? slices[id]?.defaultOn ?? false;
 }
 

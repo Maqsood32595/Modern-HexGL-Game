@@ -4,16 +4,15 @@ import { touching } from '../../shared/utils/shipContact';
 import type { RivalSnapshot } from '../../contracts/simulation';
 
 export default {
-  configure(rules, enabled) { rules.dodgeMode = enabled; },
   mount({snap, on, emit}) {
     const touched = new WeakSet<RivalSnapshot>();
     let id = 0;
     let spacing = 100;
-    on('endless.advanced', () => { snap.rivals.length = 0; });
+    on('endless.advanced', () => { if (snap.rules.dodgeMode) snap.rivals.length = 0; });
     return {
       reset() { id = 0; spacing = 100; },
       step(dt) {
-        if (!snap.endless) return;
+        if (!snap.endless || !snap.rules.dodgeMode) return;
         const {rivals,ship} = snap;
         for (let i=rivals.length-1; i>=0; i--) {
           const r = rivals[i]!;

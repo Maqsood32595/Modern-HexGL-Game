@@ -21,7 +21,7 @@
     "wallSparks": {"owner":"wall-sparks-cell","defaultOn":true,"label":"Wall sparks","hint":"Spark on impact and trail embers along the rail.","group":"Effects"},
     "particles": {"owner":"grand-thruster-vfx-cell","defaultOn":true,"label":"Race particles","hint":"Show repair flashes and engine particles.","group":"Effects"},
     "endlessRanks": {"owner":"endless-rankings-cell","defaultOn":true,"label":"Endless rankings","hint":"Save separate records for pickup runs and clean passes.","requires":"endless","group":"Endless"},
-    "endless": {"owner":"endless-loop-cell","defaultOn":true,"label":"Endless mode","hint":"Loop all four circuits with no game over.","group":"Endless"},
+    "endless": {"owner":"endless-loop-cell","defaultOn":true,"launchMode":true,"label":"Endless mode","hint":"Collect pickups across all active circuits.","group":"Endless"},
     "pickupHud": {"owner":"pickup-counter-cell","defaultOn":true,"label":"Pickup counters","hint":"Show lap counts in races and running totals in Endless.","group":"Pickups"},
     "garage3d": {"owner":"showroom-cell","defaultOn":true,"label":"3D garage","hint":"Rotate and zoom the ship. Switch off for still previews.","group":"Garage"},
     "autoRotate": {"owner":"showroom-cell","defaultOn":true,"label":"Idle animation","hint":"Rotate and hover until you move the camera.","requires":"garage3d","group":"Garage"},

@@ -122,7 +122,7 @@ async function runPiet() {
         await page.waitForSelector('[data-testid="screen-menu"]');
         await page.waitForTimeout(550);
 
-        for (const id of ['btn-prev-track', 'btn-next-track', 'btn-race-now', 'btn-endless', 'btn-open-garage', 'btn-open-leaderboard']) {
+        for (const id of ['btn-prev-track', 'btn-next-track', 'btn-race-now', 'btn-endless', ...(existsSync('src/features/dodge-traffic/index.ts') ? ['btn-dodge'] : []), 'btn-open-garage', 'btn-open-leaderboard']) {
           await page.getByTestId(id).click({ trial: true, timeout: 7000 });
         }
         const m = await page.evaluate(() => ({
