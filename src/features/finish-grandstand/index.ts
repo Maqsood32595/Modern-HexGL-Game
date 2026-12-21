@@ -10,16 +10,7 @@ const finish = [
   ['1111','1000','1111','0001','1111'], ['1001','1001','1111','1001','1001'],
 ];
 
-const lapText = [
-  ['100','100','100','100','111'], ['010','101','111','101','101'], ['110','101','110','100','100'],
-];
-const digits = [
-  ['010','110','010','010','111'], ['111','001','111','100','111'], ['111','001','111','001','111'],
-];
-const slash = ['001','001','010','100','100'];
-
-// One draw call for both stands, the start line, the crowd and the overhead board.
-// All offsets follow the local road bank, including on the approach to a curved grid.
+// One draw call for both stands, the checkered line, the crowd and the finish board.
 export function makeGrandstand(id:TrackId, sample: FeatureContext['sample']) {
   const {barrierHex:light, boostHex:accent}=getTrackConfig(id);
   const geo=new T.BoxGeometry();
@@ -93,32 +84,16 @@ export function makeGrandstand(id:TrackId, sample: FeatureContext['sample']) {
     for(let row=-1;row<=1;row++) for(let j=0;j<4;j++)
       if((row+j)%2)box(sign*(8.38+j*.89),11.1+row*.89,1.8,.89,.89,.09,pearl);
   }
-  const baseCount=n;
-  function display(letters:string[][],tint:number){
-    n=baseCount;
-    let column=1-letters.reduce((sum,l)=>sum+l[0]!.length+1,0)*.5;
-    for(const letter of letters){
-      letter.forEach((row,r)=>[...row].forEach((pixel,x)=>{
-        if(pixel==='1')box((column+x)*.5,11.1+(2-r)*.51,1.86,.51,.52,.12,tint);
-      }));
-      column+=letter[0]!.length+1;
-    }
-    mesh.count=n;
-    mesh.instanceMatrix.needsUpdate=true;
-    mesh.instanceColor!.needsUpdate=true;
+  let column=1-finish.reduce((sum,letter)=>sum+letter[0]!.length+1,0)*.5;
+  for(const letter of finish){
+    letter.forEach((row,r)=>[...row].forEach((pixel,x)=>{
+      if(pixel==='1')box((column+x)*.5,11.1+(2-r)*.51,1.86,.51,.52,.12,gold);
+    }));
+    column+=letter[0]!.length+1;
   }
-  let previousLap=0, previousTotal=0;
-  function setBoard(lap:number,laps:number){
-    if(lap===previousLap && laps===previousTotal)return;
-    previousLap=lap;
-    previousTotal=laps;
-    const here=digits[lap-1], total=digits[laps-1];
-    if(lap===laps || !here || !total) display(finish,gold);
-    else display([...lapText,['0'],here,slash,total],pearl);
-  }
-  setBoard(1,1);
+  mesh.count=n;
   mesh.computeBoundingSphere();
-  return {mesh,baseCount,setBoard};
+  return mesh;
 }
 
 export default {
@@ -128,7 +103,7 @@ export default {
     let circuit: TrackId | undefined;
     function dispose(){
       if(!venue)return;
-      const {mesh}=venue;
+      const mesh=venue;
       mesh.removeFromParent();
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -136,22 +111,22 @@ export default {
       venue=undefined;
     }
     return {
-      reset(){ if (venue) venue.mesh.visible=false; },
+      reset(){ if (venue) venue.visible=false; },
       frame(){
         if(snap.endless || snap.trackLength<=0 || (snap.phase!=='COUNTDOWN' && snap.phase!=='RACING' &&
            snap.phase!=='PAUSED' && snap.phase!=='RESULTS' && snap.phase!=='FINISHED')){
-          if(venue)venue.mesh.visible=false;
+          if(venue)venue.visible=false;
           return;
         }
         if(!venue || circuit!==snap.trackId){
           dispose();
           circuit=snap.trackId;
           venue=makeGrandstand(circuit,sample);
-          scene.add(venue.mesh);
+          scene.add(venue);
         }
-        const fromLine=snap.ship.distance%snap.trackLength;
-        venue.mesh.visible=fromLine<115 || snap.trackLength-fromLine<360;
-        if(venue.mesh.visible) venue.setBoard(snap.lap,snap.totalLaps);
+        // The start and every lap share one line. Measure to the end of the entire race.
+        const remaining=snap.totalLaps*snap.trackLength-snap.ship.distance;
+        venue.visible=snap.phase!=='COUNTDOWN' && snap.lap===snap.totalLaps && remaining<=360;
       },
       dispose,
     };
