@@ -73,3 +73,36 @@ it.skipIf(!sliceIds.includes('championships'))('saves stars before advancing and
     }
   } finally {kernel.dispose();}
 });
+
+it('settles a complete race once and carries the wallet into a fresh grid',async()=>{
+  const {kernel,shipCell}=makeHeadlessKernel();
+  try {
+    await kernel.boot();
+    const {commands,events,session,snapshots}=kernel;
+    const snap=snapshots.current;
+    let finishes=0;
+    events.on('race.finished',()=>{finishes++;});
+    commands.dispatch('app.startRace',{});
+    const initial=snap.trackId;
+    // Give the test driver a clear track. The actual lap, checkpoint, ranking and payout code runs.
+    for (const rival of snap.rivals) rival.distance-=snap.trackLength;
+    for(let tick=0;tick<18000 && snap.phase!=='RESULTS';tick++){
+      const ship=snap.ship;
+      const slip=Math.max(-9,Math.min(9,snap.track.curvature*ship.speed**2*.043));
+      shipCell.setSimulatedInput((slip-3.7*ship.lateralOffset)/16,false);
+      kernel.stepSimulation();
+    }
+    expect(snap.phase).toBe('RESULTS');
+    expect(snap.position).toBe(1);
+    expect(snap.pickups.completedLaps).toHaveLength(snap.totalLaps);
+    const earned=session.getSaveData().credits;
+    expect(earned).toBeGreaterThan(0);
+    for(let i=0;i<841;i++)kernel.stepSimulation();
+    expect(finishes).toBe(1);
+    expect(snap.phase).toBe('COUNTDOWN');
+    expect(snap.trackId).not.toBe(initial);
+    expect(snap.pickups.completedLaps).toHaveLength(0);
+    expect(snap.creditsEarned).toBe(0);
+    expect(session.getSaveData().credits).toBe(earned);
+  }finally{kernel.dispose();}
+});
