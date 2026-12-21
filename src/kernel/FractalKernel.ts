@@ -108,6 +108,7 @@ export class FractalKernel {
       this.registry.get(s.cell).runStage?.(s.stage, dt, 1);
     }
     if (this.snapshots.current.phase === 'RACING') this.features.afterStep(dt);
+    else if (this.snapshots.current.phase === 'RESULTS') this.features.resultsStep(dt);
   }
 
   resetRun(reason: 'menu' | 'restart'): void {
