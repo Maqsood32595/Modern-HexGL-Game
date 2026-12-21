@@ -9,9 +9,9 @@ it.each(['normal','hard','expert'] as const)('banks clean passes once on %s, inc
     await kernel.boot();
     const {commands,events,session,snapshots}=kernel;
     commands.dispatch('app.selectDifficulty',{difficulty});
-    for(const id of ['dodge-traffic','endless-payouts','streak-bonus'])
+    for(const id of ['endless-payouts','streak-bonus'])
       commands.dispatch('app.setSlice',{id,enabled:true});
-    commands.dispatch('app.startRace',{endless:true});
+    commands.dispatch('app.startRace',{endless:true,dodge:traffic});
     for(let i=0;i<370;i++)kernel.stepSimulation();
     const s=snapshots.current;
     if(!traffic){
@@ -50,9 +50,8 @@ it.each(['dodge-payouts','coinProgression'] as const)('respects the %s switch',a
   const {kernel}=makeHeadlessKernel();
   try{
     await kernel.boot();
-    kernel.commands.dispatch('app.setSlice',{id:'dodge-traffic',enabled:true});
     kernel.commands.dispatch('app.setSlice',{id,enabled:false});
-    kernel.commands.dispatch('app.startRace',{endless:true});
+    kernel.commands.dispatch('app.startRace',{endless:true,dodge:traffic});
     for(let i=0;i<370;i++)kernel.stepSimulation();
     kernel.events.emit('traffic.dodged',{count:1});
     expect(kernel.session.getSaveData().credits).toBe(0);

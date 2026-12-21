@@ -39,7 +39,7 @@ try {
       });
     },{dodge,smooth});
     await page.goto(twin.url);
-    await page.getByTestId('btn-endless').click();
+    await page.getByTestId(dodge?'btn-dodge':'btn-endless').click();
     await page.waitForFunction(()=>globalThis.crossings.length>=4,null,{timeout:220000});
     const rows=await page.evaluate(()=>globalThis.crossings.slice(0,4));
     expect(errors).toEqual([]);

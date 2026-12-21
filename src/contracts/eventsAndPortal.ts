@@ -84,7 +84,7 @@ export interface GameCommands {
   'app.unlockCraft': { craftId: CraftId };
   'app.selectDifficulty': { difficulty: DifficultyTier };
   'app.setCallsign': { callsign: string };
-  'app.startRace': { endless?: boolean; career?:number; solo?:boolean };
+  'app.startRace': { endless?: boolean; dodge?: boolean; career?:number; solo?:boolean };
   'app.restartRace': Record<string, never>;
   'app.returnToMenu': Record<string, never>;
   'app.togglePause': { reason?: PauseReason };

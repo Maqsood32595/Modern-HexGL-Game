@@ -19,12 +19,11 @@ async function drive(difficulty:DifficultyTier,mode:Mode,visible:boolean){
     await kernel.boot();
     const {commands,session,snapshots}=kernel;
     commands.dispatch('app.selectDifficulty',{difficulty});
-    commands.dispatch('app.setSlice',{id:'dodge-traffic',enabled:mode==='Dodge'});
     for(const id of ['gold-tokens','coin-detail','pickup-feedback']){
       if(sliceIds.includes(id))commands.dispatch('app.setSlice',{id,enabled:visible});
     }
     const s=snapshots.current;
-    commands.dispatch('app.startRace',{endless:mode!=='Circuit'});
+    commands.dispatch('app.startRace',{endless:mode!=='Circuit',dodge:mode==='Dodge'});
     for(let tick=0;tick<30000 && s.phase!=='RESULTS' && s.phase!=='CRASHED' && s.lap<=8;tick++){
       const ship=s.ship;
       const slip=Math.max(-9,Math.min(9,s.track.curvature*ship.speed**2*.043));

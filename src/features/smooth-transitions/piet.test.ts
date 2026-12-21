@@ -24,8 +24,7 @@ it.each([false,true])('keeps interpolated travel and camera inputs continuous ac
   const {kernel,shipCell}=makeHeadlessKernel();
   try {
     await kernel.boot();
-    kernel.commands.dispatch('app.setSlice',{id:'dodge-traffic',enabled:dodge});
-    kernel.commands.dispatch('app.startRace',{endless:true});
+    kernel.commands.dispatch('app.startRace',{endless:true,dodge:dodge && sliceIds.includes('dodge-traffic')});
     const snap=kernel.snapshots.current;
     expect(snap.rules.dodgeMode).toBe(dodge && sliceIds.includes('dodge-traffic'));
     let crossed=0;

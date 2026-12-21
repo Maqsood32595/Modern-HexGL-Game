@@ -16,9 +16,9 @@ export class RaceDirectorCell implements SubCell {
     const { commands, events, snapshots } = ctx;
     const snap = snapshots.current;
     this.cleanup.push(
-      commands.handle('app.startRace', ({ endless = false,career,solo=false }) => {
+      commands.handle('app.startRace', ({ endless = false, dodge = false, career, solo = false }) => {
         if (snap.phase !== 'MENU') return;
-        if (endless && !sliceEnabled(ctx.session.getSaveData().slices, 'endless')) return;
+        if (dodge && (!endless || !sliceEnabled(ctx.session.getSaveData().slices, 'dodge-traffic'))) return;
         if(solo && (endless||career!==undefined||!snap.rules.solo)) return;
         snap.solo=solo;
         const event=career===undefined?undefined:snap.rules.event?.(career,ctx.session.getSaveData(),snap.rules);
@@ -27,6 +27,7 @@ export class RaceDirectorCell implements SubCell {
         snap.career=career;
         snap.totalLaps=solo?1:event?.laps??GAMEPLAY_CONFIG.totalLaps;
         snap.endless = endless;
+        snap.rules.dodgeMode = dodge;
         this.begin('menu');
       }),
       commands.handle('app.restartRace', () => {
@@ -37,6 +38,7 @@ export class RaceDirectorCell implements SubCell {
         snap.career=undefined;
         snap.totalLaps=GAMEPLAY_CONFIG.totalLaps;
         snap.endless = false;
+        snap.rules.dodgeMode = false;
         this.transition('MENU');
         this.reset('menu');
       }),

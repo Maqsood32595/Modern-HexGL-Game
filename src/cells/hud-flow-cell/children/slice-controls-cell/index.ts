@@ -1,13 +1,13 @@
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import {
-  setupDefaults, sliceAvailable, sliceIds, slicePreference, slices, type SlicePreferences,
+  setupDefaults, sliceAvailable, switchIds, slicePreference, slices, type SlicePreferences,
 } from '../../../../kernel/SliceSwitches';
 import manifest from './cell.manifest.json';
 import './controls.css';
 
-const groups = Array.from(new Set(sliceIds.map(id => slices[id]!.group))).sort();
+const groups = Array.from(new Set(switchIds.map(id => slices[id]!.group))).sort();
 const rows = groups.map(group => {
-  const ids = sliceIds.filter(id => slices[id]!.group === group);
+  const ids = switchIds.filter(id => slices[id]!.group === group);
   return `<section data-group="${group}">
     <h3>${group} <span data-count></span></h3>
     <div class="feature-rows">${ids.map(id => {

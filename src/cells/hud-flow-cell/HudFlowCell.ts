@@ -1,4 +1,4 @@
-import { sliceEnabled } from '../../kernel/SliceSwitches';
+import { sliceEnabled, sliceIds } from '../../kernel/SliceSwitches';
 import { SliceControlsCell, featureMarkup } from './children/slice-controls-cell';
 import { raceSpec, PHYSICS_CONFIG } from '../../config/gameConfig';
 import { getTrackConfig, circuits } from '../../config/trackLayoutConfig';
@@ -154,6 +154,7 @@ export class HudFlowCell implements Cell {
           <div class="tabs rank-tabs">
             <button type="button" data-testid="rank-circuit">CIRCUIT</button>
             <button type="button" data-testid="rank-endless">ENDLESS</button>
+            <button type="button" data-testid="rank-dodge">DODGE</button>
           </div>
           <div class="setting-row" style="padding-top:2px;">
             <label for="opt-callsign">Pilot Callsign</label>
@@ -287,6 +288,13 @@ export class HudFlowCell implements Cell {
     };
 
     bindClick('[data-testid="btn-endless"]', () => this.ctx.commands.dispatch('app.startRace', {endless: true}));
+    const hasDodge = sliceIds.includes('dodge-traffic');
+    if (hasDodge) {
+      bindClick('[data-testid="btn-dodge"]', () => this.ctx.commands.dispatch('app.startRace', {endless:true, dodge:true}));
+    } else {
+      q('[data-testid="btn-dodge"]').remove();
+      q('[data-testid="rank-dodge"]').remove();
+    }
     bindClick('[data-testid="btn-race-now"]', () => this.ctx.commands.dispatch('app.startRace', {}));
     const cycleTrack = (dir: -1 | 1) => {
       const curId = this.ctx.snapshots.current.trackId;
@@ -300,15 +308,14 @@ export class HudFlowCell implements Cell {
     bindClick('[data-testid="btn-diff-cycle"]', () => this.garageChild.cycleDifficulty());
     this.garageChild.attach(this.garageModal);
     bindClick('[data-testid="btn-open-garage"]', () => this.garageChild.open());
-    const ranks = (endless: boolean) => {
-      q('[data-testid="rank-circuit"]').setAttribute('aria-pressed', String(!endless));
-      q('[data-testid="rank-endless"]').setAttribute('aria-pressed', String(endless));
-      this.leaderboardChild.renderLeaderboard(q('[data-testid="leaderboard-list"]'), endless);
+    const boards = (['circuit','endless','dodge'] as const).filter(mode => mode !== 'dodge' || hasDodge);
+    const ranks = (mode: typeof boards[number]) => {
+      for (const id of boards) q('[data-testid="rank-' + id + '"]').setAttribute('aria-pressed', String(mode === id));
+      this.leaderboardChild.renderLeaderboard(q('[data-testid="leaderboard-list"]'), mode);
     };
-    bindClick('[data-testid="rank-endless"]', () => ranks(true));
-    bindClick('[data-testid="rank-circuit"]', () => ranks(false));
+    for (const mode of boards) bindClick('[data-testid="rank-' + mode + '"]', () => ranks(mode));
     bindClick('[data-testid="btn-open-leaderboard"]', () => {
-      ranks(false);
+      ranks('circuit');
       this.leaderboardModal.classList.remove('hidden');
     });
     bindClick('[data-testid="btn-close-leaderboard"]', () => this.leaderboardModal.classList.add('hidden'));
@@ -551,12 +558,8 @@ export class HudFlowCell implements Cell {
 
   private syncMenuStats(): void {
     const save = this.ctx.session.getSaveData();
-    this.root.querySelector('[data-testid="btn-endless"]')!.classList.toggle('hidden', !sliceEnabled(save.slices, 'endless'));
-    const dodge = sliceEnabled(save.slices, 'dodge-traffic');
     this.root.querySelector('[data-testid="dodge-label"]')!.textContent =
       sliceEnabled(save.slices,'dodge-penalty') ? 'SCORE' : 'DODGED';
-    this.root.querySelector('[data-testid="rank-endless"]')!.textContent = dodge ? 'DODGES' : 'ENDLESS';
-    this.root.querySelector('[data-testid="endless-title"]')!.textContent = dodge ? 'DODGE' : 'ENDLESS';
     const trackCfg = getTrackConfig(this.ctx.snapshots.current.trackId);
     this.root.querySelector('[data-testid="menu-track-name"]')!.textContent = trackCfg.name.toUpperCase();
     this.root.querySelector('[data-testid="menu-track-sub"]')!.textContent = trackCfg.subtitle;

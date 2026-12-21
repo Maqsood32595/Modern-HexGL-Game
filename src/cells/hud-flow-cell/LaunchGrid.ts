@@ -60,9 +60,13 @@ export const launchGrid = `
     <button type="button" class="launch-race" data-testid="btn-race-now">
       <span>START RACE</span>${glyph('start')}
     </button>
-    <button type="button" class="launch-race loop" data-testid="btn-endless" title="All active tracks • Keep playing for a personal best">
+    <button type="button" class="launch-race loop" data-testid="btn-endless" title="Collect speed boosts and shields across all circuits">
       <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M16 8C11 1 9 2 7 2A6 6 0 0 0 7 14C11 14 13 11 16 8S21 2 25 2A6 6 0 1 1 25 14C21 14 19 11 16 8Z"/></svg>
-      <span data-testid="endless-title">ENDLESS</span>
+      <span>ENDLESS</span>
+    </button>
+    <button type="button" class="launch-race loop dodge" data-testid="btn-dodge" title="Pass ships without touching them">
+      <svg viewBox="0 0 28 22" aria-hidden="true"><path d="M4 21v-4c0-6 16-5 16-11V2m-6 6 6-6 6 6" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 2h5v7H3zm15 12h5v7h-5z" fill="currentColor" stroke="none"/></svg>
+      <span>DODGE</span>
     </button>
     </div>
     <button type="button" class="btn-secondary hidden" data-testid="btn-menu-full-boost">WATCH AD FOR FULL BOOST</button>

@@ -204,10 +204,10 @@ export async function featureChecks(browser, url, test) {
     await features();
     await click('opt-webgpu');
     await click('opt-pickupHud');
-    await click('opt-endless');
-    await expect(byId('opt-endlessRanks')).toBeDisabled();
+    await expect(byId('opt-endlessRanks')).toBeEnabled();
     await click('btn-close-settings');
-    await expect(byId('btn-endless')).toBeHidden();
+    await expect(byId('btn-endless')).toBeInViewport({ratio:1});
+    if(available('dodge-traffic')) await expect(byId('btn-dodge')).toBeInViewport({ratio:1});
     await click('btn-open-garage');
     await byId('craft-btn-halo-gt').tap();
     await expect(root).toHaveAttribute('data-garage-model','halo-gt');
@@ -273,13 +273,13 @@ export async function featureChecks(browser, url, test) {
     }
     await features();
     await byId('feature-filter').selectOption('Endless');
-    await click('opt-dodge-traffic');
     const penalty = available('dodge-penalty');
     if (penalty) await expect(byId('opt-dodge-penalty')).toBeChecked();
     if (available('dodge-damage')) await expect(byId('opt-dodge-damage')).toBeChecked();
     await click('btn-close-settings');
-    await expect(byId('endless-title')).toHaveText('DODGE');
-    await click('btn-endless');
+    await expect(byId('btn-endless')).toHaveText('ENDLESS');
+    await expect(byId('btn-dodge')).toHaveText('DODGE');
+    await click('btn-dodge');
     await expect(root).toHaveAttribute('data-phase','RACING',{timeout:20000});
     await expect(byId('pickup-bar')).toBeHidden();
     await expect(byId('dodge-bar')).toBeVisible();
@@ -295,12 +295,11 @@ export async function featureChecks(browser, url, test) {
     await page.reload();
     if(available('dodge-payouts'))expect(Number(await byId('menu-credits').textContent())).toBeGreaterThanOrEqual(best);
     await click('btn-open-leaderboard');
-    await click('rank-endless');
+    await click('rank-dodge');
     await expect(page.locator('.dodge-entry .lb-time')).toHaveText(best+(penalty ? ' PTS' : ' DODGED'));
+    await click('rank-endless');
+    await expect(page.locator('.dodge-entry')).toHaveCount(0);
     await click('btn-close-leaderboard');
-    await features();
-    await click('opt-dodge-traffic');
-    await click('btn-close-settings');
     await click('btn-endless');
     await expect(byId('pickup-bar')).toBeVisible();
     await expect(byId('dodge-bar')).toBeHidden();

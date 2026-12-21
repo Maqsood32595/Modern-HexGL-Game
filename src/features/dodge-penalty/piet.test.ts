@@ -43,11 +43,10 @@ it.skipIf(!sliceIds.includes('dodge-traffic')).each([
   try {
     await kernel.boot();
     const {commands,events,session,snapshots} = kernel;
-    commands.dispatch('app.setSlice',{id:'dodge-traffic',enabled:true});
     commands.dispatch('app.setSlice',{id:'dodge-penalty',enabled:penalty});
     commands.dispatch('app.setSlice',{id:'ship-contact',enabled:bumps});
     commands.dispatch('app.setSlice',{id:'dodge-damage',enabled:damage});
-    commands.dispatch('app.startRace',{endless:true});
+    commands.dispatch('app.startRace',{endless:true,dodge:true});
     const snap = snapshots.current;
     const save = session.getSaveData();
     const losses:number[] = [];

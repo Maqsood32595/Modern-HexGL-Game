@@ -50,13 +50,13 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
     this.ctx.events.emit('leaderboard.updated', { count: nextSave.leaderboard?.length ?? 0 });
   }
 
-  renderLeaderboard(listEl: HTMLElement, endless = false): void {
+  renderLeaderboard(listEl: HTMLElement, mode: 'circuit'|'endless'|'dodge' = 'circuit'): void {
     const save = this.ctx.session.getSaveData();
-    if (endless && this.ctx.snapshots.current.rules.dodgeMode) {
+    if (mode === 'dodge') {
       const rows = save.dodgeRanks ?? [];
       const scoring = this.ctx.snapshots.current.rules.dodgePenalty > 0;
       const guide = scoring ? 'Best score per run. Clean pass +1 · Hit −1 · No point for a ship you hit.' :
-        'Clean passes in Endless. Touching a ship costs that pass.';
+        'Clean passes in Dodge. Touching a ship costs that pass.';
       listEl.innerHTML = '<div class="lb-guide">' + guide + '</div>' +
         (rows.length ? rows.map((r,i) => `
           <div class="lb-row dodge-entry">
@@ -67,7 +67,7 @@ export class LeaderboardRetentionChildCell implements SubCell<CellContext> {
           </div>`).join('') : '<div class="lb-empty">Pass your first traffic ship without touching it.</div>');
       return;
     }
-    if (endless) {
+    if (mode === 'endless') {
       const rows = save.endlessRanks ?? [];
       listEl.innerHTML = '<div class="lb-guide">Most speed pickups wins. Health pickups break ties.</div>' +
         (rows.length ? rows.map((r, i) => `
