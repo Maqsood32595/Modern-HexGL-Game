@@ -2,7 +2,7 @@
   "id": "finish-grandstand",
   "owner": "finish-grandstand",
   "label": "Finish grandstands",
-  "hint": "Add spectators, flags and a checkered finish line to timed races.",
+  "hint": "Show spectators, flags and the checkered line only on the final approach.",
   "group": "Race",
   "defaultOn": true
 }

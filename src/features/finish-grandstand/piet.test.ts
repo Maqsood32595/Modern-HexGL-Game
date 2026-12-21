@@ -10,12 +10,9 @@ it('fits the grid on every track with one bounded instance buffer and no random 
     await kernel.boot();
     for(const {id} of circuits(kernel.snapshots.current.rules)){
       const c=kernel.snapshots.course!(id);
-      const {mesh,baseCount,setBoard}=makeGrandstand(id,d=>c.sample(d));
-      for(const lap of [1,2,3]){
-        setBoard(lap,3);
-        expect(mesh.count).toBeLessThanOrEqual(mesh.instanceMatrix.count);
-        expect(mesh.count).toBeGreaterThan(baseCount);
-      }
+      const mesh=makeGrandstand(id,d=>c.sample(d));
+      expect(mesh.count).toBeGreaterThan(0);
+      expect(mesh.count).toBeLessThanOrEqual(mesh.instanceMatrix.count);
       expect(mesh.instanceMatrix.array.every(Number.isFinite)).toBe(true);
       expect(mesh.boundingSphere!.radius).toBeLessThan(95);
       mesh.material.dispose();mesh.geometry.dispose();mesh.dispose();
@@ -23,7 +20,7 @@ it('fits the grid on every track with one bounded instance buffer and no random 
   }finally{kernel.dispose();}
 });
 
-it('shows the finish sign on the final lap, skips continuous modes and frees the scene',async()=>{
+it.each([1,2,3])('shows the full venue exactly once, on the last approach of a %i-lap race',async laps=>{
   const {kernel}=makeHeadlessKernel();
   try {
     await kernel.boot();
@@ -32,14 +29,30 @@ it('shows the finish sign on the final lap, skips continuous modes and frees the
     const active=stand.mount({snap,scene,commands,session,sample:d=>snapshots.getTrackSampler()!(d),
       on:(k,f)=>events.on(k,f),emit:(k,m)=>events.emit(k,m),reducedMotion:()=>false,award:()=>{throw Error();}})!;
     commands.dispatch('app.startRace',{});
+    snap.totalLaps=laps;
     active.frame();
     const mesh=scene.children[0] as T.InstancedMesh;
-    expect(mesh.visible).toBe(true);
-    const first=mesh.count;
-    snap.ship.distance=500;active.frame();expect(mesh.visible).toBe(false);
-    snap.lap=snap.totalLaps;snap.ship.distance=snap.trackLength*snap.totalLaps-32;
-    active.frame();expect(mesh.visible).toBe(true);expect(mesh.count).not.toBe(first);
-    snap.endless=true;active.frame();expect(mesh.visible).toBe(false);
+    expect(mesh.visible).toBe(false);
+    snap.phase='RACING';
+    const length=snap.trackLength;
+    for(let lap=1;lap<=laps;lap++){
+      snap.lap=lap;
+      for(const before of [length,length-20,500,361,360,100,1]){
+        snap.ship.distance=length*lap-before;
+        active.frame();
+        expect(mesh.visible).toBe(lap===laps && before<=360);
+      }
+    }
+    snap.phase='PAUSED';active.frame();expect(mesh.visible).toBe(true);
+    snap.ship.distance=length*laps+.2;
+    snap.phase='RESULTS';active.frame();expect(mesh.visible).toBe(true);
+    commands.dispatch('app.restartRace',{});
+    active.frame();expect(mesh.visible).toBe(false);
+    snap.endless=true;snap.phase='RACING';snap.lap=laps;snap.ship.distance=length*laps-10;
+    for(const dodge of [false,true]){
+      snap.rules.dodgeMode=dodge;
+      active.frame();expect(mesh.visible).toBe(false);
+    }
     active.dispose();expect(scene.children).toHaveLength(0);
   }finally{kernel.dispose();}
 });

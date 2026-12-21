@@ -55,7 +55,7 @@ Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The
 
 ![Thrusters installed in the Garage Workshop](docs/screens/workshop.jpg)
 
-**Finish grandstands** adds spectators, flags and a checkered stripe on the starting grid. The overhead sign lights up for the final lap. You can turn the stands off under **Settings → Game Features → Race**.
+**Finish grandstands** shows spectators, flags, a checkered stripe and the finish sign only in the last 360 metres of a race. Earlier laps use the regular track. You can turn the stands off under **Settings → Game Features → Race**.
 
 **Next race after a win** adds a **Next Race** button when you finish first. The results stay on screen until you choose **Next Race**, **Race Again** or **Main Menu**. Quick races wrap from the last circuit to the first. Career follows the next unlocked event and stops at the final event. You can turn off the winner shortcut under **Settings → Game Features → Race**.
 
