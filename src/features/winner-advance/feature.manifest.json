@@ -2,7 +2,7 @@
   "id": "winner-advance",
   "owner": "winner-advance",
   "label": "Next race after a win",
-  "hint": "Finish first to start the next race in 7 seconds. Tap Stay to keep reading your results.",
+  "hint": "Finish first to show Next Race on the results screen. Start when you’re ready.",
   "group": "Race",
   "defaultOn": true
 }

@@ -15,19 +15,24 @@
   background: conic-gradient(#e0edff 25%,#182943 0 50%,#e0edff 0 75%,#182943 0) 0 0 / 16px 16px;
 }
 .winner .brand-sub { text-align: center; margin: 4px 0 8px; }
-.winner-actions, .winner .btn-stack { display: flex; flex-direction: row; gap: 8px; }
-.winner-actions { margin: 12px 0; }
-.winner .btn-stack button, .winner-actions .btn-primary { flex: 1; }
-.winner-actions button, .winner .btn-stack button {
+.winner .btn-stack { display: flex; flex-direction: row; gap: 8px; }
+.winner .winner-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+.winner-next small { font-size: .8em; letter-spacing: .055em; text-align: right; }
+.winner .btn-stack button { flex: 1; }
+.winner .winner-next, .winner .btn-stack button {
   font: italic 800 clamp(14px, 3.6vw, 18px) var(--display);
   min-height: 44px;
   padding: 7px;
 }
-.winner-actions .btn-secondary { width: auto; min-width: 62px; }
-.winner-actions b { display: inline-block; margin-left: .6em; font-variant-numeric: tabular-nums; }
 @media(max-height:550px), (max-width:400px) {
   .glass-panel.winner { padding: 10px; max-height: 96dvh; }
   .winner .stat-box { padding: 4px 6px; }
-  .winner .stat-grid, .winner-actions { margin: 6px 0; }
+  .winner .stat-grid, .winner .winner-next { margin: 6px 0; }
   .winner .btn-stack { position: sticky; bottom: -10px; background: #0a1629; padding: 4px 0; }
 }

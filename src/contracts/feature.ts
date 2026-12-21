@@ -50,7 +50,6 @@ export interface FeatureContext {
 export interface ActiveFeature {
   step?(dt: number): void;
   afterStep?(dt:number): void;
-  resultsStep?(dt:number): void;
   frame?(dt: number): void;
   reset?(): void;
   dispose?(): void;

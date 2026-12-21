@@ -20,73 +20,54 @@ function followingRace(s: RaceSnapshot, save: Readonly<SaveData>): NextRace | un
 
 export default {
   mount({snap,session,commands,on,hud}) {
-    let pending = false;
-    let next: NextRace | undefined;
-    let remaining = 0;
-    let strip: HTMLElement | undefined;
-    let timer: HTMLElement | undefined;
-    const panel = hud?.querySelector<HTMLElement>('[data-testid="screen-finish"] .glass-panel');
-    const title = panel?.querySelector<HTMLElement>('.brand-title');
-
-    function clear() {
-      pending = false;
-      next = undefined;
-      remaining = 0;
-      strip?.remove();
-      strip = timer = undefined;
-      panel?.classList.remove('winner');
-      if (title) title.textContent = 'RACE COMPLETE';
-    }
-    function advance() {
-      if (!next || snap.phase !== 'RESULTS' || snap.pausedReasons.length) return;
-      const target = next;
+    // A finish never starts another race. Only the player's Next Race action can advance.
+    const off = commands.handle('app.nextRace', () => {
+      if (snap.phase !== 'RESULTS' || snap.pausedReasons.length) return;
+      const target = followingRace(snap,session.getSaveData());
+      if (!target) return;
       commands.dispatch('app.returnToMenu',{});
       if (target.career === undefined) commands.dispatch('app.selectTrack',{trackId:target.trackId});
       commands.dispatch('app.startRace',{career:target.career});
-    }
-    function showResult() {
+    });
+    const panel = hud?.querySelector<HTMLElement>('[data-testid="screen-finish"] .glass-panel');
+    const title = panel?.querySelector<HTMLElement>('.brand-title');
+    if (!panel || !title) return {dispose:off};
+
+    let pending = false;
+    let button: HTMLButtonElement | undefined;
+    const clear = () => {
       pending = false;
-      next = followingRace(snap,session.getSaveData());
-      if (!next) return;
-      remaining = 7;
-      if (!panel || !title) return;
-      panel.scrollTop = 0;
-      panel.classList.add('winner');
-      title.textContent = '1ST PLACE';
-      const doc = panel.ownerDocument;
-      strip = doc.createElement('div');
-      strip.className = 'winner-actions';
-      const go = panel.querySelector<HTMLButtonElement>('[data-testid="career-next"]') ?? doc.createElement('button');
-      go.type = 'button';
-      go.dataset.testid ??= 'btn-next-race';
-      go.className = 'btn-primary';
-      go.textContent = 'NEXT · ' + getTrackConfig(next.trackId).name.toUpperCase();
-      go.onclick = advance;
-      timer = doc.createElement('b');
-      timer.dataset.testid = 'next-seconds';
-      timer.textContent = '7s';
-      go.append(timer);
-      const stay = doc.createElement('button');
-      stay.type = 'button';
-      stay.className = 'btn-secondary';
-      stay.dataset.testid = 'btn-stay';
-      stay.textContent = 'STAY';
-      stay.onclick = () => { remaining = 0; timer?.remove(); stay.remove(); go.focus(); };
-      strip.append(go,stay);
-      panel.querySelector('.stat-grid')?.before(strip);
-    }
-    // Wait until every finish listener has saved its rewards and unlocked the next event.
+      button?.remove();
+      button = undefined;
+      panel.classList.remove('winner');
+      title.textContent = 'RACE COMPLETE';
+    };
+    // Present after the finish listeners have saved stars and unlocked the next event.
     on('race.finished', () => { pending = true; });
     return {
-      resultsStep(dt) {
-        if (pending) showResult();
-        if (remaining <= 0) return;
-        const seconds = Math.ceil(remaining);
-        remaining -= dt;
-        if (remaining <= 1e-8) advance();
-        else if (timer && seconds !== Math.ceil(remaining)) timer.textContent = Math.ceil(remaining) + 's';
+      frame() {
+        if (!pending || snap.phase !== 'RESULTS') return;
+        pending = false;
+        const next = followingRace(snap,session.getSaveData());
+        if (!next) return;
+        panel.scrollTop = 0;
+        panel.classList.add('winner');
+        title.textContent = '1ST PLACE';
+        const doc = panel.ownerDocument;
+        button = panel.querySelector<HTMLButtonElement>('[data-testid="career-next"]') ?? doc.createElement('button');
+        button.type = 'button';
+        button.dataset.testid ??= 'btn-next-race';
+        button.className = 'btn-primary winner-next';
+        button.setAttribute('aria-label','Next Race');
+        button.textContent = 'NEXT RACE';
+        const track = doc.createElement('small');
+        track.textContent = getTrackConfig(next.trackId).name.toUpperCase();
+        button.append(track);
+        button.onclick = () => commands.dispatch('app.nextRace',{});
+        panel.querySelector('.stat-grid')?.before(button);
       },
-      reset:clear, dispose:clear,
+      reset:clear,
+      dispose() { off(); clear(); },
     };
   },
 } satisfies GameFeature;

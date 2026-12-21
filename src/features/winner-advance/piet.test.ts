@@ -17,7 +17,7 @@ async function twin() {
   return {kernel,commands,session,s,ticks,finish};
 }
 
-it.each([true,false])('follows the active circuit order, wraps and waits during platform pause, frontier=%s',async enabled=>{
+it.each([true,false])('waits for Next Race, respects platform pauses and wraps in circuit order, frontier=%s',async enabled=>{
   const {kernel,commands,s,ticks,finish,session} = await twin();
   try {
     commands.dispatch('app.setSlice',{id:'frontier-circuits',enabled});
@@ -27,12 +27,18 @@ it.each([true,false])('follows the active circuit order, wraps and waits during 
       if (!i) commands.dispatch('app.startRace',{});
       expect(s.trackId).toBe(tracks[i]!.id);
       finish();
-      ticks(839);
+      ticks(3600);
+      expect(s.phase).toBe('RESULTS');
+      expect(s.trackId).toBe(tracks[i]!.id);
       commands.dispatch('app.setPauseReason',{reason:'ADVERTISEMENT',active:true});
+      commands.dispatch('app.nextRace',{});
       ticks(900);
       expect(s.phase).toBe('RESULTS');
       commands.dispatch('app.setPauseReason',{reason:'ADVERTISEMENT',active:false});
-      ticks(1);
+      ticks(1000);
+      expect(s.phase).toBe('RESULTS');
+      commands.dispatch('app.nextRace',{});
+      commands.dispatch('app.nextRace',{}); // A double tap must not skip a circuit.
       expect(s.phase).toBe('COUNTDOWN');
       expect(s.difficulty).toBe('expert');
       expect(s.trackId).toBe(tracks[(i+1)%tracks.length]!.id);
@@ -42,7 +48,7 @@ it.each([true,false])('follows the active circuit order, wraps and waits during 
   } finally {kernel.dispose();}
 });
 
-it.each(['second','off','solo','endless','menu','retry'])('does not auto-start after %s',async kind=>{
+it.each(['second','off','solo','endless','menu','retry'])('ignores Next Race after %s',async kind=>{
   const {kernel,commands,s,ticks,finish} = await twin();
   try {
     if (kind==='solo' && !s.rules.solo) return;
@@ -53,6 +59,7 @@ it.each(['second','off','solo','endless','menu','retry'])('does not auto-start a
     ticks(60);
     if (kind==='menu') commands.dispatch('app.returnToMenu',{});
     if (kind==='retry') commands.dispatch('app.restartRace',{});
+    commands.dispatch('app.nextRace',{});
     ticks(1000);
     expect(s.phase).toBe(kind==='menu'?'MENU':kind==='retry'?'RACING':'RESULTS');
     expect(s.trackId).toBe(track);
@@ -67,7 +74,9 @@ it.skipIf(!sliceIds.includes('championships'))('saves stars before advancing and
       expect(s.career).toBe(i);
       expect(s.trackId).toBe(s.rules.event!(i,session.getSaveData(),s.rules)?.trackId);
       finish();
-      ticks(840);
+      ticks(1200);
+      expect(s.phase).toBe('RESULTS');
+      commands.dispatch('app.nextRace',{});
       expect(session.getSaveData().stars?.[i]).toBeGreaterThanOrEqual(2);
       expect(s.phase).toBe(i===39?'RESULTS':'COUNTDOWN');
     }
@@ -97,7 +106,10 @@ it('settles a complete race once and carries the wallet into a fresh grid',async
     expect(snap.pickups.completedLaps).toHaveLength(snap.totalLaps);
     const earned=session.getSaveData().credits;
     expect(earned).toBeGreaterThan(0);
-    for(let i=0;i<841;i++)kernel.stepSimulation();
+    for(let i=0;i<3600;i++)kernel.stepSimulation();
+    expect(snap.phase).toBe('RESULTS');
+    expect(snap.trackId).toBe(initial);
+    commands.dispatch('app.nextRace',{});
     expect(finishes).toBe(1);
     expect(snap.phase).toBe('COUNTDOWN');
     expect(snap.trackId).not.toBe(initial);
