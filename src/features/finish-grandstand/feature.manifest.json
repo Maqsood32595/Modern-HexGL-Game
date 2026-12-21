@@ -1,0 +1,8 @@
+{
+  "id": "finish-grandstand",
+  "owner": "finish-grandstand",
+  "label": "Finish grandstands",
+  "hint": "Add spectators, flags and a checkered finish line to timed races.",
+  "group": "Race",
+  "defaultOn": true
+}
