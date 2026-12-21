@@ -7,9 +7,12 @@ import { RendererVfxCell } from '../../src/cells/renderer-vfx-cell/index';
 import { ShipControllerCell } from '../../src/cells/ship-controller-cell/index';
 import { TrackPhysicsCell } from '../../src/cells/track-physics-cell/index';
 import { FractalKernel } from '../../src/kernel/FractalKernel';
+import { sliceIds } from '../../src/kernel/SliceSwitches';
 
 function makeDomMocks() {
-  const mkNode = () => ({
+  const removed = new Set<string>();
+  const mkNode = (selector='') => ({
+    remove() { removed.add(selector); },
     innerHTML: '',
     textContent: '',
     value: '',
@@ -35,12 +38,13 @@ function makeDomMocks() {
     querySelectorAll() {
       return [];
     },
-    querySelector() {
-      return mkNode();
+    querySelector(child:string) {
+      return mkNode(child);
     },
   });
 
   return {
+    removed,
     rootEl: mkNode() as unknown as HTMLElement,
     canvasEl: mkNode() as unknown as HTMLCanvasElement,
   };
@@ -48,7 +52,7 @@ function makeDomMocks() {
 
 describe('Maqsood32595 Child-Grandchild Fractal Hierarchy Verification', () => {
   it('mounts all 6 parents, 21 children, and 10 grandchildren with clean isolation and disposal', async () => {
-    const { rootEl, canvasEl } = makeDomMocks();
+    const { rootEl, canvasEl, removed } = makeDomMocks();
     const kernel = new FractalKernel(
       {
         fixedStepHz: manifestData.kernel.fixedStepHz,
@@ -72,6 +76,11 @@ describe('Maqsood32595 Child-Grandchild Fractal Hierarchy Verification', () => {
     for (const p of parents) kernel.registerCell(p);
 
     await kernel.boot();
+
+    for (const control of ['btn','rank']) {
+      expect(removed.has(`[data-testid="${control}-endless"]`)).toBe(false);
+      expect(removed.has(`[data-testid="${control}-dodge"]`)).toBe(!sliceIds.includes('dodge-traffic'));
+    }
 
     const tree = parents.map((p) => p.getHierarchy?.());
     let totalChildren = 0;

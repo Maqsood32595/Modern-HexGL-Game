@@ -26,6 +26,23 @@ describe('PIET | switch isolation and storage', () => {
     } finally { kernel.dispose(); }
   });
 
+  it('ignores old mode selectors without losing the rest of a saved setup', async () => {
+    const {kernel} = makeHeadlessKernel();
+    try {
+      await kernel.boot();
+      for (const previous of [true,false]) {
+        kernel.commands.dispatch('app.useSetup',{setup:'A',replace:{
+          endless:false,'dodge-traffic':previous, pickupHud:false, endlessRanks:true,
+        }});
+        expect(kernel.session.getSaveData().slices).toEqual({pickupHud:false,endlessRanks:true});
+        kernel.commands.dispatch('app.startRace',{endless:true});
+        expect(kernel.snapshots.current.phase).toBe('COUNTDOWN');
+        expect(kernel.snapshots.current.rules.dodgeMode).toBe(false);
+        kernel.commands.dispatch('app.returnToMenu',{});
+      }
+    } finally {kernel.dispose();}
+  });
+
   it('keeps settings separate while sharing one garage, and rejects mid-race changes', async () => {
     const {kernel} = makeHeadlessKernel();
     try {

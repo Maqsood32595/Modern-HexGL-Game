@@ -9,7 +9,6 @@ for (const track of TRACK_CATALOG) {
       await kernel.boot();
       const {commands,events,snapshots} = kernel;
       commands.dispatch('app.selectTrack',{trackId:track.id});
-      commands.dispatch('app.setSlice',{id:'dodge-traffic',enabled:true});
       commands.dispatch('app.startRace',{});
       const snap = snapshots.current, c = snap.pickups;
       const totalSpeed = trackCell.getBoostPads().length, totalHealth = trackCell.getRepairPads().length;
