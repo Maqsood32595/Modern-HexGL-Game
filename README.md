@@ -57,7 +57,7 @@ Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The
 
 **Finish grandstands** adds spectators, flags and a checkered stripe on the starting grid. The overhead sign lights up for the final lap. You can turn the stands off under **Settings → Game Features → Race**.
 
-**Next race after a win** starts the next active circuit seven seconds after a first-place finish. Quick races wrap from the last circuit to the first. Career follows the next unlocked event and stops at the final event. Press **Next** to race immediately or **Stay** to keep reading. **Race Again** and **Main Menu** cancel the countdown. Disable automatic starts under **Settings → Game Features → Race**.
+**Next race after a win** adds a **Next Race** button when you finish first. The results stay on screen until you choose **Next Race**, **Race Again** or **Main Menu**. Quick races wrap from the last circuit to the first. Career follows the next unlocked event and stops at the final event. You can turn off the winner shortcut under **Settings → Game Features → Race**.
 
 **Career** has four cups of ten events. Finish to unlock the next race. Each event awards one star for finishing, one for placing and one for the listed driving goal. Your best result stays on the card. Shorter races pay a proportional finish bonus.
 

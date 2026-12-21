@@ -65,7 +65,6 @@ export class FeatureHost {
 
   step(dt: number): void { for (const f of this.active) f.step?.(dt); }
   afterStep(dt:number): void { for (const f of this.active) f.afterStep?.(dt); }
-  resultsStep(dt: number): void { for (const f of this.active) f.resultsStep?.(dt); }
   frame(dt: number): void { for (const f of this.active) f.frame?.(dt); }
 
   private unmount(): void {

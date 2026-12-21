@@ -47,12 +47,12 @@ export async function featureChecks(browser, url, test) {
     await click('event-0');
     await expect(root).toHaveAttribute('data-phase','RESULTS',{timeout:70000});
     await expect(byId('career-next')).toBeVisible();
+    await expect(byId('btn-stay')).toHaveCount(0);
+    await expect(byId('next-seconds')).toHaveCount(0);
     if (available('winner-advance') && (await byId('res-subtitle').textContent()).includes('POS 1/')) {
+      await expect(byId('career-next')).toHaveAccessibleName('Next Race');
       await expect(byId('career-next')).toContainText('FRACTAL WARP CANYON');
-      await click('btn-stay');
-      await expect(byId('next-seconds')).toHaveCount(0);
-      await expect(byId('career-next')).toBeVisible();
-    } else await expect(byId('next-seconds')).toHaveCount(0);
+    }
     await click('btn-finish-menu');
     await page.reload();
     await click('btn-career');

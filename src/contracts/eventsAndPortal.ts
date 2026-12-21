@@ -85,6 +85,7 @@ export interface GameCommands {
   'app.selectDifficulty': { difficulty: DifficultyTier };
   'app.setCallsign': { callsign: string };
   'app.startRace': { endless?: boolean; dodge?: boolean; career?:number; solo?:boolean };
+  'app.nextRace': Record<string, never>;
   'app.restartRace': Record<string, never>;
   'app.returnToMenu': Record<string, never>;
   'app.togglePause': { reason?: PauseReason };
