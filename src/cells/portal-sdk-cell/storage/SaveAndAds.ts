@@ -1,9 +1,9 @@
 import { compareEndless } from '../../../shared/utils/endlessRanks';
 import { sanitizeSlices } from '../../../kernel/SliceSwitches';
-import { CRAFT_CATALOG, DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
+import { STARTER_CRAFT, CRAFT_CATALOG, DEFAULT_AUDIO_SETTINGS } from '../../../config/gameConfig';
 import type { PortalAdapter, RewardType } from '../../../contracts/eventsAndPortal';
 import type { CraftId, DifficultyTier, LeaderboardEntry, SaveData, TrackId } from '../../../contracts/simulation';
-import { createDefaultSaveData } from '../../../kernel/SessionStore';
+import { createDefaultSaveData, SAVE_VERSION } from '../../../kernel/SessionStore';
 
 const SAVE_KEY = 'hexgl_evolution_save_v1';
 
@@ -25,9 +25,15 @@ export class SaveRepository {
       // Preserve purchases made before Feisar replaced the old fourth hull.
       const migrate = (id: string): CraftId => id === 'spectre-r3' ? 'feisar' : id as CraftId;
       if (parsed.selectedCraftId) parsed.selectedCraftId = migrate(parsed.selectedCraftId);
-      const unlocked = Array.isArray(parsed.unlockedCrafts)
-        ? Array.from(new Set(['hex-mk1f' as CraftId, ...parsed.unlockedCrafts.map(migrate).filter((c): c is CraftId => VALID_CRAFTS.has(c))]))
-        : (['hex-mk1f'] as CraftId[]);
+      const purchases = Array.isArray(parsed.unlockedCrafts) ? parsed.unlockedCrafts.map(migrate) : [];
+      // Before v3 every profile was granted HEX. Keep an upgraded HEX available
+      // so a player can still use paid parts, but don't grant a free flagship.
+      const legacy = (parsed.schemaVersion ?? 1) < 3;
+      const upgrades = parsed.parts?.['hex-mk1f'];
+      const invested = Array.isArray(upgrades) && upgrades.slice(0,8).some(n => Number.isInteger(n) && n > 0 && n <= 3);
+      const unlocked = Array.from(new Set<CraftId>([STARTER_CRAFT, ...purchases.filter(id =>
+        VALID_CRAFTS.has(id) && (id !== 'hex-mk1f' || !legacy || invested)
+      )]));
       const leaderboard: LeaderboardEntry[] = Array.isArray(parsed.leaderboard)
         ? parsed.leaderboard
             .map(e => e && ({ ...e, craftId: migrate(e.craftId) }))
@@ -47,12 +53,12 @@ export class SaveRepository {
         if (['low', 'medium', 'high'].includes(saved.qualityTier)) settings.qualityTier = saved.qualityTier;
       }
       return {
-        schemaVersion: 2,
+        schemaVersion: SAVE_VERSION,
         slices: sanitizeSlices(parsed.slices),
         setup: parsed.setup === 'B' ? 'B' : 'A',
         otherSlices: parsed.otherSlices ? sanitizeSlices(parsed.otherSlices) : undefined,
         selectedTrackId: parsed.selectedTrackId && VALID_TRACKS.has(parsed.selectedTrackId) ? parsed.selectedTrackId : 'cityscape-reborn',
-        selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : 'hex-mk1f',
+        selectedCraftId: parsed.selectedCraftId && unlocked.includes(parsed.selectedCraftId) ? parsed.selectedCraftId : STARTER_CRAFT,
         selectedDifficulty: parsed.selectedDifficulty && VALID_DIFFS.has(parsed.selectedDifficulty) ? parsed.selectedDifficulty : 'normal',
         unlockedCrafts: unlocked,
         pilotNamed:typeof parsed.callsign==='string' && !!parsed.callsign.trim() &&

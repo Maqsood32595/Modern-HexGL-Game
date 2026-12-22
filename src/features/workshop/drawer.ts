@@ -1,6 +1,6 @@
 import type { FeatureContext } from '../../contracts/feature';
 import type { CraftId, SaveData } from '../../contracts/simulation';
-import { getCraftSpec } from '../../config/gameConfig';
+import { STARTER_CRAFT, getCraftSpec } from '../../config/gameConfig';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 import { upgradePercent, upgradeValue } from '../../shared/upgradeStats';
 import './drawer.css';
@@ -70,7 +70,7 @@ export function workshopDrawer(ctx:FeatureContext,prices:readonly number[],insta
     const save=session.getSaveData();
     const id=snap.craftId;
     const ship=getCraftSpec(id);
-    const hull=snap.tierBonuses?ship:getCraftSpec('hex-mk1f');
+    const hull=snap.tierBonuses?ship:getCraftSpec(STARTER_CRAFT);
     const level=snap.rules.parts[slot]??0;
     const cost=prices[level];
     const allowed=sliceEnabled(save.slices,'coinProgression');

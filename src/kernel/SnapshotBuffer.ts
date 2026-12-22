@@ -1,5 +1,5 @@
 import { baseRules } from '../contracts/feature';
-import { GAMEPLAY_CONFIG, PHYSICS_CONFIG } from '../config/gameConfig';
+import { STARTER_CRAFT, GAMEPLAY_CONFIG, PHYSICS_CONFIG } from '../config/gameConfig';
 import type { SnapshotService } from '../contracts/kernel';
 import type { CollisionResult, MotionProposal, RaceSnapshot, RivalSnapshot, ShipState, TrackSample } from '../contracts/simulation';
 
@@ -47,7 +47,7 @@ export class SnapshotBuffer implements SnapshotService {
   readonly current: RaceSnapshot = {
     phase: 'BOOT',
     trackId: 'cityscape-reborn',
-    craftId: 'hex-mk1f',
+    craftId: STARTER_CRAFT,
     rules: baseRules(),
     pickupCoins: 0,
     dodges: 0,

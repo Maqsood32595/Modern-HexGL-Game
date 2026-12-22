@@ -34,20 +34,22 @@ On touchscreens, hold a steering button and **Drift** or **Boost** together. Fol
 
 **Start Race** runs three laps. Select **Class** on the launch grid to cycle through Easy, Medium and Hard. Competitive pilots react to your recent pace, look for passing lanes and spend finite boost. Their speed, acceleration and energy recovery vary by difficulty. Ship contact slows both craft and throws sparks from the impact point.
 
-Everyone uses the HEX MKI-F on a new save until the first finish. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
+Everyone uses FEISAR on a new save until the first finish. Spend coins in **Garage** to unlock better ships. Preview them with the arrow keys or thumbnails, drag to rotate and scroll or pinch to zoom. Unlock and equip are separate actions.
 
 | Ship | Coins | Easy cruising speed | Shield |
 | --- | ---: | ---: | ---: |
-| HEX MKI-F | Free | 360 km/h | 100 |
-| Phantom X1 | 250 | 378 km/h | 110 |
-| Vortex S2 | 500 | 400 km/h | 122 |
-| Feisar | 850 | 421 km/h | 140 |
-| Halo GT | 1,800 | 450 km/h | 160 |
-| Talon | 2,300 | 461 km/h | 166 |
-| Dart | 2,950 | 475 km/h | 174 |
-| Ray | 3,750 | 490 km/h | 185 |
+| FEISAR | Free | 360 km/h | 100 |
+| Halo GT | 250 | 378 km/h | 110 |
+| Talon | 500 | 400 km/h | 122 |
+| Dart | 850 | 421 km/h | 140 |
+| Ray | 1,800 | 450 km/h | 160 |
+| Vortex S2 | 2,300 | 461 km/h | 166 |
+| Phantom X1 | 2,950 | 475 km/h | 174 |
+| HEX MKI-F | 3,750 | 490 km/h | 185 |
 
-The speeds above use factory settings. Feisar retains its original save slot and purchases. Select the equipped ship and open **Workshop** at the top left of the Garage. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Select a part to preview it for free. **Show installed** returns to your current ship. Only **Upgrade** spends coins. Select **Workshop** again or press Escape to close the drawer. A second Escape returns to the menu.
+The speeds above use factory settings. Turn off **Garage by tier** for the previous display order. Prices and performance stay the same. Older saves keep purchased ships and parts. FEISAR replaces the old free HEX, and players who upgraded HEX also keep it.
+
+Select the equipped ship and open **Workshop** at the top left of the Garage. Thrusters, engine, fins, pad amplifier, boost tank, slipstream, hull armour and repair kit each have three levels. Each part costs 55, 140 and 310 coins for successive levels. Select a part to preview it for free. **Show installed** returns to your current ship. Only **Upgrade** spends coins. Select **Workshop** again or press Escape to close the drawer. A second Escape returns to the menu.
 
 Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The percentage shows how far you have upgraded the part. Ships keep their own factory performance. Hull armour reduces incoming damage while shield capacity stays the same.
 

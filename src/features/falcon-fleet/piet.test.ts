@@ -15,8 +15,8 @@ it.each([true,false])('offers the right number of distinct hulls (%s)',async ena
 
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-it('keeps the supplied WebGL racer and both of its original texture maps in slot four',()=>{
-  const id=fleet({expandedFleet:true})[3]!;
+it('keeps the supplied WebGL racer and both of its original texture maps in the starter slot',()=>{
+  const id=fleet({expandedFleet:true})[0]!;
   expect(id.name).toBe('FEISAR');
   const b=readFileSync('public/'+id.glbUrl);
   expect(createHash('sha256').update(b).digest('hex')).toBe('04d269eab378110eb3888adcd7be5c6c705572903ac7238e5d13fd4ffc0205e4');

@@ -1,7 +1,7 @@
 import type { Scene } from 'three';
 import type { CellContext } from '../contracts/kernel';
 import { baseRules, type GameFeature, type ActiveFeature } from '../contracts/feature';
-import { fleet } from '../config/gameConfig';
+import { STARTER_CRAFT, fleet, raceSpec } from '../config/gameConfig';
 import { features, sliceEnabled } from './SliceSwitches';
 
 const modules = import.meta.glob<GameFeature>('../features/*/index.ts', { eager: true, import: 'default' });
@@ -56,7 +56,8 @@ export class FeatureHost {
       if (instance) this.active.push(instance);
     }
     if(!fleet(snap.rules).some(c=>c.id===snap.craftId)){
-      snap.craftId='hex-mk1f';
+      snap.craftId=STARTER_CRAFT;
+      snap.ship.shield=snap.previousShip.shield=raceSpec(snap).shieldCapacity;
       ctx.session.updateSaveData(save=>{save.selectedCraftId=snap.craftId;});
       ctx.events.emit('craft.selected',{craftId:snap.craftId,unlocked:true});
     }

@@ -40,45 +40,53 @@ export const PHYSICS_CONFIG = {
   hoverBobFrequency: 3.8,
 } as const;
 
+export const STARTER_CRAFT = 'feisar' as const satisfies CraftId;
 const baseFleet: readonly CraftSpec[] = [
   {
-    id: 'hex-mk1f', name: 'HEX MKI-F', className: 'BALANCED CLASS',
+    id: 'hex-mk1f', name: 'HEX MKI-F', className: 'FLAGSHIP',
     glbUrl: './assets/ships/hexmk1f.glb', primaryHex: 0x2674c4, accentHex: 0xff8a00,
-    unlockCost: 0, speedMult: 1, accelMult: 1, steerMult: 1, shieldCapacity: 100,
-    description: 'Twin turbines and predictable handling for your first flight.',
+    unlockCost: 3750, speedMult: 1.36, accelMult: 1.49, steerMult: 1.47, shieldCapacity: 185,
+    description: 'Twin turbines, the fastest launch and the strongest shields in the fleet.',
   },
   {
     id: 'phantom-x1', name: 'PHANTOM X1', className: 'AGILITY CLASS',
     glbUrl: './assets/ships/phantom_x1.glb', primaryHex: 0xf1f5f9, accentHex: 0xff4c29,
-    unlockCost: 250, speedMult: 1.05, accelMult: 1.09, steerMult: 1.12, shieldCapacity: 110,
+    unlockCost: 2950, speedMult: 1.32, accelMult: 1.45, steerMult: 1.43, shieldCapacity: 174,
     description: 'Faster turn-in and a lighter frame for tighter corners.',
   },
   {
     id: 'vortex-s2', name: 'VORTEX S2', className: 'VELOCITY CLASS',
     glbUrl: './assets/ships/vortex_s2.glb', primaryHex: 0xdbeafe, accentHex: 0x00e5ff,
-    unlockCost: 500, speedMult: 1.11, accelMult: 1.18, steerMult: 1.18, shieldCapacity: 122,
+    unlockCost: 2300, speedMult: 1.28, accelMult: 1.39, steerMult: 1.4, shieldCapacity: 166,
     description: 'A split hull with extra thrust to pull out of a drift.',
   },
   {
-    id: 'feisar', name: 'FEISAR', className: 'ENDURANCE CLASS',
+    id: 'feisar', name: 'FEISAR', className: 'BALANCED CLASS',
     glbUrl: './assets/ships/feisar.glb', primaryHex: 0x7cd4ff, accentHex: 0xff853c,
-    unlockCost: 850, speedMult: 1.17, accelMult: 1.26, steerMult: 1.25, shieldCapacity: 140,
-    description: 'Reinforced shields help you keep your speed after a hit.',
+    unlockCost: 0, speedMult: 1, accelMult: 1, steerMult: 1, shieldCapacity: 100,
+    description: 'Steady handling and predictable acceleration for your first flight.',
   },
   {
-    id: 'halo-gt', name: 'HALO GT', className: 'APEX CLASS',
+    id: 'halo-gt', name: 'HALO GT', className: 'RING CLASS',
     glbUrl: './assets/ships/halo_gt.glb', primaryHex: 0xffa82b, accentHex: 0x49ffff,
-    unlockCost: 1800, speedMult: 1.25, accelMult: 1.35, steerMult: 1.35, shieldCapacity: 160,
+    unlockCost: 250, speedMult: 1.05, accelMult: 1.09, steerMult: 1.12, shieldCapacity: 110,
     description: 'A single ring drive and swept wings deliver a quicker launch.',
   },
 ] as const;
 
 const hangars=import.meta.glob<readonly CraftSpec[]>('../features/*/hulls.ts',{eager:true,import:'default'});
-export const CRAFT_CATALOG:readonly CraftSpec[]=[...baseFleet,...Object.values(hangars).flat()];
-export const fleet=(rules:{expandedFleet:boolean})=>rules.expandedFleet?CRAFT_CATALOG:baseFleet;
+// Preserve model identity and save keys across garage layouts. Tier order alone
+// determines progression. A display preference never changes the shop price.
+const models = [...baseFleet, ...Object.values(hangars).flat()];
+const byTier = (a: CraftSpec, b: CraftSpec) => a.unlockCost - b.unlockCost;
+const coreByTier = [...baseFleet].sort(byTier);
+export const CRAFT_CATALOG: readonly CraftSpec[] = [...models].sort(byTier);
+export const fleet = (rules: { expandedFleet:boolean }) => rules.expandedFleet ? CRAFT_CATALOG : coreByTier;
+export const garageFleet = (rules: { expandedFleet:boolean }, tierOrder:boolean) =>
+  tierOrder ? fleet(rules) : (rules.expandedFleet ? models : baseFleet);
 
 export function raceSpec(snap: { craftId: CraftId; tierBonuses: boolean }): CraftSpec {
-  return getCraftSpec(snap.tierBonuses ? snap.craftId : 'hex-mk1f');
+  return getCraftSpec(snap.tierBonuses ? snap.craftId : STARTER_CRAFT);
 }
 
 export function getCraftSpec(id: CraftId): CraftSpec {

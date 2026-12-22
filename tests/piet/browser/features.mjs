@@ -74,7 +74,7 @@ export async function featureChecks(browser, url, test) {
     await page.addInitScript(()=>{
       const key='hexgl_evolution_save_v1';
       if(!globalThis.localStorage.getItem(key))globalThis.localStorage.setItem(key,JSON.stringify({
-        credits:505,unlockedCrafts:['hex-mk1f','phantom-x1'],
+        credits:505,unlockedCrafts:['feisar','phantom-x1'],
       }));
     });
     await page.goto(url);
@@ -107,7 +107,7 @@ export async function featureChecks(browser, url, test) {
     await click('btn-workshop');
     await page.reload();
     await click('btn-open-garage');
-    await click('craft-btn-hex-mk1f');
+    await click('craft-btn-feisar');
     await expect(byId('tune-1')).toHaveAttribute('aria-valuenow','100');
     await expect(byId('garage-credits')).toHaveText('0');
     await expect(byId('garage-sheet')).toContainText('379');
@@ -167,12 +167,12 @@ export async function featureChecks(browser, url, test) {
     await click('btn-close-settings');
     await click('btn-open-garage');
     await page.keyboard.press('ArrowRight');
-    await expect(root).toHaveAttribute('data-garage-model','phantom-x1');
+    await expect(root).toHaveAttribute('data-garage-model','halo-gt');
     await expect(byId('garage-credits')).toHaveText('500');
     await click('garage-action');
     await expect(byId('garage-credits')).toHaveText('250');
     await expect(byId('garage-action')).toHaveText('EQUIP SHIP');
-    await expect(byId('menu-craft-name')).toContainText('HEX MKI-F');
+    await expect(byId('menu-craft-name')).toContainText('FEISAR');
     await click('garage-action');
     await expect(byId('garage-action')).toBeDisabled();
     await page.keyboard.press('Escape');
@@ -186,11 +186,11 @@ export async function featureChecks(browser, url, test) {
     await click('btn-open-garage');
     await expect(root).toHaveAttribute('data-garage-renderer','static');
     await expect(byId('garage-credits')).toHaveText('250');
-    await expect(byId('garage-name')).toHaveText('PHANTOM X1');
+    await expect(byId('garage-name')).toHaveText('HALO GT');
     await expect(byId('garage-sheet')).toContainText('STARTER STATS');
     await expect(byId('garage-action')).toContainText('EQUIPPED');
     await expect(page.locator('.still-ship')).toBeVisible();
-    await click('craft-btn-feisar');
+    await click('craft-btn-hex-mk1f');
     await expect(byId('garage-action')).toBeDisabled();
     await click('btn-close-garage');
     await features();
@@ -200,7 +200,7 @@ export async function featureChecks(browser, url, test) {
     await click('btn-close-settings');
     await click('btn-open-garage');
     await expect(root).toHaveAttribute('data-garage-renderer','webgl2');
-    await expect(root).toHaveAttribute('data-garage-model','phantom-x1');
+    await expect(root).toHaveAttribute('data-garage-model','halo-gt');
     expect(errors).toEqual([]);
   });
 

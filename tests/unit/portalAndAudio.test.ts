@@ -100,7 +100,7 @@ describe('Portal storage, Playgama hardened rewarded gate & audio DSP structure'
     });
     const save = await new SaveRepository(adapter).load();
     expect(save.credits).toBe(172);
-    expect(save.unlockedCrafts).toEqual(['hex-mk1f', 'feisar']);
+    expect(save.unlockedCrafts).toEqual(['feisar']);
     expect(save.selectedCraftId).toBe('feisar');
     expect(save.leaderboard?.[0]?.craftId).toBe('feisar');
   });

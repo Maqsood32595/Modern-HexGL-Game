@@ -14,19 +14,19 @@ describe('Garage progression', () => {
       const purchase = { craftId: first.id };
       commands.dispatch('app.unlockCraft', purchase);
       commands.dispatch('app.selectCraft', purchase);
-      expect(save.unlockedCrafts).toEqual(['hex-mk1f']);
-      session.updateSaveData(d => { d.credits = first.unlockCost + 500; });
+      expect(save.unlockedCrafts).toEqual(['feisar']);
+      session.updateSaveData(d => { d.credits = first.unlockCost + 2300; });
       commands.dispatch('app.unlockCraft', purchase);
       commands.dispatch('app.unlockCraft', purchase);
-      expect(save.credits).toBe(500);
-      expect(save.unlockedCrafts).toEqual(['hex-mk1f', first.id]);
-      expect(snap.craftId).toBe('hex-mk1f');
+      expect(save.credits).toBe(2300);
+      expect(save.unlockedCrafts).toEqual(['feisar', first.id]);
+      expect(snap.craftId).toBe('feisar');
       commands.dispatch('app.selectCraft', purchase);
       expect(save.selectedCraftId).toBe(first.id);
       commands.dispatch('app.startRace', {});
       commands.dispatch('app.unlockCraft', { craftId: 'vortex-s2' });
-      commands.dispatch('app.selectCraft', { craftId: 'hex-mk1f' });
-      expect(save.credits).toBe(500);
+      commands.dispatch('app.selectCraft', { craftId: 'feisar' });
+      expect(save.credits).toBe(2300);
       expect(snap.craftId).toBe(first.id);
       expect(snap.ship.shield).toBe(first.shieldCapacity);
     } finally {

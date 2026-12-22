@@ -1,6 +1,7 @@
 import type { GameFeature } from '../../contracts/feature';
 
 import type { SaveData,CraftId } from '../../contracts/simulation';
+import { STARTER_CRAFT } from '../../config/gameConfig';
 import { workshopDrawer } from './drawer';
 import { sliceEnabled } from '../../kernel/SliceSwitches';
 
@@ -8,7 +9,7 @@ export const costs=[55,140,310];
 
 export function install(save:SaveData,id:CraftId,i:number,quoted:number){
   if(!sliceEnabled(save.slices,'coinProgression')||
-    (id!=='hex-mk1f'&&!save.unlockedCrafts?.includes(id))||
+    (id!==STARTER_CRAFT&&!save.unlockedCrafts?.includes(id))||
     !Number.isInteger(i)||i<0||i>=8)return false;
   const parts=save.parts?.[id]??Array<number>(8).fill(0);
   const level=parts[i]??0, cost=costs[level];
