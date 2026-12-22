@@ -18,7 +18,7 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     kernel.commands.dispatch('app.startRace', {});
     for (let i = 0; i < 360; i++) kernel.stepSimulation();
     expect(kernel.snapshots.current.phase).toBe('RACING');
-    expect(kernel.snapshots.current.rivals.every(r => r.craftId === 'hex-mk1f')).toBe(true);
+    expect(kernel.snapshots.current.rivals.every(r => r.craftId === 'feisar')).toBe(true);
     // Pilot steers against the signed curvature, saving boost for straights.
 
     for (let i = 0; i < 12_000 && finishEvents === 0; i++) {
@@ -44,12 +44,12 @@ describe('FractalKernel headless 120Hz race lifecycle integration', () => {
     expect(kernel.snapshots.current.position).toBe(1);
     expect(credits).toBeGreaterThanOrEqual(300);
     kernel.commands.dispatch('app.returnToMenu', {});
-    kernel.commands.dispatch('app.unlockCraft', { craftId: 'phantom-x1' });
-    kernel.commands.dispatch('app.selectCraft', { craftId: 'phantom-x1' });
+    kernel.commands.dispatch('app.unlockCraft', { craftId: 'halo-gt' });
+    kernel.commands.dispatch('app.selectCraft', { craftId: 'halo-gt' });
     expect(kernel.session.getSaveData().credits).toBe(credits - 250);
     kernel.commands.dispatch('app.startRace', {});
     const snap = kernel.snapshots.current;
-    expect(snap.craftId).toBe('phantom-x1');
+    expect(snap.craftId).toBe('halo-gt');
     expect(new Set([snap.craftId, ...snap.rivals.map(r => r.craftId)]).size).toBe(4);
     kernel.dispose();
   });

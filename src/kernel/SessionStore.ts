@@ -1,17 +1,19 @@
 import { sanitizeSlices } from './SliceSwitches';
-import { DEFAULT_AUDIO_SETTINGS } from '../config/gameConfig';
+import { STARTER_CRAFT, DEFAULT_AUDIO_SETTINGS } from '../config/gameConfig';
 import type { SessionService, TypedEventBus } from '../contracts/kernel';
 import type { AudioSettings, SaveData } from '../contracts/simulation';
 
+export const SAVE_VERSION = 3;
+
 export function createDefaultSaveData(): SaveData {
   return {
-    schemaVersion: 2,
+    schemaVersion: SAVE_VERSION,
     slices: {},
     setup: 'A',
     selectedTrackId: 'cityscape-reborn',
-    selectedCraftId: 'hex-mk1f',
+    selectedCraftId: STARTER_CRAFT,
     selectedDifficulty: 'normal',
-    unlockedCrafts: ['hex-mk1f'],
+    unlockedCrafts: [STARTER_CRAFT],
     callsign: 'ACE-01',
     leaderboard: [],
     endlessRanks: [],
@@ -36,7 +38,7 @@ export class SessionStore implements SessionService {
   replaceSaveData(next: SaveData): void {
     const defaults = createDefaultSaveData();
     const unlocked = Array.isArray(next.unlockedCrafts) && next.unlockedCrafts.length > 0
-      ? Array.from(new Set(['hex-mk1f' as const, ...next.unlockedCrafts]))
+      ? Array.from(new Set([STARTER_CRAFT, ...next.unlockedCrafts]))
       : defaults.unlockedCrafts;
     this.state = {
       ...defaults,
@@ -44,7 +46,7 @@ export class SessionStore implements SessionService {
       slices: sanitizeSlices(next.slices),
       setup: next.setup === 'B' ? 'B' : 'A',
       otherSlices: next.otherSlices ? sanitizeSlices(next.otherSlices) : undefined,
-      schemaVersion: 2,
+      schemaVersion: SAVE_VERSION,
       unlockedCrafts: unlocked,
       dodgeRanks: Array.isArray(next.dodgeRanks) ? next.dodgeRanks.slice(0, 8) : [],
       endlessRanks: Array.isArray(next.endlessRanks) ? next.endlessRanks.slice(0, 8) : [],

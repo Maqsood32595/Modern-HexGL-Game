@@ -1,5 +1,5 @@
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
-import { fleet as available, DIFFICULTY_PROFILES, getCraftSpec } from '../../../../config/gameConfig';
+import { STARTER_CRAFT, fleet, garageFleet, DIFFICULTY_PROFILES, getCraftSpec } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId, CraftSpec, DifficultyTier } from '../../../../contracts/simulation';
 import { upgradePercent, upgradeValue } from '../../../../shared/upgradeStats';
@@ -141,7 +141,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     );
   }
 
-  private get catalog(){return available(this.ctx.snapshots.current.rules);}
+  private get catalog(){return garageFleet(this.ctx.snapshots.current.rules, sliceEnabled(this.ctx.session.getSaveData().slices,'tierOrder'));}
 
   open(): void {
     this.isOpen = true;
@@ -194,7 +194,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
   }
 
   private owns(id:CraftId): boolean {
-    return this.ctx.session.getSaveData().unlockedCrafts?.includes(id) ?? id === 'hex-mk1f';
+    return this.ctx.session.getSaveData().unlockedCrafts?.includes(id) ?? id === STARTER_CRAFT;
   }
 
   private refresh(): void {
@@ -205,22 +205,25 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     const active = equipped === selected;
     const missing = selected.unlockCost - save.credits;
     this.el('[data-testid="garage-credits"]').textContent = save.credits.toLocaleString('en-US');
-    const fleet = this.el('.fleet');
-    if (fleet.childElementCount!==this.catalog.length) {
-      fleet.style.setProperty('--slots',String(this.catalog.length));
-      fleet.innerHTML = this.catalog.map((c,i)=>`
+    const tiers = fleet(this.ctx.snapshots.current.rules);
+    const grid = this.el('.fleet');
+    const order = this.catalog.map(c=>c.id).join(',');
+    if (grid.dataset.order !== order) {
+      grid.dataset.order = order;
+      grid.style.setProperty('--slots',String(this.catalog.length));
+      grid.innerHTML = this.catalog.map((c,i)=>`
         <button class="craft-card" data-index="${i}" data-testid="craft-btn-${c.id}" type="button">
-          <span class="tier">${number(i+1)}</span>
+          <span class="tier">${number(tiers.indexOf(c)+1)}</span>
           <img alt="" src="./assets/ships/${c.id}.webp" draggable="false"/>
           <span class="ship-name">${c.name}</span>
           <span class="ownership"></span>
         </button>`).join('');
     }
-    fleet.querySelectorAll('.craft-card').forEach((btn,i)=>{
+    grid.querySelectorAll('.craft-card').forEach((btn,i)=>{
       const c = this.catalog[i]!;
-      if(i===this.current&&fleet.scrollWidth>fleet.clientWidth){
+      if(i===this.current&&grid.scrollWidth>grid.clientWidth){
         const card=btn as HTMLElement;
-        fleet.scrollLeft=card.offsetLeft-(fleet.clientWidth-card.offsetWidth)/2;
+        grid.scrollLeft=card.offsetLeft-(grid.clientWidth-card.offsetWidth)/2;
       }
       btn.setAttribute('aria-pressed',String(this.current===i));
       btn.querySelector('.ownership')!.innerHTML = c===equipped ? check + '<b>EQUIPPED</b>' : this.owns(c.id) ? check : locked;
@@ -229,7 +232,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     const upgrades = sliceEnabled(save.slices, 'tierBonuses');
     const enabled=sliceEnabled(save.slices,'workshop');
     const parts=enabled ? save.parts?.[selected.id]??[] : [];
-    const baseline = specs(upgrades ? equipped : this.catalog[0]!,enabled?save.parts?.[equipped.id]??[]:[]);
+    const baseline = specs(upgrades ? equipped : tiers[0]!,enabled?save.parts?.[equipped.id]??[]:[]);
     const toggle=this.root.querySelector<HTMLButtonElement>('[data-testid="btn-workshop"]');
     if(toggle){
       toggle.disabled=!active||!this.ready;
@@ -238,10 +241,10 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     const labels = ['Top speed','Acceleration','Steering','Shield'];
     const units = ['km/h','m/s²','m/s','HP'];
     this.el('.bay-sheet').innerHTML = `
-      <div class="bay-tier">TIER ${number(this.current+1)} <i></i> ${upgrades ? selected.className : 'STARTER STATS'}</div>
+      <div class="bay-tier">TIER ${number(tiers.indexOf(selected)+1)} <i></i> ${upgrades ? selected.className : 'STARTER STATS'}</div>
       <h3 data-testid="garage-name">${selected.name}</h3>
       <p>${selected.description}</p>
-      <div class="stats">${specs(upgrades ? selected : this.catalog[0]!,parts).map((value,i)=>{
+      <div class="stats">${specs(upgrades ? selected : tiers[0]!,parts).map((value,i)=>{
         const level=parts[slots[i]!]??0;
         const pct=upgradePercent(level);
         const protection=slots[i]===6 && level ? ' · −'+upgradeValue(selected,6,level)+'% damage' : '';

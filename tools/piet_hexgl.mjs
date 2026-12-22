@@ -193,8 +193,11 @@ async function runPiet() {
 
       await page.click('[data-testid="btn-open-garage"]');
       const craftCount = await page.locator('.craft-card').count();
-      const roster=['hex-mk1f','phantom-x1','vortex-s2','feisar','halo-gt'];
+      const roster=['feisar','halo-gt'];
       if(existsSync('src/features/falcon-fleet/hulls.ts'))roster.push('talon','dart','ray');
+      roster.push('vortex-s2','phantom-x1','hex-mk1f');
+      const order=await page.locator('.craft-card').evaluateAll(cards=>cards.map(c=>c.dataset.testid));
+      assert(order.join()===roster.map(id=>'craft-btn-'+id).join(),'Wrong tier order');
       assert(craftCount === roster.length, `Expected ${roster.length} craft cards in Garage, got ${craftCount}`);
       for (const id of roster) {
         await page.getByTestId('craft-btn-' + id).click();

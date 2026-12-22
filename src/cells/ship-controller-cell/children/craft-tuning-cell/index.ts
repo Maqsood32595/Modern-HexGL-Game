@@ -1,6 +1,6 @@
 import { thrustFactor, speedFactor, steeringFactor } from '../../../../shared/upgradeStats';
 import { sliceEnabled } from '../../../../kernel/SliceSwitches';
-import { fleet, DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
+import { STARTER_CRAFT, fleet, DIFFICULTY_PROFILES, getCraftSpec, raceSpec, PHYSICS_CONFIG } from '../../../../config/gameConfig';
 import type { CellContext, SubCell } from '../../../../contracts/kernel';
 import type { CraftId } from '../../../../contracts/simulation';
 import manifest from './cell.manifest.json';
@@ -34,7 +34,7 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
       context.commands.handle('app.selectCraft', ({ craftId }) => {
         if (context.snapshots.current.phase !== 'MENU'||!fleet(context.snapshots.current.rules).some(c=>c.id===craftId)) return;
         const save = context.session.getSaveData();
-        const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
+        const unlockedList = save.unlockedCrafts ?? [STARTER_CRAFT];
         const isUnlocked = unlockedList.includes(craftId);
         if (!isUnlocked) {
           context.events.emit('craft.selected', { craftId, unlocked: false });
@@ -51,12 +51,12 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
         if (context.snapshots.current.phase !== 'MENU'||!fleet(context.snapshots.current.rules).some(c=>c.id===craftId)) return;
         const spec = getCraftSpec(craftId);
         const save = context.session.getSaveData();
-        const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
+        const unlockedList = save.unlockedCrafts ?? [STARTER_CRAFT];
         if (!sliceEnabled(save.slices, 'coinProgression')) return;
         if (craftId !== spec.id || unlockedList.includes(craftId) || save.credits < spec.unlockCost) return;
         const nextSave = context.session.updateSaveData((d) => {
           d.credits -= spec.unlockCost;
-          const prev = d.unlockedCrafts ?? ['hex-mk1f'];
+          const prev = d.unlockedCrafts ?? [STARTER_CRAFT];
           d.unlockedCrafts = Array.from(new Set([...prev, craftId]));
         });
         context.events.emit('craft.unlocked', { craftId, remainingCredits: nextSave.credits });
@@ -72,9 +72,9 @@ export class CraftTuningChildCell implements SubCell<CellContext> {
       }),
       context.events.on('storage.loaded', (save) => {
         context.snapshots.current.tierBonuses = sliceEnabled(save.slices, 'tierBonuses');
-        const cid: CraftId = save.selectedCraftId ?? 'hex-mk1f';
-        const unlockedList = save.unlockedCrafts ?? ['hex-mk1f'];
-        const resolvedId = unlockedList.includes(cid) ? cid : 'hex-mk1f';
+        const cid: CraftId = save.selectedCraftId ?? STARTER_CRAFT;
+        const unlockedList = save.unlockedCrafts ?? [STARTER_CRAFT];
+        const resolvedId = unlockedList.includes(cid) ? cid : STARTER_CRAFT;
         context.snapshots.current.craftId = resolvedId;
         context.snapshots.current.ship.shield = raceSpec(context.snapshots.current).shieldCapacity;
       }),

@@ -141,12 +141,12 @@ describe('Track physics, multi-craft stats, difficulty, pads & swept progression
     expect(kernel.snapshots.current.trackId).toBe('edge-overdrive');
     expect(kernel.snapshots.current.difficulty).toBe('expert');
 
-    // Grant 600 credits and unlock Vortex S2 (cost 500 CR)
+    // Grant enough to buy Vortex S2 with 100 credits left
     kernel.session.updateSaveData((d) => {
-      d.credits = 600;
+      d.credits = 2400;
     });
     kernel.commands.dispatch('app.unlockCraft', { craftId: 'vortex-s2' });
-    expect(kernel.snapshots.current.craftId).toBe('hex-mk1f');
+    expect(kernel.snapshots.current.craftId).toBe('feisar');
     kernel.commands.dispatch('app.selectCraft', { craftId: 'vortex-s2' });
     expect(kernel.snapshots.current.craftId).toBe('vortex-s2');
     expect(kernel.session.getSaveData().credits).toBe(100);

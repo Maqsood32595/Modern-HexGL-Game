@@ -58,9 +58,9 @@ for (const tier of tiers) {
       expect(finish+3*clean+podium[0]).toBeLessThan(price);
       commands.dispatch('app.returnToMenu',{});
       commands.dispatch('app.setSlice',{id:'earned-coins',enabled:false});
-      commands.dispatch('app.unlockCraft',{craftId:'phantom-x1'});
+      commands.dispatch('app.unlockCraft',{craftId:CRAFT_CATALOG[1]!.id});
       expect(session.getSaveData().credits).toBe(47+result);
-      expect(session.getSaveData().unlockedCrafts).not.toContain('phantom-x1');
+      expect(session.getSaveData().unlockedCrafts).not.toContain(CRAFT_CATALOG[1]!.id);
     } finally {kernel.dispose();}
   });
 
