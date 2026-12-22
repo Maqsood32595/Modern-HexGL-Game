@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { deckMark } from './DeckMark';
 import type { CraftId } from '../../../contracts/simulation';
 
 export function letteredTexture(source:T.Texture,heritage:boolean,name?:string,normal=false){
@@ -46,6 +47,7 @@ export function letteredTexture(source:T.Texture,heritage:boolean,name?:string,n
 // Shared templates and rival ships keep the team paint. Only a selected
 // player or showroom model owns a temporary personalised material.
 export class HullLettering{
+  private deck?:ReturnType<typeof deckMark>;
   private mesh?:T.Mesh;
   private base?:T.MeshStandardMaterial;
   private paint?:T.MeshStandardMaterial;
@@ -53,6 +55,12 @@ export class HullLettering{
   private name?:string;
   attach(root:T.Object3D,id:CraftId){
     this.release();
+    this.deck=deckMark(id);
+    if(this.deck){
+      this.deck.print();
+      root.add(this.deck.mesh);
+      if(id!=='feisar')return;
+    }
     this.heritage=id==='feisar';
     root.traverse(node=>{
       if(node instanceof T.Mesh && node.material instanceof T.MeshStandardMaterial &&
@@ -63,10 +71,11 @@ export class HullLettering{
     });
   }
   update(name?:string){
-    if(!this.mesh||!this.base?.map||this.name===name)return;
+    if(this.name===name)return;
+    this.deck?.print(name);
     this.clear();
     this.name=name;
-    if(name){
+    if(name&&this.mesh&&this.base?.map){
       this.paint=this.base.clone();
       this.paint.map=letteredTexture(this.base.map,this.heritage,name);
       this.mesh.material=this.paint;
@@ -79,6 +88,8 @@ export class HullLettering{
     this.paint=undefined;this.name=undefined;
   }
   release(){
+    this.deck?.dispose();
+    this.deck=undefined;
     this.clear();
     this.mesh=undefined;
     this.base=undefined;

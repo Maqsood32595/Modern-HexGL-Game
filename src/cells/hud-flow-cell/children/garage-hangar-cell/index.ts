@@ -77,6 +77,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       if (!this.isOpen) return;
       const {left,top,width,height} = this.viewport.getBoundingClientRect();
       this.ctx.events.emit('garage.viewport',{left,top,width,height});
+      this.centerPreviewCard();
     };
     if (typeof ResizeObserver !== 'undefined') {
       this.observer = new ResizeObserver(observe);
@@ -98,7 +99,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
       if (testid === 'btn-close-garage') this.close();
     };
     const down = (ev: PointerEvent) => {
-      if (this.root.classList.contains('still') || (ev.target as Element).closest('button')) return;
+      if (this.root.classList.contains('still') || (ev.target as Element).closest('button, label, input')) return;
       this.viewport.setPointerCapture(ev.pointerId);
       this.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
     };
@@ -197,6 +198,15 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     return this.ctx.session.getSaveData().unlockedCrafts?.includes(id) ?? id === STARTER_CRAFT;
   }
 
+  private centerPreviewCard(): void {
+    const grid=this.el('.fleet');
+    if(grid.scrollWidth<=grid.clientWidth)return;
+    const card=grid.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if(!card)return;
+    const bounds=grid.getBoundingClientRect(),item=card.getBoundingClientRect();
+    grid.scrollLeft+=item.left-bounds.left-(bounds.width-item.width)/2;
+  }
+
   private refresh(): void {
     const save = this.ctx.session.getSaveData();
     const equipped = getCraftSpec(this.ctx.snapshots.current.craftId);
@@ -221,10 +231,6 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     }
     grid.querySelectorAll('.craft-card').forEach((btn,i)=>{
       const c = this.catalog[i]!;
-      if(i===this.current&&grid.scrollWidth>grid.clientWidth){
-        const card=btn as HTMLElement;
-        grid.scrollLeft=card.offsetLeft-(grid.clientWidth-card.offsetWidth)/2;
-      }
       btn.setAttribute('aria-pressed',String(this.current===i));
       btn.querySelector('.ownership')!.innerHTML = c===equipped ? check + '<b>EQUIPPED</b>' : this.owns(c.id) ? check : locked;
     });
@@ -233,6 +239,7 @@ export class GarageHangarChildCell implements SubCell<CellContext> {
     const enabled=sliceEnabled(save.slices,'workshop');
     const parts=enabled ? save.parts?.[selected.id]??[] : [];
     const baseline = specs(upgrades ? equipped : tiers[0]!,enabled?save.parts?.[equipped.id]??[]:[]);
+    this.centerPreviewCard();
     const toggle=this.root.querySelector<HTMLButtonElement>('[data-testid="btn-workshop"]');
     if(toggle){
       toggle.disabled=!active||!this.ready;

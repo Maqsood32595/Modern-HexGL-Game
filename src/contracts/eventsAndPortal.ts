@@ -19,7 +19,7 @@ export interface GameEvents {
   'slice.changed': { id: SliceId; enabled: boolean };
   'garage.preview': { craftId: CraftId | null };
   'garage.viewport': { left: number; top: number; width: number; height: number };
-  'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean };
+  'garage.orbit': { yaw?: number; pitch?: number; zoom?: number; reset?: boolean; lettering?: boolean };
   'garage.fitting': { part:number; preview:boolean; installed:boolean } | null;
   'garage.model': { craftId: CraftId; ready: boolean };
   'progress.saved': Record<string,never>;

@@ -1,0 +1,23 @@
+.pilot-paint {
+  display: flex; align-items: center; gap: .55rem;
+  font: 700 11px var(--font-ui); letter-spacing: .13em;
+  color: #8ddfff; background: #071327eb; border: 1px solid #486587;
+  border-radius: 6px; padding: 0 .65rem; height: 37px; cursor: text;
+}
+.pilot-paint:focus-within { border-color: #6de5ff; }
+.pilot-paint input {
+  color: white; font: 700 16px var(--display); text-transform: uppercase;
+  width: 8.1em; min-width: 0; border: none; background: transparent;
+  outline: none; padding: 0; touch-action: manipulation; user-select: text;
+}
+.pilot-paint input::placeholder { color: #c7d5e4; opacity: 1; font-size: 14px; }
+.bay-tools:has(.pilot-paint) .drag-help { display: none; }
+@media (max-width: 900px), (max-height: 600px) {
+  .pilot-paint { gap: 4px; padding: 0 6px; height: 32px; font-size: 10px; }
+  .pilot-paint input { width: 6.5em; }
+  .bay-tools:has(.pilot-paint) button { min-width: 32px; padding: 0 4px; }
+}
+@media (max-width: 365px), (max-width: 650px) and (orientation:landscape) {
+  .pilot-paint { font-size: 0; gap: 0; }
+  .pilot-paint input { width: 6.2em; }
+}
