@@ -63,6 +63,17 @@ export class ShowroomCell implements SubCell {
       ctx.events.on('garage.orbit', input => {
         if (!this.active) return;
         this.focus=undefined;
+        if (input.lettering) {
+          this.idle=false;
+          const delta=-Math.PI-this.yaw;
+          const yaw=this.yaw+Math.atan2(Math.sin(delta),Math.cos(delta));
+          if(ctx.session.getSaveData().settings.reducedMotion){
+            this.yaw=yaw;
+            this.pitch=.88;
+          }else this.focus={yaw,pitch:.88};
+          this.zoom=1.19;
+          return;
+        }
         if (input.reset) {
           this.resetView();
           return;
@@ -86,8 +97,9 @@ export class ShowroomCell implements SubCell {
   }
 
   private resetView(): void {
-    this.yaw = -1.04;
-    this.pitch = .305;
+    const named=!!this.ctx.snapshots.current.rules.hullName;
+    this.yaw = named ? -2.77 : -1.04;
+    this.pitch = named ? .68 : .305;
     this.zoom = 1;
     this.idle = true;
     this.time = 0;
@@ -201,6 +213,7 @@ export class ShowroomCell implements SubCell {
 
   render(renderer:T.WebGLRenderer, env:T.Texture|null, panorama:T.Texture|null, dt:number): void {
     if (this.still) return;
+    this.letters.update(this.ctx.snapshots.current.rules.hullName);
     const {width:w, height:h} = renderer.domElement.getBoundingClientRect();
     const v = this.viewport;
     if (!this.stage || !w || !h || !v.width || !v.height) return;

@@ -219,7 +219,7 @@ export class HudFlowCell implements Cell {
           ${featureMarkup}
           <div class="general-settings">
           <div class="setting-row">
-            <label for="pilot-name">Player name <small> · ships 4–8</small></label>
+            <label for="pilot-name">Player name <small> · all ships</small></label>
             <input class="callsign-input" id="pilot-name" data-testid="pilot-name" type="text" autocomplete="off" maxlength="10" placeholder="Slipvolt Racing" />
           </div>
           <div class="setting-row">
@@ -357,7 +357,8 @@ export class HudFlowCell implements Cell {
       this.domCleanup.push(()=>input.removeEventListener('change',change));
     }
     syncName();
-    this.unsubs.push(this.ctx.events.on('storage.loaded',syncName));
+    this.unsubs.push(this.ctx.events.on('storage.loaded',syncName),
+      this.ctx.events.on('leaderboard.updated',syncName));
 
     const optMusic = q<HTMLInputElement>('[data-testid="opt-music"]');
     const optSfx = q<HTMLInputElement>('[data-testid="opt-sfx"]');

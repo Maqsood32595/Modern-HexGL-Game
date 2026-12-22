@@ -2,7 +2,7 @@
   "id": "pilot-name",
   "owner": "pilot-name",
   "label": "Player name on hull",
-  "hint": "Print your player name on ships 4–8. Leave it blank for Slipvolt Racing.",
+  "hint": "Show your name on all 8 ships in the 3D garage and races. Leave it blank for Slipvolt Racing.",
   "group": "Garage",
   "defaultOn": true
 }

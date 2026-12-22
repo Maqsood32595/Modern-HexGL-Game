@@ -115,7 +115,7 @@ export async function featureChecks(browser, url, test) {
   });
 
   if(available('pilot-name'))await test('Changing the ship name persists through reload and clears back to the team name',async()=>{
-    const {page,byId,click,root,errors}=await open();
+    const {page,byId,click,root,errors,features}=await open();
     await page.goto(url);
     await click('btn-open-settings');
     await expect(byId('pilot-name')).toHaveValue('');
@@ -126,10 +126,23 @@ export async function featureChecks(browser, url, test) {
     await expect(byId('opt-callsign')).toHaveValue('PILOT 27');
     await click('btn-close-leaderboard');
     await click('btn-open-garage');
-    for(const id of ['feisar','halo-gt','talon','dart','ray']){
+    await expect(byId('garage-pilot-name')).toHaveValue('PILOT 27');
+    for(const id of ['feisar','halo-gt','talon','dart','ray','vortex-s2','phantom-x1','hex-mk1f']){
       if(!await byId('craft-btn-'+id).count())continue;
       await click('craft-btn-'+id);
       await expect(root).toHaveAttribute('data-garage-model',id);
+    }
+    for(const enabled of [false,true]){
+      await click('btn-close-garage');
+      await features();
+      await click('opt-pilot-name');
+      await click('opt-tierOrder');
+      await click('btn-close-settings');
+      await click('btn-open-garage');
+      await expect(byId('garage-pilot-name')).toHaveCount(enabled?1:0);
+      if(enabled)await expect(byId('garage-pilot-name')).toHaveValue('PILOT 27');
+      await expect(page.locator('.craft-card').first()).toHaveAttribute('data-testid',enabled?'craft-btn-feisar':'craft-btn-hex-mk1f');
+      await expect(byId('garage-name')).toHaveText('FEISAR');
     }
     await click('btn-close-garage');
     await click('btn-open-settings');

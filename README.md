@@ -67,7 +67,7 @@ Each bar starts at 30% and rises to 53%, 77% and 100% as you install levels. The
 
 **Damage affects speed** makes rival contact drain shield once per impact. Rail scrapes still drain shield while you stay against the wall. At half shield, top speed falls by 7% on Easy, 11% on Medium and 15% on Hard. Acceleration drops by 10.5%, 16.5% and 22.5% respectively. Green repair pads restore shield and engine output. Steering remains responsive. Endless Collection and Dodge retain their existing scoring and damage rules.
 
-**Player name** in General settings also sets your callsign in Rankings. The 3D garage and race show the name on ships four through eight. Clearing the field or switching off **Player name on hull** restores the Slipvolt Racing lettering. Rivals, parked craft and static thumbnails keep the team colours.
+Edit **Pilot** in the 3D garage, **Player name** in General settings or your callsign in Rankings. All three share one saved name. The 3D garage previews it even on locked ships, and it follows your equipped ship into races. Clearing the field or switching off **Player name on hull** restores the Slipvolt Racing lettering. Rivals, parked craft and static thumbnails keep the team colours.
 
 To rebuild the four new hulls and the five team previews with installed Chrome, run `node tools/buildFleet.mjs` and then `node tools/fleet/preview.mjs`. The original four GLBs remain unchanged.
 
@@ -147,6 +147,8 @@ Circuit pays at the finish. A three-lap win with no contact pays 42, 45 or 48 co
 | `slice/webgl-racer` | Restore the original Feisar model in slot four |
 | `slice/racing-liveries` | New hulls for ships five to eight and garage preview tools |
 | `slice/pilot-name` | Share the rankings name with the active ship |
+| `slice/flagship-progression` | Start with FEISAR and unlock Vortex, Phantom and HEX as the final three tiers |
+| `slice/all-hull-lettering` | Edit and preview a pilot name on every 3D ship |
 | `slice/race-damage` | Shield loss, speed penalties and repair feedback |
 | `slice/coin-balance` | Difficulty rates and default Endless pickup rewards |
 | `slice/dodge-payouts` | One payment per clean pass |
@@ -183,6 +185,7 @@ Run `node tools/firstRace.mjs` for a fresh Chrome launch at desktop and phone vi
 | `npm test` | Unit and integration tests |
 | `npm run test:piet:ram` | Headless 120 Hz simulations, including 120 race replays, 32 Endless transitions and 1,000 interrupted launches |
 | `npm run test:piet` | RAM tests plus isolated Chrome checks against an in-memory production bundle |
+| `npm run test:hulls` | Test names on all eight ships in the garage and races in Chrome. Append `-- --screens` to save screenshots under `.local/hull-view`. |
 | `npm run build` then `npm run test:e2e` | Chrome gameplay, touch, settings, crash recovery and 30 restart cycles |
 | `npm run package:portals` | Generate and inspect both ZIP files |
 | `npm run budget` | Compressed transfer sizes for the existing production build |
